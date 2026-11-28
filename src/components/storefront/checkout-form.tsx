@@ -287,7 +287,9 @@ export function CheckoutForm({
 
   const [code, setCode] = useState("");
   const [checkingCode, setCheckingCode] = useState(false);
-  const [discountPercent, setDiscountPercent] = useState<number | null>(null);
+  /// El código aplicado: un % (de una creadora o de la tienda), un monto
+  /// fijo en pesos o envío gratis (ver previewDiscountCode).
+  const [applied, setApplied] = useState<{ percent?: number; amount?: number; freeShipping?: boolean } | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
 
   // Precarga el código del carrito o de la cookie de atribución (el del
@@ -307,7 +309,12 @@ export function CheckoutForm({
   const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const discountAmount = discountPercent ? Math.round((subtotal * discountPercent) / 100) : 0;
+  const discountAmount = applied?.percent
+    ? Math.round((subtotal * applied.percent) / 100)
+    : applied?.amount
+      ? Math.min(applied.amount, subtotal)
+      : 0;
+  const freeShipping = Boolean(applied?.freeShipping);
   const afterDiscount = subtotal - discountAmount;
 
   // El envío depende de la zona que cubra el departamento: se cotiza en
@@ -353,11 +360,13 @@ export function CheckoutForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- afterDiscount cambia con cada tecla del código, no hace falta recotizar por eso
   }, [brandSlug, needsShipping, region]);
 
-  const shippingCost = shippingQuote.amount ?? 0;
+  const shippingCost = freeShipping ? 0 : (shippingQuote.amount ?? 0);
   // Cómo se muestra el envío cotizado: el valor o "Gratis". Una tarifa que
   // venía como contraentrega no se cotiza (Marcolini no lo permite, ver
   // quoteShipping): el checkout muestra el aviso de la tienda.
   const shippingLabel = shippingCost === 0 ? "Gratis" : formatCOP(shippingCost);
+  // Con un código de envío gratis, el envío dice "Gratis" apenas se sabe
+  // que la tienda envía a ese departamento.
   // Los precios ya traen el IVA: se muestra cuánto va incluido, no se suma.
   const taxAmount = taxIncluded(afterDiscount, taxRatePercent);
   const total = orderTotal({ subtotal, discount: discountAmount, shipping: shippingCost });
@@ -376,11 +385,15 @@ export function CheckoutForm({
       });
       const body = await res.json();
       if (!res.ok) {
-        setDiscountPercent(null);
+        setApplied(null);
         setCodeError(body?.error ?? "Código no válido.");
         return;
       }
-      setDiscountPercent(body.discountPercent);
+      setApplied({
+        ...(body.discountPercent != null ? { percent: Number(body.discountPercent) } : {}),
+        ...(body.discountAmount != null ? { amount: Number(body.discountAmount) } : {}),
+        ...(body.freeShipping ? { freeShipping: true } : {}),
+      });
     } catch {
       setCodeError("No se pudo validar el código — intenta de nuevo.");
     } finally {
@@ -419,7 +432,7 @@ export function CheckoutForm({
           // Colombia es UTC-5 todo el año: offset fijo para que el
           // datetime-local llegue al servidor sin ambigüedad.
           servicePreferredAt: isServiceOrder && servicePreferredAt ? `${servicePreferredAt}:00-05:00` : "",
-          discountCode: discountPercent ? code : "",
+          discountCode: applied ? code : "",
           dataConsent,
           ...(hasId
             ? { billingIdType: idType, billingIdNumber: idNumber, billingName: idType === "NIT" ? companyName : "" }
@@ -498,7 +511,7 @@ export function CheckoutForm({
             value={code}
             onChange={(e) => {
               setCode(e.target.value.toUpperCase());
-              setDiscountPercent(null);
+              setApplied(null);
             }}
             onKeyDown={(e) => {
               // Dentro del formulario, Enter aplicaría el pago: aplica el código.
@@ -524,8 +537,15 @@ export function CheckoutForm({
         </button>
       </div>
       {codeError && <p className="text-xs text-red-600">{codeError}</p>}
-      {discountPercent != null && (
-        <p className="text-xs text-brand-ink font-medium">Código aplicado: {discountPercent}% de descuento.</p>
+      {applied && (
+        <p className="text-xs text-brand-ink font-medium">
+          Código aplicado:{" "}
+          {applied.percent != null
+            ? `${applied.percent}% de descuento.`
+            : applied.amount != null
+              ? `${formatCOP(applied.amount)} de descuento.`
+              : "envío gratis."}
+        </p>
       )}
     </div>
   );

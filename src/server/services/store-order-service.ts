@@ -32,6 +32,7 @@ import {
 } from "@/server/services/shipping-zone-service";
 import { ensureStoreCustomerExists } from "@/server/services/store-customer-service";
 import { createStoreSaleFeeForOrder, reverseStoreSaleFee } from "@/server/services/store-sale-fee-service";
+import { DiscountError, checkDiscountUses, usableStoreDiscount } from "@/server/services/discount-service";
 import {
   taxIncluded,
   orderTotal,
@@ -266,18 +267,42 @@ export async function quoteShipping(
   return { ok: true as const, shippingCents: Math.round(Number(rate.price) * 100), rateName: rate.name };
 }
 
-/// Valida un código de creador sin crear nada — se usa para mostrar el
-/// descuento en vivo en el checkout antes de confirmar el pedido.
-export async function previewDiscountCode(brandId: string, rawCode: string) {
+/// El código que escribió la compradora: el de una creadora (un % y su
+/// comisión) o un descuento de la marca (%, monto fijo o envío gratis; ver
+/// discount-service.ts). Si no sirve, lanza el motivo.
+async function resolveDiscountCode(brandId: string, rawCode: string) {
   const enrollment = await findEnrollmentByDiscountCode(brandId, rawCode);
-  if (!enrollment) {
-    throw new StoreOrderError("Ese código no aplica para esta tienda.");
+  if (enrollment) {
+    const percent = Number(enrollment.discountPercentOverride ?? enrollment.offer.defaultDiscountPercent);
+    return { kind: "PERCENT" as const, percent, amountCents: null, storeDiscount: null };
   }
-  const discountPercent = Number(
-    enrollment.discountPercentOverride ??
-      enrollment.offer.defaultDiscountPercent,
-  );
-  return { discountPercent };
+  let discount;
+  try {
+    discount = await usableStoreDiscount(brandId, rawCode);
+  } catch (err) {
+    if (err instanceof DiscountError) throw new StoreOrderError(err.message);
+    throw err;
+  }
+  if (!discount) throw new StoreOrderError("Ese código no aplica para esta tienda.");
+  return {
+    kind: discount.kind,
+    percent: discount.percent != null ? Number(discount.percent) : null,
+    amountCents: discount.amountCents,
+    storeDiscount: discount,
+  };
+}
+
+/// Valida un código sin crear nada — se usa para mostrar el descuento en
+/// vivo en el checkout antes de confirmar el pedido. `discountPercent`
+/// (con un %), `discountAmount` (monto fijo, en pesos) o `freeShipping`.
+export async function previewDiscountCode(brandId: string, rawCode: string) {
+  const resolved = await resolveDiscountCode(brandId, rawCode);
+  return {
+    kind: resolved.kind,
+    ...(resolved.kind === "PERCENT" ? { discountPercent: resolved.percent ?? 0 } : {}),
+    ...(resolved.kind === "AMOUNT" ? { discountAmount: (resolved.amountCents ?? 0) / 100 } : {}),
+    ...(resolved.kind === "FREE_SHIPPING" ? { freeShipping: true } : {}),
+  };
 }
 
 type CartItemInput = {
@@ -475,13 +500,20 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
 
   let discountCode: string | null = null;
   let discountCents = 0;
+  /// Un descuento de la marca (no de una creadora): sus usos se vuelven a
+  /// contar abajo, con la fila bloqueada.
+  let storeDiscount: Awaited<ReturnType<typeof resolveDiscountCode>>["storeDiscount"] = null;
+  let freeShipping = false;
   if (input.discountCode && input.discountCode.trim()) {
-    const { discountPercent } = await previewDiscountCode(
-      brand.id,
-      input.discountCode,
-    );
+    const resolved = await resolveDiscountCode(brand.id, input.discountCode);
     discountCode = input.discountCode.trim().toUpperCase();
-    discountCents = Math.round((subtotalCents * discountPercent) / 100);
+    storeDiscount = resolved.storeDiscount;
+    if (resolved.kind === "PERCENT") discountCents = Math.round((subtotalCents * (resolved.percent ?? 0)) / 100);
+    else if (resolved.kind === "AMOUNT") discountCents = Math.min(resolved.amountCents ?? 0, subtotalCents);
+    else freeShipping = true;
+    if (freeShipping && (isServiceOrder || isDigitalOrder)) {
+      throw new StoreOrderError("Este código es de envío gratis y tu pedido no lleva envío.");
+    }
   }
 
   const afterDiscount = subtotalCents - discountCents;
@@ -523,7 +555,9 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
           : "No hay una tarifa de envío que aplique a tu pedido — contacta a la tienda.",
       );
     }
-    shippingCents = Math.round(Number(rate.price) * 100);
+    // Con un código de envío gratis la zona igual tiene que cubrir el
+    // departamento (la marca envía allá), pero no se cobra.
+    shippingCents = freeShipping ? 0 : Math.round(Number(rate.price) * 100);
     shippingMethod = rate.name;
   }
 
@@ -591,6 +625,18 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
       }
     }
 
+    // Los usos del descuento de la marca, con su fila bloqueada: dos
+    // compradoras no se llevan el último uso a la vez.
+    if (storeDiscount) {
+      await tx.$queryRaw`SELECT "id" FROM "StoreDiscount" WHERE "id" = ${storeDiscount.id} FOR UPDATE`;
+      try {
+        await checkDiscountUses(tx, storeDiscount);
+      } catch (err) {
+        if (err instanceof DiscountError) throw new StoreOrderError(err.message);
+        throw err;
+      }
+    }
+
     const created = await tx.storeOrder.create({
       data: {
         brandId: brand.id,
@@ -607,6 +653,7 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
         servicePreferredAt,
         shippingNotes: input.shippingNotes?.trim() || null,
         discountCode,
+        storeDiscountId: storeDiscount?.id ?? null,
         subtotalCents,
         discountCents,
         shippingCents,
@@ -855,7 +902,7 @@ export async function refundStoreOrder(
     return tx.storeOrder.findUniqueOrThrow({ where: { id: order.id } });
   });
 
-  if (order.discountCode) {
+  if (order.discountCode && !order.storeDiscountId) {
     try {
       await recordRefundFromWebhook({
         brandId,
@@ -977,7 +1024,9 @@ export async function applyPaymentResult(params: {
       console.error(`[mi-tienda] No se pudo registrar el cliente para el pedido ${order.id}:`, err);
     }
 
-    if (order.discountCode) {
+    // Con el código de una creadora: su comisión. (Un descuento de la marca
+    // no tiene creadora.)
+    if (order.discountCode && !order.storeDiscountId) {
       try {
         const result = await recordOrderFromWebhook({
           brandId: order.brandId,
@@ -1151,7 +1200,7 @@ export async function deleteStoreOrders(brandId: string, orderIds: string[]) {
       await tx.storeOrder.delete({ where: { id: order.id } });
     });
     // Si tenía comisión de creador (compra de prueba con código), se revierte.
-    if (order.discountCode && order.status === "PAID") {
+    if (order.discountCode && !order.storeDiscountId && order.status === "PAID") {
       try {
         await recordRefundFromWebhook({ brandId, source: "MARCOLINI", externalOrderId: order.id, refundedAt: new Date() });
       } catch (err) {

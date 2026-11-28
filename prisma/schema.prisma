@@ -799,6 +799,7 @@ model BrandProfile {
 
   storeOrders         StoreOrder[]
   storeSaleFees       StoreSaleFee[]
+  storeDiscounts      StoreDiscount[]
   prBoxes             PrBox[]
   /// El aliado comercial que la presentó, si lo hay (ver AllyReferral).
   allyReferral        AllyReferral?
@@ -1323,7 +1324,13 @@ model StoreOrder {
 
   /// Código de descuento del creador, tal como lo escribió el comprador —
   /// null si compró directo, sin código. Ver findEnrollmentByDiscountCode.
+  /// También el de un descuento de la marca (ver storeDiscountId).
   discountCode String?
+  /// El descuento de la marca (Descuentos en el portal) que se usó, si el
+  /// código era de la marca y no de una creadora: esa venta no tiene
+  /// comisión. Ver discount-service.ts.
+  storeDiscountId String?
+  storeDiscount   StoreDiscount? @relation(fields: [storeDiscountId], references: [id], onDelete: SetNull)
 
   subtotalCents Int // suma de los productos, precio de lista
   discountCents Int @default(0)
@@ -1425,6 +1432,47 @@ model StoreOrder {
 
   @@index([brandId, status])
   @@index([gatewayReference])
+  @@index([storeDiscountId])
+}
+
+enum StoreDiscountKind {
+  PERCENT
+  AMOUNT
+  FREE_SHIPPING
+}
+
+/// Código de descuento de la marca para su tienda (Descuentos en el portal,
+/// pedido del 2026-11-28): un % del pedido, un monto fijo o envío gratis,
+/// con límite de usos y fechas opcionales. No es de una creadora: la venta
+/// no lleva comisión. Ver discount-service.ts.
+model StoreDiscount {
+  id      String       @id @default(cuid())
+  brandId String
+  brand   BrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  /// En mayúsculas, sin espacios. Único en la marca (y distinto de los
+  /// códigos de sus creadoras).
+  code String
+  kind StoreDiscountKind
+  /// Con PERCENT: de 1 a 100.
+  percent     Decimal? @db.Decimal(5, 2)
+  /// Con AMOUNT: en centavos de peso, sobre los productos (nunca más que su total).
+  amountCents Int?
+
+  /// Cuántas veces se puede usar en total; null = sin límite. Cuenta los
+  /// pedidos pagados (también los devueltos) y los que se están pagando.
+  maxUses  Int?
+  /// Desde y hasta cuándo sirve; null = desde ya / sin vencimiento.
+  startsAt DateTime?
+  endsAt   DateTime?
+  /// Pausado = false: no sirve aunque esté en fechas.
+  active   Boolean   @default(true)
+
+  orders    StoreOrder[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([brandId, code])
 }
 
 model StoreOrderItem {

@@ -38,6 +38,7 @@ const items: { href: string; label: string; exact?: boolean; activePrefix?: stri
 const storeItems: { href: string; label: string }[] = [
   { href: "/marca/tienda/pedidos", label: "Pedidos" },
   { href: "/marca/tienda/clientes", label: "Clientes" },
+  { href: "/marca/tienda/descuentos", label: "Descuentos" },
 ];
 
 /// "Tienda" abre Productos, Colecciones, Diseño y Páginas con pestañas
@@ -112,7 +113,7 @@ export function BrandNav({
         <Link key={item.href} href={item.href} className={linkClass(pathname.startsWith(item.href))}>
           {item.label}
           {item.href === "/marca/tienda/pedidos" && (
-            <Badge count={openOrders} title={`${openOrders} ${openOrders === 1 ? "pedido por enviar" : "pedidos por enviar"}`} />
+            <Badge count={openOrders} title={`${openOrders} ${openOrders === 1 ? "pedido por preparar" : "pedidos por preparar"}`} />
           )}
         </Link>
       ))}

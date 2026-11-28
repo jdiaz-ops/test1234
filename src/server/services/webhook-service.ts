@@ -171,6 +171,7 @@ function splitName(full: string) {
 
 const orderInclude = {
   brand: { select: { storefrontSlug: true, taxRatePercent: true } },
+  storeDiscount: { select: { kind: true, percent: true, amountCents: true } },
   items: {
     orderBy: { id: "asc" },
     include: {
@@ -317,6 +318,10 @@ export function buildOrderPayload(order: OrderForPayload) {
 
   const discountPercent =
     order.subtotalCents > 0 ? ((order.discountCents / order.subtotalCents) * 100).toFixed(1) : "0.0";
+  const discountType =
+    order.storeDiscount?.kind === "AMOUNT" ? "fixed_amount" : order.storeDiscount?.kind === "FREE_SHIPPING" ? "shipping" : "percentage";
+  const discountValue =
+    discountType === "fixed_amount" ? money(order.discountCents) : discountType === "shipping" ? "100.0" : discountPercent;
   const totalTax = order.taxCents;
   const fulfilled = order.fulfillmentStatus === "SHIPPED" || order.fulfillmentStatus === "DELIVERED";
 
@@ -356,8 +361,10 @@ export function buildOrderPayload(order: OrderForPayload) {
     total_tax_set: moneySet(totalTax, currency),
     total_shipping_price_set: moneySet(order.shippingCents, currency),
     tax_lines: rate > 0 ? [{ title: "IVA", rate, price: money(totalTax), price_set: moneySet(totalTax, currency) }] : [],
+    // Como en Shopify: "percentage", "fixed_amount" o "shipping" (un
+    // descuento de la marca puede ser de cualquiera; el de una creadora es %).
     discount_codes: order.discountCode
-      ? [{ code: order.discountCode, amount: money(order.discountCents), type: "percentage" }]
+      ? [{ code: order.discountCode, amount: money(order.discountCents), type: discountType }]
       : [],
     discount_applications: order.discountCode
       ? [
@@ -365,11 +372,11 @@ export function buildOrderPayload(order: OrderForPayload) {
             type: "discount_code",
             code: order.discountCode,
             title: order.discountCode,
-            value: discountPercent,
-            value_type: "percentage",
+            value: discountValue,
+            value_type: discountType === "shipping" ? "percentage" : discountType,
             allocation_method: "across",
             target_selection: "all",
-            target_type: "line_item",
+            target_type: discountType === "shipping" ? "shipping_line" : "line_item",
           },
         ]
       : [],

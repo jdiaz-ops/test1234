@@ -25,7 +25,12 @@ export async function isDiscountCodeTakenInBrand(
       discountCode: { equals: code, mode: "insensitive" },
     },
   });
-  return Boolean(clash);
+  // Ni el de un descuento de la marca (Descuentos): en el checkout los dos
+  // van en el mismo campo.
+  const brandCode = clash
+    ? null
+    : await prisma.storeDiscount.findFirst({ where: { brandId, code: { equals: code, mode: "insensitive" } }, select: { id: true } });
+  return Boolean(clash || brandCode);
 }
 
 export async function listActiveOffers(filters: {
