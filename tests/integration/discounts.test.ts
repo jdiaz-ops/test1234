@@ -132,6 +132,8 @@ describe.skipIf(!hasDb)("descuentos de la tienda", () => {
   });
 
   it("una venta con un código de la marca no tiene creadora: paga la tarifa sobre lo descontado", async () => {
+    // La tarifa sale de la configuración general (en una base nueva todavía no existe).
+    await prisma.platformConfig.upsert({ where: { id: "singleton" }, create: { id: "singleton" }, update: {} });
     const { brand, buy } = await shop();
     await createStoreDiscount(brand.id, { code: "MENOS5", kind: "AMOUNT", amount: 5000, active: true });
     const res = await buy("MENOS5", 2);
