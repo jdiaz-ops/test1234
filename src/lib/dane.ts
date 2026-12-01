@@ -104,3 +104,21 @@ export function resolveDaneLocation(region: string | null | undefined, city: str
   if (matches.length !== 1) return null;
   return { department: dept, city: matches[0].code.slice(2) };
 }
+
+/// Adónde va un pedido, para la columna «Ciudad» de la lista de pedidos
+/// (pedido del 2026-12-01): la ciudad bien escrita ("medellin" →
+/// "Medellín"; si no se reconoce, como la escribió el comprador) y el
+/// departamento, que no se repite cuando es la misma ciudad (Bogotá). null
+/// si el pedido no tiene ni ciudad ni departamento.
+export function shippingDestination(region: string | null | undefined, city: string | null | undefined) {
+  const dane = resolveDaneLocation(region, city);
+  const known = dane ? municipalityName(`${dane.department}${dane.city}`)?.replace(/,\s*D\.C\.$/, "") : null;
+  const shownCity = known || city?.trim() || null;
+  const shownRegion = region?.trim() || null;
+  if (!shownCity && !shownRegion) return null;
+  const sameName =
+    shownCity && shownRegion
+      ? normalize(shownRegion) === normalize(shownCity) || normalize(shownRegion).startsWith(`${normalize(shownCity)} `)
+      : false;
+  return { city: shownCity, region: sameName ? null : shownRegion };
+}

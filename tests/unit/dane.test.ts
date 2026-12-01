@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { municipalitiesOf, resolveDaneLocation } from "@/lib/dane";
+import { municipalitiesOf, resolveDaneLocation, shippingDestination } from "@/lib/dane";
 
 describe("códigos DANE para la factura", () => {
   it("encuentra la ciudad sin importar tildes ni mayúsculas", () => {
@@ -28,5 +28,28 @@ describe("códigos DANE para la factura", () => {
     expect(municipalitiesOf("Nariño")).toContain("San Andrés de Tumaco");
     expect(municipalitiesOf("Bogotá D.C.")).toEqual(["Bogotá, D.C."]);
     expect(municipalitiesOf("Antioquia")).not.toContain("Cali");
+  });
+});
+
+describe("ciudad del pedido en la lista de pedidos", () => {
+  it("la escribe bien, con su departamento", () => {
+    expect(shippingDestination("Antioquia", "medellin")).toEqual({ city: "Medellín", region: "Antioquia" });
+    expect(shippingDestination("Bolívar", "cartagena")).toEqual({ city: "Cartagena de Indias", region: "Bolívar" });
+    expect(shippingDestination("Santander", "Bucaramanga, barrio Cabecera")).toEqual({ city: "Bucaramanga", region: "Santander" });
+  });
+
+  it("en Bogotá no repite el departamento", () => {
+    expect(shippingDestination("Bogotá D.C.", "bogota")).toEqual({ city: "Bogotá", region: null });
+    expect(shippingDestination("Bogotá D.C.", "Chapinero")).toEqual({ city: "Bogotá", region: null });
+  });
+
+  it("si no la reconoce, la deja como la escribió el comprador", () => {
+    expect(shippingDestination("Antioquia", " Vereda El Salto ")).toEqual({ city: "Vereda El Salto", region: "Antioquia" });
+    expect(shippingDestination(null, "Cali")).toEqual({ city: "Cali", region: null });
+  });
+
+  it("sin ciudad ni departamento no muestra nada", () => {
+    expect(shippingDestination(null, null)).toBeNull();
+    expect(shippingDestination("", "  ")).toBeNull();
   });
 });

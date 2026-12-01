@@ -4,6 +4,7 @@ import { StoreOrdersPanel } from "@/components/portal/store-orders-panel";
 import { relativeOrderDate } from "@/lib/relative-date";
 import { enviaAllowed } from "@/lib/features";
 import { enviaCarrierName } from "@/lib/envia-address";
+import { shippingDestination } from "@/lib/dane";
 import { getEnviaConnection } from "@/server/services/envia-service";
 import {
   canDeleteStoreOrder,
@@ -59,6 +60,7 @@ export default async function TiendaPedidosPage() {
           shippingAddress: o.shippingAddress,
           servicePreferredAt: o.servicePreferredAt?.toISOString() ?? null,
           shippingMethod: o.shippingMethod,
+          destination: shippingDestination(o.shippingRegion, o.shippingCity),
           discountCode: o.discountCode,
           totalCents: o.totalCents,
           createdAt: o.createdAt.toISOString(),

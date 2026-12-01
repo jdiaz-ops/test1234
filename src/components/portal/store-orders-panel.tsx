@@ -24,6 +24,9 @@ export type StoreOrderRow = {
   shippingAddress: string | null;
   servicePreferredAt: string | null;
   shippingMethod: string | null;
+  /// Adónde va el pedido, para la columna «Ciudad»: la ciudad bien escrita
+  /// y el departamento (null si no lleva envío). Lo arma la página.
+  destination: { city: string | null; region: string | null } | null;
   discountCode: string | null;
   totalCents: number;
   createdAt: string;
@@ -657,6 +660,7 @@ export function StoreOrdersPanel({
                   {envia && (
                     <th className="px-3 py-2.5 font-medium whitespace-nowrap">Guía{envia.sandbox ? " (pruebas)" : ""}</th>
                   )}
+                  <th className="px-3 py-2.5 font-medium whitespace-nowrap">Ciudad</th>
                   <th className="px-3 py-2.5 font-medium whitespace-nowrap">Artículos</th>
                   <th className="px-3 py-2.5 font-medium whitespace-nowrap">Estado de la entrega</th>
                   <th className="px-3 py-2.5 font-medium whitespace-nowrap">Forma de entrega</th>
@@ -720,6 +724,21 @@ export function StoreOrdersPanel({
                           />
                         </td>
                       )}
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        {o.destination ? (
+                          <span
+                            title={[o.destination.city, o.destination.region].filter(Boolean).join(", ")}
+                            className="inline-block max-w-[13rem] truncate align-middle"
+                          >
+                            <span className="text-brand-ink">{o.destination.city ?? o.destination.region}</span>
+                            {o.destination.city && o.destination.region && (
+                              <span className="ml-1.5 text-xs text-brand-ink-soft">{o.destination.region}</span>
+                            )}
+                          </span>
+                        ) : (
+                          <span className="text-brand-ink-soft">—</span>
+                        )}
+                      </td>
                       <td className="px-3 py-2.5 text-brand-ink whitespace-nowrap">
                         {o.unitCount} {o.unitCount === 1 ? "artículo" : "artículos"}
                       </td>
