@@ -88,7 +88,7 @@ function preparationPill(o: StoreOrderRow): Pill | null {
 
 function deliveryPill(o: StoreOrderRow): Pill | null {
   if (o.status !== "PAID" || isService(o) || isDigital(o)) return null;
-  if (o.fulfillmentStatus === "DELIVERED") return { label: "Entregado", className: "bg-brand-bg text-brand-ink", dot: true };
+  if (o.fulfillmentStatus === "DELIVERED") return { label: "Entregado", className: "bg-emerald-100 text-emerald-800", dot: true };
   if (o.fulfillmentStatus === "SHIPPED") return { label: "En camino", className: "bg-sky-100 text-sky-800", dot: true };
   return null;
 }
@@ -99,7 +99,8 @@ const FULFILLMENT_CHOICES: { value: Fulfillment; label: string; className: strin
   { value: "UNFULFILLED", label: "No preparado", className: "bg-amber-100 text-amber-900 ring-1 ring-amber-300" },
   { value: "PREPARED", label: "Preparado", className: "bg-brand-bg text-brand-ink ring-1 ring-brand-line" },
   { value: "SHIPPED", label: "Enviado", className: "bg-sky-100 text-sky-800 ring-1 ring-sky-200" },
-  { value: "DELIVERED", label: "Entregado", className: "bg-brand-bg text-brand-ink ring-1 ring-brand-line" },
+  // En verde, como en el pedido (pedido del 2026-12-02).
+  { value: "DELIVERED", label: "Entregado", className: "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200" },
 ];
 
 /// El estado de preparación se cambia ahí mismo, sin abrir el pedido
