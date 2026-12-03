@@ -676,6 +676,14 @@ export const createBrandCollectionSchema = z.object({
   sortOrder: z
     .enum(["MANUAL", "ALPHA_ASC", "ALPHA_DESC", "PRICE_ASC", "PRICE_DESC", "NEWEST"])
     .default("MANUAL"),
+  /// Cuenta regresiva de la página de la colección: hasta qué fecha y hora
+  /// de Colombia ("2026-12-08T23:59"); "" la quita. Ver collection-countdown.ts.
+  countdownEndsAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Revisa la fecha y la hora de la cuenta regresiva.")
+    .optional()
+    .or(z.literal("")),
+  countdownText: z.string().max(80, "El texto de la cuenta regresiva es muy largo (máximo 80 letras).").optional().or(z.literal("")),
 });
 
 export const updateBrandCollectionSchema = createBrandCollectionSchema.extend({

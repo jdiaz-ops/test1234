@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { prepareImageForUpload } from "@/lib/prepare-image-upload";
+import { DEFAULT_COUNTDOWN_TEXT, colombiaDateTime, fromColombiaDateTime } from "@/lib/collection-countdown";
 import {
   CollectionProductsEditor,
   type CollectionSortOrder,
@@ -101,6 +102,9 @@ function CollectionForm({
     bannerMobileUrl: string | null;
     productIds: string[];
     sortOrder: CollectionSortOrder;
+    /// Fin de la cuenta regresiva (ISO), o null.
+    countdownEndsAt: string | null;
+    countdownText: string | null;
   };
   onSaved: () => void;
   onCancel: () => void;
@@ -112,6 +116,12 @@ function CollectionForm({
   const [bannerMobileUrl, setBannerMobileUrl] = useState(initial?.bannerMobileUrl ?? "");
   const [productIds, setProductIds] = useState<string[]>(initial?.productIds ?? []);
   const [sortOrder, setSortOrder] = useState<CollectionSortOrder>(initial?.sortOrder ?? "MANUAL");
+  // En hora de Colombia, como la muestra el <input type="datetime-local">.
+  const [countdownEndsAt, setCountdownEndsAt] = useState(colombiaDateTime(initial?.countdownEndsAt));
+  const [countdownText, setCountdownText] = useState(initial?.countdownText ?? "");
+  // Para avisar si la fecha ya pasó (así no se muestra en la tienda).
+  const [now] = useState(() => Date.now());
+  const countdownEnd = fromColombiaDateTime(countdownEndsAt);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -129,7 +139,17 @@ function CollectionForm({
         {
           method: initial ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, description, imageUrl, bannerUrl, bannerMobileUrl, productIds, sortOrder }),
+          body: JSON.stringify({
+            name,
+            description,
+            imageUrl,
+            bannerUrl,
+            bannerMobileUrl,
+            productIds,
+            sortOrder,
+            countdownEndsAt,
+            countdownText,
+          }),
         },
       );
       if (!res.ok) {
@@ -184,6 +204,47 @@ function CollectionForm({
             className="input min-h-28"
           />
           <p className="text-xs text-brand-ink-soft mt-1">Aparece debajo del nombre de la colección. Respeta los saltos de línea.</p>
+        </div>
+        <div className="space-y-2">
+          <p className="text-sm text-brand-ink">Cuenta regresiva (opcional)</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="countdown-ends" className="block text-xs text-brand-ink-soft mb-1">
+                Termina el (hora de Colombia)
+              </label>
+              <input
+                id="countdown-ends"
+                type="datetime-local"
+                value={countdownEndsAt}
+                onChange={(e) => setCountdownEndsAt(e.target.value)}
+                className="input"
+              />
+            </div>
+            <div>
+              <label htmlFor="countdown-text" className="block text-xs text-brand-ink-soft mb-1">
+                Texto
+              </label>
+              <input
+                id="countdown-text"
+                value={countdownText}
+                onChange={(e) => setCountdownText(e.target.value.slice(0, 80))}
+                placeholder={DEFAULT_COUNTDOWN_TEXT}
+                className="input"
+              />
+            </div>
+          </div>
+          <p className="text-xs text-brand-ink-soft">
+            Sale arriba de los productos con los días, horas, minutos y segundos que faltan, y desaparece sola al llegar a
+            cero. Los precios no cambian solos.
+          </p>
+          {countdownEnd && countdownEnd.getTime() <= now && (
+            <p className="text-xs text-amber-700">Esa fecha ya pasó: la cuenta regresiva no se muestra en la tienda.</p>
+          )}
+          {countdownEndsAt && (
+            <button type="button" onClick={() => setCountdownEndsAt("")} className="text-xs text-brand-ink-soft hover:text-red-600">
+              Quitar la cuenta regresiva
+            </button>
+          )}
         </div>
       </fieldset>
       <ImageField
@@ -287,6 +348,8 @@ export function StoreCollectionsPanel({
     bannerMobileUrl: string | null;
     productIds: string[];
     sortOrder: CollectionSortOrder;
+    countdownEndsAt: string | null;
+    countdownText: string | null;
   } | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -312,6 +375,8 @@ export function StoreCollectionsPanel({
         bannerMobileUrl: body.collection.bannerMobileUrl ?? null,
         productIds: body.collection.products.map((p: { productId: string }) => p.productId),
         sortOrder: body.collection.sortOrder ?? "MANUAL",
+        countdownEndsAt: body.collection.countdownEndsAt ?? null,
+        countdownText: body.collection.countdownText ?? null,
       });
     }
   }

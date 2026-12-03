@@ -1,4 +1,5 @@
 import { CARD_VARIANT_SELECT } from "@/lib/card-product-select";
+import { fromColombiaDateTime } from "@/lib/collection-countdown";
 import { prisma } from "@/lib/prisma";
 import { isSoldOut, stockWhere, type StockOptions } from "@/lib/product-stock";
 import type { CollectionSortOrder, Prisma } from "@prisma/client";
@@ -197,6 +198,10 @@ type CollectionInput = {
   bannerMobileUrl?: string;
   productIds?: string[];
   sortOrder?: CollectionSortOrder;
+  /// Cuenta regresiva: fecha y hora de Colombia ("2026-12-08T23:59"), ""
+  /// para quitarla. Sin el campo, al editar queda como estaba.
+  countdownEndsAt?: string;
+  countdownText?: string;
 };
 
 /// Deja la colección con exactamente estos productos, en este orden
@@ -261,6 +266,8 @@ export async function createBrandCollection(brandId: string, data: CollectionInp
       bannerMobileUrl: data.bannerMobileUrl?.trim() || null,
       position: count,
       sortOrder: data.sortOrder ?? "MANUAL",
+      countdownEndsAt: fromColombiaDateTime(data.countdownEndsAt),
+      countdownText: data.countdownText?.trim() || null,
     },
   });
   if (data.productIds && data.productIds.length > 0) {
@@ -298,6 +305,8 @@ export async function updateBrandCollection(
       bannerUrl: data.bannerUrl?.trim() || null,
       bannerMobileUrl: data.bannerMobileUrl?.trim() || null,
       ...(data.sortOrder ? { sortOrder: data.sortOrder } : {}),
+      ...(data.countdownEndsAt !== undefined ? { countdownEndsAt: fromColombiaDateTime(data.countdownEndsAt) } : {}),
+      ...(data.countdownText !== undefined ? { countdownText: data.countdownText.trim() || null } : {}),
     },
   });
   await setCollectionProducts(collectionId, brandId, data.productIds ?? []);

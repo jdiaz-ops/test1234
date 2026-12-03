@@ -140,6 +140,28 @@ describe.skipIf(!hasDb)("orden de productos en una colección", () => {
   });
 });
 
+describe.skipIf(!hasDb)("cuenta regresiva de una colección", () => {
+  it("se guarda en hora de Colombia, se conserva si no viene y se quita vacía", async () => {
+    const brand = await createBrand();
+    const created = await createBrandCollection(brand.id, {
+      name: "Navidad",
+      countdownEndsAt: "2026-12-24T23:59",
+      countdownText: "  Los precios especiales terminan en ",
+    });
+    expect(created.countdownEndsAt?.toISOString()).toBe("2026-12-25T04:59:00.000Z");
+    expect(created.countdownText).toBe("Los precios especiales terminan en");
+
+    // Quien edita sin mandar la cuenta regresiva (otra parte del sistema) no la borra.
+    const kept = await updateBrandCollection(brand.id, created.id, { name: "Navidad 2026" });
+    expect(kept.countdownEndsAt?.toISOString()).toBe("2026-12-25T04:59:00.000Z");
+    expect(kept.countdownText).toBe("Los precios especiales terminan en");
+
+    const cleared = await updateBrandCollection(brand.id, created.id, { name: "Navidad 2026", countdownEndsAt: "", countdownText: "" });
+    expect(cleared.countdownEndsAt).toBeNull();
+    expect(cleared.countdownText).toBeNull();
+  });
+});
+
 describe.skipIf(!hasDb)("límite de intentos", () => {
   it("bloquea al pasar el límite y cuenta bien peticiones simultáneas", async () => {
     const key = `prueba:${Date.now()}`;

@@ -8,6 +8,8 @@ import { getStorefrontTheme } from "@/server/services/brand-theme-service";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { StoreHeader } from "@/components/storefront/store-header";
 import { CollectionBrowser } from "@/components/storefront/collection-browser";
+import { CollectionCountdown } from "@/components/storefront/collection-countdown";
+import { DEFAULT_COUNTDOWN_TEXT } from "@/lib/collection-countdown";
 import { getStoreBasePath } from "@/lib/store-base-path";
 import { stripHtml } from "@/lib/sanitize-html";
 import { storeCanonical } from "@/lib/store-url";
@@ -63,6 +65,9 @@ export default async function StorefrontCollectionPage({
   ]);
 
   const products = collection.products.map((p) => p.product);
+  // Cuenta regresiva de la marca (ej. hasta cuándo van unos precios
+  // especiales): solo mientras no haya terminado.
+  const countdownEndsAt = collection.countdownEndsAt && collection.countdownEndsAt > new Date() ? collection.countdownEndsAt : null;
 
   return (
     <div className="min-h-screen bg-brand-bg">
@@ -99,6 +104,9 @@ export default async function StorefrontCollectionPage({
           <p className="text-sm text-brand-ink-soft mb-8 max-w-2xl whitespace-pre-line leading-relaxed">{collection.description}</p>
         ) : (
           <div className="mb-6" />
+        )}
+        {countdownEndsAt && (
+          <CollectionCountdown endsAt={countdownEndsAt.toISOString()} text={collection.countdownText?.trim() || DEFAULT_COUNTDOWN_TEXT} />
         )}
 
         {products.length === 0 ? (
