@@ -1,11 +1,14 @@
-/// Cuenta regresiva en la página de una colección (pedido del 2026-12-03):
-/// cuánto falta para que termine una oferta, por ejemplo unos precios
-/// especiales. La marca pone la fecha y la hora en hora de Colombia (UTC-5
-/// todo el año, sin horario de verano). Ver countdownEndsAt en
-/// BrandCollection y CollectionCountdown en la vitrina.
+/// Cuenta regresiva de la tienda: en la página de una colección (pedido del
+/// 2026-12-03) y en la de un producto (2026-12-07): cuánto falta para que
+/// termine una oferta o deje de estar disponible. La marca pone la fecha y
+/// la hora en hora de Colombia (UTC-5 todo el año, sin horario de verano).
+/// Ver countdownEndsAt en BrandCollection y Product, y StoreCountdown en la
+/// vitrina.
 
-/// El texto arriba del reloj si la marca no escribe uno.
+/// El texto del reloj si la marca no escribe uno: en una colección…
 export const DEFAULT_COUNTDOWN_TEXT = "La oferta termina en";
+/// …y en un producto.
+export const DEFAULT_PRODUCT_COUNTDOWN_TEXT = "Disponible por tiempo limitado";
 
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 

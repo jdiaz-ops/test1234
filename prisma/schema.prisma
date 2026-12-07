@@ -2580,6 +2580,21 @@ model Product {
   /// conversación del 2026-10-18 ("filtrar por tonos, por precio, por ml").
   attributes  Json             @default("{}")
 
+  /// Página del producto (pedido del 2026-12-07, el Kit Naily Christmas):
+  /// opciones de la marca para vender más. "Qué incluye" va arriba del
+  /// botón de comprar: un título (vacío: "Qué incluye") y una línea por
+  /// cosa.
+  includesTitle    String?
+  includesItems    String[]  @default([])
+  /// Cuenta regresiva arriba del botón de comprar hasta este momento (ej.
+  /// hasta cuándo está disponible). Al llegar a cero deja de mostrarse; el
+  /// producto se sigue vendiendo. Ver countdown.ts.
+  countdownEndsAt  DateTime?
+  /// El texto del reloj. Vacío: DEFAULT_PRODUCT_COUNTDOWN_TEXT.
+  countdownText    String?
+  /// La descripción con letra más grande.
+  largeDescription Boolean   @default(false)
+
   /// Los tres siguientes solo aplican cuando type = SERVICE — null en
   /// cualquier producto PHYSICAL.
   serviceModality        ServiceModality?
@@ -2760,7 +2775,7 @@ model BrandCollection {
   /// Cuenta regresiva en la página de la colección hasta este momento (ej.
   /// cuando terminan unos precios especiales). Al llegar a cero deja de
   /// mostrarse; los precios no cambian solos. Ver conversación del
-  /// 2026-12-03 y collection-countdown.ts.
+  /// 2026-12-03 y countdown.ts.
   countdownEndsAt DateTime?
   /// El texto arriba del reloj ("Los precios especiales terminan en").
   /// Vacío: DEFAULT_COUNTDOWN_TEXT.

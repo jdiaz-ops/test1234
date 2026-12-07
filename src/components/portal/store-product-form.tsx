@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { joinPromo, PROMO_NOT_LOWER, splitPromo } from "@/lib/promo-price";
 import { PRODUCT_TYPES_ENABLED } from "@/lib/features";
+import { DEFAULT_PRODUCT_COUNTDOWN_TEXT, colombiaDateTime, fromColombiaDateTime } from "@/lib/countdown";
 import { PriceInput } from "@/components/portal/price-input";
 import { ProductImageUploader } from "@/components/portal/product-image-uploader";
 import { RichTextEditor } from "@/components/portal/rich-text-editor";
@@ -73,6 +74,13 @@ export type ManualProduct = {
   serviceDurationMinutes: number | null;
   serviceLocation: string | null;
   digitalFileUrl: string | null;
+  /// Página del producto (ver Product.includesTitle en el schema).
+  includesTitle: string | null;
+  includesItems: string[];
+  /// Fin de la cuenta regresiva (ISO), o null.
+  countdownEndsAt: string | null;
+  countdownText: string | null;
+  largeDescription: boolean;
   collectionIds: string[];
   hasVariants: boolean;
   optionNames: string[];
@@ -200,6 +208,18 @@ export function StoreProductForm({
     toVariantRows(source?.variants ?? []),
   );
 
+  // Página del producto (pedido del 2026-12-07): "Qué incluye" arriba del
+  // botón de comprar, una cuenta regresiva y la descripción más grande.
+  const [includesTitle, setIncludesTitle] = useState(source?.includesTitle ?? "");
+  const [includesText, setIncludesText] = useState((source?.includesItems ?? []).join("\n"));
+  // En hora de Colombia, como la muestra el <input type="datetime-local">.
+  const [countdownEndsAt, setCountdownEndsAt] = useState(colombiaDateTime(source?.countdownEndsAt));
+  const [countdownText, setCountdownText] = useState(source?.countdownText ?? "");
+  const [largeDescription, setLargeDescription] = useState(source?.largeDescription ?? false);
+  // Para avisar si la fecha ya pasó (así no se muestra en la tienda).
+  const [now] = useState(() => Date.now());
+  const countdownEnd = fromColombiaDateTime(countdownEndsAt);
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -263,6 +283,14 @@ export function StoreProductForm({
       serviceLocation: isService ? serviceLocation : "",
       digitalFileUrl: isDigital ? digitalFileUrl : "",
       collectionIds,
+      includesTitle,
+      includesItems: includesText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+      countdownEndsAt,
+      countdownText,
+      largeDescription,
       hasVariants,
       optionNames: hasVariants ? optionNames.filter((n) => n.trim()) : [],
       variants: hasVariants
@@ -351,6 +379,10 @@ export function StoreProductForm({
       <div>
         <label className="block text-sm text-brand-ink mb-1">Descripción</label>
         <RichTextEditor value={description} onChange={setDescription} />
+        <label className="mt-2 flex items-center gap-2 text-sm text-brand-ink">
+          <input type="checkbox" checked={largeDescription} onChange={(e) => setLargeDescription(e.target.checked)} />
+          Mostrar la descripción con letra más grande
+        </label>
       </div>
 
       <div>
@@ -557,6 +589,69 @@ export function StoreProductForm({
           />
         </div>
       )}
+
+      <fieldset className="space-y-5 rounded-xl border border-brand-line p-4">
+        <legend className="px-1 text-sm font-medium text-brand-ink">Página del producto (opcional)</legend>
+        <div className="space-y-2">
+          <p className="text-sm text-brand-ink">Qué incluye</p>
+          <input
+            aria-label="Título de «Qué incluye»"
+            value={includesTitle}
+            onChange={(e) => setIncludesTitle(e.target.value.slice(0, 60))}
+            placeholder="Qué incluye"
+            className="input"
+          />
+          <textarea
+            aria-label="Qué incluye, una línea por cosa"
+            value={includesText}
+            onChange={(e) => setIncludesText(e.target.value)}
+            placeholder={"1 Matificador\n4 esmaltes en colores sorpresa"}
+            className="input min-h-24"
+          />
+          <p className="text-xs text-brand-ink-soft">Una línea por cosa. Sale arriba del botón de comprar, con un ✓ en cada línea.</p>
+        </div>
+        <div className="space-y-2">
+          <p className="text-sm text-brand-ink">Cuenta regresiva</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="product-countdown-ends" className="block text-xs text-brand-ink-soft mb-1">
+                Termina el (hora de Colombia)
+              </label>
+              <input
+                id="product-countdown-ends"
+                type="datetime-local"
+                value={countdownEndsAt}
+                onChange={(e) => setCountdownEndsAt(e.target.value)}
+                className="input"
+              />
+            </div>
+            <div>
+              <label htmlFor="product-countdown-text" className="block text-xs text-brand-ink-soft mb-1">
+                Texto
+              </label>
+              <input
+                id="product-countdown-text"
+                value={countdownText}
+                onChange={(e) => setCountdownText(e.target.value.slice(0, 80))}
+                placeholder={DEFAULT_PRODUCT_COUNTDOWN_TEXT}
+                className="input"
+              />
+            </div>
+          </div>
+          <p className="text-xs text-brand-ink-soft">
+            Sale arriba del botón de comprar con los días, horas, minutos y segundos que faltan, y desaparece sola al
+            llegar a cero. El producto se sigue vendiendo.
+          </p>
+          {countdownEnd && countdownEnd.getTime() <= now && (
+            <p className="text-xs text-amber-700">Esa fecha ya pasó: la cuenta regresiva no se muestra en la tienda.</p>
+          )}
+          {countdownEndsAt && (
+            <button type="button" onClick={() => setCountdownEndsAt("")} className="text-xs text-brand-ink-soft hover:text-red-600">
+              Quitar la cuenta regresiva
+            </button>
+          )}
+        </div>
+      </fieldset>
 
       <div>
         <label className="block text-sm text-brand-ink mb-1">Estado</label>

@@ -1,4 +1,5 @@
 import { basePriceFor } from "@/lib/product-price";
+import { fromColombiaDateTime } from "@/lib/countdown";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
@@ -54,6 +55,14 @@ export type ManualProductInput = {
   variants?: VariantInput[];
   /// Atributos para los filtros de la colección (ver Product.attributes).
   attributes?: Record<string, string>;
+  /// Página del producto (ver Product.includesTitle). Sin el campo, al
+  /// editar queda como estaba (la importación por CSV no los manda).
+  includesTitle?: string;
+  includesItems?: string[];
+  /// Fecha y hora de Colombia ("2026-12-24T23:59"); "" la quita.
+  countdownEndsAt?: string;
+  countdownText?: string;
+  largeDescription?: boolean;
 };
 
 const productListInclude = {
@@ -110,6 +119,11 @@ export function toManualProductSummary(
     serviceDurationMinutes: product.serviceDurationMinutes,
     serviceLocation: product.serviceLocation,
     digitalFileUrl: product.digitalFileUrl,
+    includesTitle: product.includesTitle,
+    includesItems: product.includesItems,
+    countdownEndsAt: product.countdownEndsAt?.toISOString() ?? null,
+    countdownText: product.countdownText,
+    largeDescription: product.largeDescription,
     collectionIds: product.brandCollections.map((c) => c.collectionId),
     hasVariants: product.hasVariants,
     optionNames: product.optionNames,
@@ -254,6 +268,20 @@ async function replaceVariants(db: Prisma.TransactionClient, productId: string, 
   }
 }
 
+/// Las opciones de la página del producto que vienen en `data`, listas para
+/// guardar: las que no vienen no se tocan.
+function productPageFields(data: ManualProductInput) {
+  return {
+    ...(data.includesTitle !== undefined ? { includesTitle: data.includesTitle.trim() || null } : {}),
+    ...(data.includesItems !== undefined
+      ? { includesItems: data.includesItems.map((item) => item.trim()).filter(Boolean) }
+      : {}),
+    ...(data.countdownEndsAt !== undefined ? { countdownEndsAt: fromColombiaDateTime(data.countdownEndsAt) } : {}),
+    ...(data.countdownText !== undefined ? { countdownText: data.countdownText.trim() || null } : {}),
+    ...(data.largeDescription !== undefined ? { largeDescription: data.largeDescription } : {}),
+  };
+}
+
 export async function createManualProduct(
   brandId: string,
   data: ManualProductInput,
@@ -299,6 +327,7 @@ export async function createManualProduct(
         hasVariants,
         optionNames: hasVariants ? (data.optionNames ?? []) : [],
         attributes: data.attributes ?? {},
+        ...productPageFields(data),
       },
     });
     await tx.productImage.createMany({
@@ -379,6 +408,7 @@ export async function updateManualProduct(
         digitalFileUrl: data.type === "DIGITAL" ? data.digitalFileUrl || null : null,
         hasVariants,
         optionNames: hasVariants ? (data.optionNames ?? []) : [],
+        ...productPageFields(data),
       },
     });
     await replaceImages(tx, productId, images);

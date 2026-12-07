@@ -129,6 +129,22 @@ const productBaseSchema = z.object({
   hasVariants: z.boolean().default(false),
   optionNames: z.array(z.string().min(1).max(40)).max(3).default([]),
   variants: z.array(variantInputSchema).default([]),
+  /// Página del producto (ver Product.includesTitle): "Qué incluye" (una
+  /// línea por cosa), la cuenta regresiva en hora de Colombia
+  /// ("2026-12-24T23:59"; "" la quita) y la descripción con letra grande.
+  /// Sin el campo, al editar queda como estaba.
+  includesTitle: z.string().max(60, "El título de «Qué incluye» es muy largo (máximo 60 letras).").optional(),
+  includesItems: z
+    .array(z.string().max(120, "Cada línea de «Qué incluye» puede tener hasta 120 letras."))
+    .max(15, "«Qué incluye» puede tener hasta 15 líneas.")
+    .optional(),
+  countdownEndsAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Revisa la fecha y la hora de la cuenta regresiva.")
+    .optional()
+    .or(z.literal("")),
+  countdownText: z.string().max(80, "El texto de la cuenta regresiva es muy largo (máximo 80 letras).").optional(),
+  largeDescription: z.boolean().optional(),
 });
 
 /// Un producto SERVICE necesita decir si es virtual o presencial, y dónde
@@ -677,7 +693,7 @@ export const createBrandCollectionSchema = z.object({
     .enum(["MANUAL", "ALPHA_ASC", "ALPHA_DESC", "PRICE_ASC", "PRICE_DESC", "NEWEST"])
     .default("MANUAL"),
   /// Cuenta regresiva de la página de la colección: hasta qué fecha y hora
-  /// de Colombia ("2026-12-08T23:59"); "" la quita. Ver collection-countdown.ts.
+  /// de Colombia ("2026-12-08T23:59"); "" la quita. Ver countdown.ts.
   countdownEndsAt: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Revisa la fecha y la hora de la cuenta regresiva.")

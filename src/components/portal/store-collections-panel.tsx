@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { prepareImageForUpload } from "@/lib/prepare-image-upload";
-import { DEFAULT_COUNTDOWN_TEXT, colombiaDateTime, fromColombiaDateTime } from "@/lib/collection-countdown";
+import { DEFAULT_COUNTDOWN_TEXT, colombiaDateTime, fromColombiaDateTime } from "@/lib/countdown";
 import {
   CollectionProductsEditor,
   type CollectionSortOrder,

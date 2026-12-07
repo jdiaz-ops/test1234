@@ -26,6 +26,9 @@ import { SiblingProducts } from "@/components/storefront/sibling-products";
 import { TRUST_ICON_OPTIONS } from "@/lib/brand-theme";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
+import { StoreCountdown } from "@/components/storefront/store-countdown";
+import { DEFAULT_PRODUCT_COUNTDOWN_TEXT } from "@/lib/countdown";
+import { IconCheck } from "@/components/marketing/icons";
 
 export async function generateMetadata({
   params,
@@ -95,6 +98,11 @@ export default async function StorefrontProductPage({
         )
       : null;
   const activePurchaseInfo = productDetail.purchaseInfo.filter((i) => i.show && (i.title || i.description));
+  // Página del producto (pedido del 2026-12-07): "Qué incluye" y la cuenta
+  // regresiva van arriba del botón de comprar; la cuenta, solo mientras
+  // no haya terminado.
+  const includes = product.includesItems.map((item) => item.trim()).filter(Boolean);
+  const countdownEndsAt = product.countdownEndsAt && product.countdownEndsAt > new Date() ? product.countdownEndsAt : null;
 
   return (
     // La cantidad (− 1 +) la comparten la fila de compra y la barra flotante.
@@ -200,6 +208,28 @@ export default async function StorefrontProductPage({
               </div>
             )}
 
+            {includes.length > 0 && (
+              <div className="rounded-xl border border-brand-line bg-brand-surface p-4">
+                <p className="mb-2.5 text-sm font-semibold text-brand-ink">{product.includesTitle?.trim() || "Qué incluye"}</p>
+                <ul className="space-y-2">
+                  {includes.map((item, i) => (
+                    <li key={i} className="flex items-start gap-2.5 text-sm text-brand-ink">
+                      <IconCheck className="mt-px h-[18px] w-[18px] shrink-0 text-brand-accent" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {countdownEndsAt && (
+              <StoreCountdown
+                variant="compact"
+                endsAt={countdownEndsAt.toISOString()}
+                text={product.countdownText?.trim() || DEFAULT_PRODUCT_COUNTDOWN_TEXT}
+              />
+            )}
+
             {!product.hasVariants && (
               <>
                 {outOfStock ? (
@@ -287,7 +317,7 @@ export default async function StorefrontProductPage({
               Descripción
             </h2>
             <div
-              className="rich-text-content text-sm text-brand-ink max-w-5xl mx-auto"
+              className={`rich-text-content ${product.largeDescription ? "text-base sm:text-lg" : "text-sm"} text-brand-ink max-w-5xl mx-auto`}
               // Ya viene saneado desde brand-store-product-service.ts al
               // guardar — se vuelve a sanear acá por si algún otro camino
               // de escritura (ej. una futura sincronización) se lo salta.

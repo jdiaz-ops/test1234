@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   StoreProductForm,
@@ -103,6 +103,11 @@ const VISIBILITY_LABEL: Record<Visibility, { text: string; className: string; do
   unlisted: { text: "No listado (solo con link directo)", className: "text-amber-700", dot: "bg-amber-500" },
   hidden: { text: "Oculto (borrador)", className: "text-red-600", dot: "bg-red-500" },
 };
+
+/// Arriba lo que se ve y se puede comprar; abajo lo agotado y lo oculto,
+/// para ver fácil lo que está activo (pedido del 2026-12-07). Cada grupo
+/// va en el orden que se escoja en "Ordenar por".
+const VISIBILITY_RANK: Record<Visibility, number> = { visible: 0, unlisted: 1, soldout: 2, hidden: 3 };
 
 const FILTERS: { key: Visibility | "all"; label: string }[] = [
   { key: "all", label: "Todos" },
@@ -286,7 +291,12 @@ export function StoreProductsPanel({
           (collectionFilter === "none" ? p.collectionIds.length === 0 : p.collectionIds.includes(collectionFilter))) &&
         (!q || p.name.toLowerCase().includes(q) || (p.sku ?? "").toLowerCase().includes(q)),
     )
-    .sort(comparators[sort]);
+    .sort((a, b) => VISIBILITY_RANK[visibilityOf(a)] - VISIBILITY_RANK[visibilityOf(b)] || comparators[sort](a, b));
+  // Dónde empiezan los agotados y ocultos, para separarlos con un título
+  // (solo si arriba hay productos activos).
+  const firstInactive = shownProducts.findIndex((p) => VISIBILITY_RANK[visibilityOf(p)] > 0);
+  const inactiveFromId = firstInactive > 0 ? shownProducts[firstInactive].id : null;
+  const inactiveLabel = `Agotados u ocultos · ${shownProducts.length - firstInactive}`;
 
   /// Inventario o estado desde la fila (ver /api/marca/tienda/productos/rapido).
   async function quickUpdate(
@@ -807,7 +817,11 @@ export function StoreProductsPanel({
               const busy = rowBusy === product.id;
               const prices = priceCells(product, busy, true);
               return (
-                <li key={product.id} className={`p-3 space-y-3 ${selected.has(product.id) ? "bg-brand-accent-soft/40" : ""}`}>
+                <Fragment key={product.id}>
+                {product.id === inactiveFromId && (
+                  <li className="bg-brand-bg/60 px-3 py-2 text-xs font-medium text-brand-ink-soft">{inactiveLabel}</li>
+                )}
+                <li className={`p-3 space-y-3 ${selected.has(product.id) ? "bg-brand-accent-soft/40" : ""}`}>
                   <div className="flex items-start gap-3">
                     <input
                       type="checkbox"
@@ -853,6 +867,7 @@ export function StoreProductsPanel({
                   )}
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">{rowActions(product)}</div>
                 </li>
+                </Fragment>
               );
             })}
           </ul>
@@ -889,8 +904,15 @@ export function StoreProductsPanel({
                   const busy = rowBusy === product.id;
                   const prices = priceCells(product, busy);
                   return (
+                    <Fragment key={product.id}>
+                    {product.id === inactiveFromId && (
+                      <tr className="border-b border-brand-line">
+                        <td colSpan={7} className="bg-brand-bg/60 px-4 py-2 text-xs font-medium text-brand-ink-soft">
+                          {inactiveLabel}
+                        </td>
+                      </tr>
+                    )}
                     <tr
-                      key={product.id}
                       className={`border-b border-brand-line last:border-b-0 align-middle ${
                         selected.has(product.id) ? "bg-brand-accent-soft/40" : ""
                       }`}
@@ -939,6 +961,7 @@ export function StoreProductsPanel({
                         <div className="flex items-center justify-end gap-3 whitespace-nowrap">{rowActions(product)}</div>
                       </td>
                     </tr>
+                    </Fragment>
                   );
                 })}
               </tbody>

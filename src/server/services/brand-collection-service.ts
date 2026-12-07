@@ -1,5 +1,5 @@
 import { CARD_VARIANT_SELECT } from "@/lib/card-product-select";
-import { fromColombiaDateTime } from "@/lib/collection-countdown";
+import { fromColombiaDateTime } from "@/lib/countdown";
 import { prisma } from "@/lib/prisma";
 import { isSoldOut, stockWhere, type StockOptions } from "@/lib/product-stock";
 import type { CollectionSortOrder, Prisma } from "@prisma/client";

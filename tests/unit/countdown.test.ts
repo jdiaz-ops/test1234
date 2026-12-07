@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colombiaDateTime, countdownParts, fromColombiaDateTime } from "@/lib/collection-countdown";
+import { colombiaDateTime, countdownParts, fromColombiaDateTime } from "@/lib/countdown";
 
 describe("cuenta regresiva de una colección", () => {
   it("la fecha y hora que escribe la marca es hora de Colombia", () => {
