@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { nextCollectionPositions, setProductCollections } from "@/server/services/brand-collection-service";
 import { sanitizeProductDescription } from "@/lib/sanitize-html";
+import { syncBundleStock } from "@/server/services/bundle-service";
 
 export class BrandStoreProductError extends Error {}
 
@@ -244,7 +245,7 @@ async function replaceVariants(db: Prisma.TransactionClient, productId: string, 
   // no las manda (importadas de Shopify, ver shopify-csv.ts).
   const previous = await db.productVariant.findMany({
     where: { productId },
-    select: { option1Value: true, option2Value: true, option3Value: true, imageUrl: true },
+    select: { id: true, option1Value: true, option2Value: true, option3Value: true, imageUrl: true },
   });
   const previousImage = new Map(previous.map((v) => [variantKey(v), v.imageUrl]));
   await db.productVariant.deleteMany({ where: { productId } });
@@ -265,6 +266,15 @@ async function replaceVariants(db: Prisma.TransactionClient, productId: string, 
         position,
       })),
     });
+  }
+  // Las variantes se vuelven a crear con otro id: si el producto es un pack
+  // (ver bundle-service.ts), sus componentes siguen a cada variante por sus
+  // opciones.
+  const oldByKey = new Map(previous.map((v) => [variantKey(v), v.id]));
+  const created = await db.productVariant.findMany({ where: { productId }, select: { id: true, option1Value: true, option2Value: true, option3Value: true } });
+  for (const v of created) {
+    const oldId = oldByKey.get(variantKey(v));
+    if (oldId) await db.productBundleItem.updateMany({ where: { bundleProductId: productId, bundleVariantId: oldId }, data: { bundleVariantId: v.id } });
   }
 }
 
@@ -417,6 +427,9 @@ export async function updateManualProduct(
   });
 
   await setProductCollections(brandId, productId, data.collectionIds ?? []);
+  // Si es un pack, su inventario sale de sus postales; si es una postal, el
+  // de los packs que la llevan cambia con el suyo (ver bundle-service.ts).
+  await syncBundleStock(prisma);
 
   return updated;
 }
@@ -451,7 +464,7 @@ export async function quickUpdateManualProduct(
   // El "precio antes" tiene que ser mayor al precio para que sea una
   // oferta de verdad — si no, se guarda igual pero la tienda no muestra
   // descuento (ver discountPercent en product-card.tsx).
-  return prisma.product.update({
+  const quick = await prisma.product.update({
     where: { id: productId },
     data: {
       ...(data.stock != null ? { stock: data.stock } : {}),
@@ -461,6 +474,9 @@ export async function quickUpdateManualProduct(
     },
     select: { id: true, stock: true, status: true, price: true, compareAtPrice: true },
   });
+  // Cambió el inventario de una postal: los packs que la llevan se recalculan.
+  if (data.stock != null) await syncBundleStock(prisma, [productId]);
+  return quick;
 }
 
 /// Edición en grupo desde la tabla de Productos: activar, ocultar, o
@@ -553,5 +569,13 @@ export async function deleteManualProduct(brandId: string, productId: string) {
   });
   if (!product) throw new BrandStoreProductError("Producto no encontrado.");
 
+  // Una postal que arma un pack o un kit no se borra: el pack se seguiría
+  // vendiendo sin ella (ver bundle-service.ts).
+  const usedBy = await prisma.productBundleItem.findFirst({ where: { componentProductId: productId }, select: { bundleProduct: { select: { name: true } } } });
+  if (usedBy) {
+    throw new BrandStoreProductError(`Este producto es parte de «${usedBy.bundleProduct.name}»: no se puede borrar. Si ya no lo quieres vender, ocúltalo.`);
+  }
+
   await prisma.product.delete({ where: { id: productId } });
+  await syncBundleStock(prisma);
 }

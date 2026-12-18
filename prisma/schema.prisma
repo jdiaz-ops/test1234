@@ -2595,6 +2595,13 @@ model Product {
   /// La descripción con letra más grande.
   largeDescription Boolean   @default(false)
 
+  /// Packs y kits (pedido del 2026-12-18, La Palmera Viajera): este producto
+  /// (o una de sus variantes) se vende como un paquete de otros productos y
+  /// su inventario sale del de ellos (ver bundle-service.ts).
+  bundleItems     ProductBundleItem[] @relation("BundleOf")
+  /// Los paquetes en los que entra este producto.
+  inBundles       ProductBundleItem[] @relation("BundleComponent")
+
   /// Los tres siguientes solo aplican cuando type = SERVICE — null en
   /// cualquier producto PHYSICAL.
   serviceModality        ServiceModality?
@@ -3404,4 +3411,30 @@ model AllyLoginToken {
 model StoreDataStep {
   id        String   @id
   appliedAt DateTime @default(now())
+}
+
+/// De qué se arma un pack o un kit: el producto (o la variante) `bundle…` se
+/// vende como `quantity` unidades del producto `component…`. Ej.: el pack
+/// Starter en Óleo = 6 unidades de cada una de las 6 postales en Óleo. Al
+/// vender el pack se descuentan esas unidades, y solo se puede vender si
+/// alcanzan de todas (ver bundle-service.ts).
+model ProductBundleItem {
+  id String @id @default(cuid())
+
+  bundleProductId String
+  bundleProduct   Product @relation("BundleOf", fields: [bundleProductId], references: [id], onDelete: Cascade)
+  /// null = el producto entero (sin variantes).
+  bundleVariantId String?
+
+  componentProductId String
+  componentProduct   Product @relation("BundleComponent", fields: [componentProductId], references: [id], onDelete: Cascade)
+  /// null = el inventario del producto; con valor, el de esa variante.
+  componentVariantId String?
+
+  quantity Int
+
+  createdAt DateTime @default(now())
+
+  @@unique([bundleProductId, bundleVariantId, componentProductId, componentVariantId], map: "ProductBundleItem_unique")
+  @@index([componentProductId])
 }

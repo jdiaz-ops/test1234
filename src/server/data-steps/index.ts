@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { DataStep } from "@/server/data-steps/runner";
-import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
+import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
 
 /// La lista de pasos, en orden. Se agregan al final; ninguno se edita
@@ -49,6 +49,18 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       const { waitingForPhotos } = await publishLaPalmeraProducts(brandId, null);
       return waitingForPhotos === 0 ? "done" : "later";
+    },
+  },
+  {
+    // Packs y kit con inventario compartido: el Starter lleva 6 de cada
+    // postal, el Tienda 12, el Mayorista 24 y el kit 1; solo se venden si
+    // alcanzan las unidades de las 6 postales.
+    id: "lapalmeraviajera:004-packs-con-inventario",
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      const defined = await defineLaPalmeraBundles(brandId);
+      return defined > 0 ? "done" : "later";
     },
   },
 ];

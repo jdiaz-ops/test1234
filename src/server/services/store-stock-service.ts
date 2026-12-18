@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
-import type { StockMovement } from "@/lib/order-math";
+import { stockMovements, type StockLine, type StockMovement } from "@/lib/order-math";
+import { expandBundleMovements, syncBundleStock } from "@/server/services/bundle-service";
 
 /// Aplica movimientos de inventario dentro de una transacción: `sign = -1`
 /// descuenta (venta pagada), `sign = 1` repone (devolución). Nunca deja
@@ -25,4 +26,13 @@ export async function applyStockMovements(
       }
     }
   }
+}
+
+/// Lo mismo, pero para las líneas de un pedido: un pack descuenta (o
+/// repone) las postales que lleva, no su propio inventario, y después se
+/// recalcula lo que alcanza para armar cada pack (ver bundle-service.ts).
+export async function applyOrderStock(tx: Prisma.TransactionClient, lines: StockLine[], sign: 1 | -1) {
+  const expanded = await expandBundleMovements(tx, stockMovements(lines));
+  await applyStockMovements(tx, expanded, sign);
+  await syncBundleStock(tx, expanded.map((m) => m.productId));
 }

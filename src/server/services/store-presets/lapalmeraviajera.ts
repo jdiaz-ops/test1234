@@ -8,6 +8,7 @@ import { createManualProduct, type ManualProductInput } from "@/server/services/
 import { createBrandCollection } from "@/server/services/brand-collection-service";
 import { createShippingZone } from "@/server/services/shipping-zone-service";
 import { createStorePage, createStorefrontMenuItem } from "@/server/services/store-page-service";
+import { syncBundleStock } from "@/server/services/bundle-service";
 
 /// La tienda de La Palmera Viajera (postales ilustradas del Caribe
 /// colombiano), armada con lo que contó Juan el 2026-12-18. Se aplica una
@@ -71,6 +72,46 @@ const WHOLESALE_PAGE = [
   p("Cada pack trae los 6 diseños de la colección en cantidades iguales. Tú escoges el estilo: Óleo, Serigrafía o Minimal de línea. Precios sin IVA."),
   p("Para tu pedido, escógelo en la tienda o escríbenos a @la_palmera_viajera en Instagram."),
 ].join("");
+
+
+/// Cuántas unidades de CADA postal lleva cada pack (6 diseños en cantidades
+/// iguales): Starter 6, Tienda 12, Mayorista 24.
+const PACK_UNITS: Record<string, number> = { Starter: 6, Tienda: 12, Mayorista: 24 };
+
+/// De qué se arma cada kit y cada pack (ver bundle-service.ts): el kit del
+/// estilo X = 1 de cada una de las 6 postales de ese estilo; el pack =
+/// 6, 12 o 24 de cada una. Su inventario sale del de las postales. Se puede
+/// repetir sin duplicar nada.
+export async function defineLaPalmeraBundles(brandId: string): Promise<number> {
+  const products = await prisma.product.findMany({
+    where: { brandId, externalId: { startsWith: "lpv-" } },
+    select: { id: true, externalId: true, variants: { select: { id: true, option1Value: true, option2Value: true } } },
+  });
+  const postalId = (letter: string, n: number) => products.find((x) => x.externalId === `lpv-${letter}${n}`)?.id;
+  const rows: Prisma.ProductBundleItemCreateManyInput[] = [];
+  const add = (bundleProductId: string, bundleVariantId: string, letter: string, units: number) => {
+    for (let n = 1; n <= DESIGNS.length; n++) {
+      const componentProductId = postalId(letter, n);
+      if (componentProductId) rows.push({ bundleProductId, bundleVariantId, componentProductId, componentVariantId: null, quantity: units });
+    }
+  };
+  const letterOf = (styleName: string | null) => STYLES.find((st) => st.name === styleName)?.letter;
+
+  const kit = products.find((x) => x.externalId === "lpv-kit-6");
+  for (const v of kit?.variants ?? []) {
+    const letter = letterOf(v.option1Value);
+    if (kit && letter) add(kit.id, v.id, letter, 1);
+  }
+  const pack = products.find((x) => x.externalId === "lpv-pack-mayorista");
+  for (const v of pack?.variants ?? []) {
+    const letter = letterOf(v.option2Value);
+    const units = PACK_UNITS[(v.option1Value ?? "").split(" ")[0]];
+    if (pack && letter && units) add(pack.id, v.id, letter, units);
+  }
+  if (rows.length > 0) await prisma.productBundleItem.createMany({ data: rows, skipDuplicates: true });
+  await syncBundleStock(prisma);
+  return rows.length;
+}
 
 type Step = string;
 
@@ -198,6 +239,7 @@ export async function applyLaPalmeraViajeraPreset(brandId: string): Promise<Step
     attributes: { Tipo: "Mayoristas" },
   });
   if (created > 0) done.push(`${created} productos en borrador (sin fotos ni inventario todavía)`);
+  if ((await defineLaPalmeraBundles(brandId)) > 0) done.push("Packs y kit con el inventario de sus postales");
 
   // Página y menú.
   let wholesale = await prisma.storePage.findFirst({ where: { brandId, slug: "mayoristas" } });

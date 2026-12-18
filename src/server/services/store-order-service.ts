@@ -40,7 +40,8 @@ import {
   availableStock,
   RESERVATION_MINUTES,
 } from "@/lib/order-math";
-import { applyStockMovements } from "@/server/services/store-stock-service";
+import { applyOrderStock } from "@/server/services/store-stock-service";
+import { bundleComponentProductIds, bundleDefinitions, bundleProductIds, expandBundleMovements } from "@/server/services/bundle-service";
 import {
   sendOrderPaidEmails,
   sendOrderShippedEmailFor,
@@ -399,6 +400,10 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
     imageUrl: string | null;
   }[] = [];
 
+  // El inventario de un pack sale de sus postales: lo revisa más abajo el
+  // conteo completo (con el mensaje de qué postal falta), no el guardado.
+  const packIdsInCart = await bundleProductIds(prisma, input.items.map((i) => i.productId));
+
   for (const item of input.items) {
     const product = productMap.get(item.productId);
     if (!product || !product.available) {
@@ -421,7 +426,7 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
           `Elige una combinación válida de "${product.name}".`,
         );
       }
-      if (variant.stock != null && variant.stock < item.quantity) {
+      if (variant.stock != null && variant.stock < item.quantity && !packIdsInCart.has(product.id)) {
         throw new StoreOrderError(
           `No hay suficiente stock de "${product.name}" en esa combinación.`,
         );
@@ -587,16 +592,22 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
     // (ver applyWompiTransactionStatus), de modo que si la marca lo edita a
     // mano mientras alguien paga, nada se cuenta dos veces. Ver
     // conversación del 2026-10-01.
-    const lockedIds = Array.from(new Set(itemsData.map((i) => i.productId))).sort();
+    // Un pack se arma con otras postales: también se bloquean y se cuentan
+    // esas (ver bundle-service.ts), y lo apartado por otros pedidos sin
+    // pagar incluye los packs que las llevan.
+    const cartIds = Array.from(new Set(itemsData.map((i) => i.productId)));
+    const componentIds = await bundleComponentProductIds(tx, cartIds);
+    const lockedIds = Array.from(new Set([...cartIds, ...componentIds])).sort();
     await tx.$queryRaw`SELECT "id" FROM "Product" WHERE "id" IN (${Prisma.join(lockedIds)}) ORDER BY "id" FOR UPDATE`;
     const fresh = await tx.product.findMany({
       where: { id: { in: lockedIds } },
       select: { id: true, name: true, stock: true, type: true, variants: { select: { id: true, stock: true } } },
     });
+    const packIds = (await tx.productBundleItem.findMany({ where: { componentProductId: { in: lockedIds } }, select: { bundleProductId: true } })).map((r) => r.bundleProductId);
     const reservedRows = await tx.storeOrderItem.groupBy({
       by: ["productId", "variantId"],
       where: {
-        productId: { in: lockedIds },
+        productId: { in: Array.from(new Set([...lockedIds, ...packIds])) },
         order: {
           status: "PENDING",
           createdAt: { gt: new Date(Date.now() - RESERVATION_MINUTES * 60_000) },
@@ -604,17 +615,29 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
       },
       _sum: { quantity: true },
     });
-    for (const move of stockMovements(itemsData)) {
+    const reservedMoves = await expandBundleMovements(
+      tx,
+      reservedRows.filter((r) => r.productId).map((r) => ({ productId: r.productId as string, variantId: r.variantId, quantity: r._sum.quantity ?? 0 })),
+    );
+    const needed = await expandBundleMovements(tx, stockMovements(itemsData));
+    const bundleDefs = await bundleDefinitions(tx, cartIds);
+    for (const move of needed) {
       const product = fresh.find((p) => p.id === move.productId);
       if (!product) throw new StoreOrderError("Uno de los productos ya no está disponible.");
       const variant = move.variantId ? product.variants.find((v) => v.id === move.variantId) : null;
       // Variante que ya no existe: 0; sin control (null): sin límite.
       const stock = move.variantId ? (variant ? variant.stock : 0) : product.stock;
-      const reserved =
-        reservedRows.find((r) => r.productId === move.productId && (r.variantId ?? null) === move.variantId)?._sum
-          .quantity ?? 0;
+      const reserved = reservedMoves.find((r) => r.productId === move.productId && (r.variantId ?? null) === move.variantId)?.quantity ?? 0;
       const available = availableStock(stock, reserved);
       if (available != null && move.quantity > available) {
+        // Si lo que falta es una postal que solo entra por un pack del carrito, se explica con el pack.
+        const viaPack = !cartIds.includes(move.productId) ? bundleDefs.find((d) => d.componentProductId === move.productId) : null;
+        const packName = viaPack ? itemsData.find((i) => i.productId === viaPack.bundleProductId)?.name : null;
+        if (packName) {
+          throw new StoreOrderError(
+            `No alcanzan las unidades para armar "${packName}": de "${product.name}" ${available === 0 ? "no queda ninguna" : `quedan ${available}`} y el pack lleva ${viaPack!.quantity} por cada uno. Escoge otro estilo o un pack más pequeño.`,
+          );
+        }
         throw new StoreOrderError(
           available === 0 && (stock ?? 0) > 0
             ? `"${product.name}" se acaba de agotar: alguien más lo está pagando. Si no completa el pago, vuelve a estar disponible en unos minutos.`
@@ -898,7 +921,7 @@ export async function refundStoreOrder(
       data: { status: "REFUNDED", refundedAt: new Date(), refundReason: reason, restocked: data.restock },
     });
     if (claimed.count === 0) throw new StoreOrderError("Este pedido ya cambió de estado. Recarga la página.");
-    if (data.restock) await applyStockMovements(tx, stockMovements(order.items), 1);
+    if (data.restock) await applyOrderStock(tx, order.items, 1);
     return tx.storeOrder.findUniqueOrThrow({ where: { id: order.id } });
   });
 
@@ -1002,7 +1025,7 @@ export async function applyPaymentResult(params: {
         where: { orderId: order.id },
         select: { productId: true, variantId: true, quantity: true },
       });
-      await applyStockMovements(tx, stockMovements(items), -1);
+      await applyOrderStock(tx, items, -1);
       return tx.storeOrder.findUniqueOrThrow({ where: { id: order.id } });
     });
     if (!updated) {
@@ -1195,7 +1218,7 @@ export async function deleteStoreOrders(brandId: string, orderIds: string[]) {
       // Una compra de prueba pagada descontó inventario: se devuelve,
       // salvo que ya se haya repuesto con la devolución.
       if (current.status === "PAID" || (current.status === "REFUNDED" && !current.restocked)) {
-        await applyStockMovements(tx, stockMovements(order.items), 1);
+        await applyOrderStock(tx, order.items, 1);
       }
       await tx.storeOrder.delete({ where: { id: order.id } });
     });
