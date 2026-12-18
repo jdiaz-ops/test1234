@@ -38,6 +38,7 @@ export function VariantPicker({
   baseImageUrl,
   optionNames,
   variants,
+  preselect,
 }: {
   productId: string;
   productSlug: string;
@@ -46,13 +47,24 @@ export function VariantPicker({
   baseImageUrl: string | null;
   optionNames: string[];
   variants: StorefrontVariant[];
+  /// Valores que llegan escogidos (nombre de la opción → valor), por el
+  /// link de la página: ?Estilo=Óleo.
+  preselect?: Record<string, string>;
   /// Ya no se usa (el botón no navega) — queda en el tipo para no tocar a
   /// quien todavía lo manda.
   basePath?: string;
 }) {
   // Arranca sin nada elegido — obliga a elegir cada eje antes de poder
   // comprar (evita asumir la primera combinación, que puede estar agotada).
-  const [selected, setSelected] = useState<Record<number, string>>({});
+  const [selected, setSelected] = useState<Record<number, string>>(() => {
+    const initial: Record<number, string> = {};
+    optionNames.forEach((name, idx) => {
+      const wanted = preselect?.[name];
+      const key = `option${idx + 1}Value` as "option1Value" | "option2Value" | "option3Value";
+      if (wanted && variants.some((v) => v[key] === wanted)) initial[idx] = wanted;
+    });
+    return initial;
+  });
   const { productDetail } = useStorefrontTheme();
 
   const valuesByOption = useMemo(() => {

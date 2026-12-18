@@ -2,6 +2,9 @@ import { prisma } from "@/lib/prisma";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
+import { applyPalmeraAjustes } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
 /// La lista de pasos, en orden. Se agregan al final; ninguno se edita
 /// después de haber corrido (ver runner.ts).
@@ -63,4 +66,53 @@ export const DATA_STEPS: DataStep[] = [
       return defined > 0 ? "done" : "later";
     },
   },
+  {
+    // Ajustes tras revisar la tienda en el celular y definir el catálogo por
+    // destinos y temas: sin la frase del código ni «N disponibles», códigos
+    // con prefijo (SMC-A1), kits y packs en sus colecciones, y el menú.
+    id: "lapalmeraviajera:005-ajustes-y-menu",
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraAjustes(brandId);
+      return "done";
+    },
+  },
+  // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
+  // suben sus fotos desde Drive y sale a la venta.
+  ...NEW_COLLECTIONS.flatMap((spec): DataStep[] => [
+    {
+      id: `lapalmeraviajera:coleccion-${spec.prefix}-armar`,
+      async run() {
+        const brandId = await palmeraBrandId();
+        if (!brandId) return "skip";
+        await publishCollectionSpec(brandId, spec);
+        return "done";
+      },
+    },
+    {
+      id: `lapalmeraviajera:coleccion-${spec.prefix}-fotos`,
+      async run({ deadline }) {
+        const brandId = await palmeraBrandId();
+        if (!brandId) return "skip";
+        const skip: string[] = [];
+        while (Date.now() < deadline) {
+          const result = await importLaPalmeraPhotos(brandId, { skip });
+          skip.push(...result.failed);
+          if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
+          if (result.saved === 0 && result.failed.length === 0) return "later";
+        }
+        return "later";
+      },
+    },
+    {
+      id: `lapalmeraviajera:coleccion-${spec.prefix}-publicar`,
+      async run() {
+        const brandId = await palmeraBrandId();
+        if (!brandId) return "skip";
+        const { waitingForPhotos } = await publishLaPalmeraProducts(brandId, null);
+        return waitingForPhotos === 0 ? "done" : "later";
+      },
+    },
+  ]),
 ];

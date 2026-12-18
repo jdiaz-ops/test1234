@@ -1,0 +1,83 @@
+import { prisma } from "@/lib/prisma";
+import { parseThemeConfig } from "@/lib/brand-theme";
+import type { Prisma } from "@prisma/client";
+import { addCollectionToMenu, MENU_ROOTS } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { createBrandCollection } from "@/server/services/brand-collection-service";
+import { createStorefrontMenuItem } from "@/server/services/store-page-service";
+
+/// Ajustes a la tienda ya publicada (2026-12-18), tras revisarla en el
+/// celular y definir el catálogo por destinos y temas:
+/// - se quita la frase «Código… palmera rosada escondida» de las descripciones;
+/// - ya no se muestra «N disponibles» en la ficha;
+/// - los códigos de la Colección 1 llevan el prefijo SMC (A1 → SMC-A1);
+/// - el kit de 6 y los packs van en sus propias colecciones, y el pack
+///   lleva el nombre de su colección (habrá uno por colección);
+/// - el menú: Destinos (con Santa Marta), Temas, Todas las postales, Kits de
+///   6 y Mayoristas. El menú esconde solo lo que no tiene productos a la
+///   venta, así que Temas aparece cuando salga la primera colección temática.
+
+const OLD_WHOLESALE_TAIL = "Para tu pedido, escógelo en la tienda o escríbenos a @la_palmera_viajera en Instagram.";
+
+export async function applyPalmeraAjustes(brandId: string) {
+  const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { id: true, externalId: true, sku: true, description: true, name: true } });
+
+  for (const p of products) {
+    const description = (p.description ?? "").replace(/<p>Código [^<]*<\/p>/g, "");
+    const code = p.externalId.replace("lpv-", "");
+    const sku = /^[ABC][1-6]$/.test(code) && p.sku === code ? `SMC-${code}` : p.sku;
+    const name = p.externalId === "lpv-pack-mayorista" && p.name === "Pack mayorista · 6 diseños" ? "Pack mayorista · Santa Marta Clásica" : p.name;
+    if (description !== (p.description ?? "") || sku !== p.sku || name !== p.name) {
+      await prisma.product.update({ where: { id: p.id }, data: { description: description || null, sku, name } });
+    }
+  }
+
+  // «N disponibles» fuera de la ficha del producto.
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (theme) {
+    for (const key of ["draftConfig", "publishedConfig"] as const) {
+      if (!theme[key]) continue;
+      const parsed = parseThemeConfig(theme[key]);
+      const config = { ...parsed, productDetail: { ...parsed.productDetail, showStock: false } } as unknown as Prisma.InputJsonValue;
+      await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+    }
+  }
+
+  // Colecciones de kits, packs y todas las postales.
+  const ensure = async (slug: string, name: string, description: string) =>
+    (await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug } } })) ?? (await createBrandCollection(brandId, { name, description }));
+  const all = await ensure("todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
+  const kits = await ensure("kits-de-6", "Kits de 6", "La colección completa en un solo kit: seis postales del mismo estilo por $30.000.");
+  const packs = await ensure("mayoristas", "Packs mayoristas", "Packs al por mayor para hoteles, hostales y tiendas. Precios sin IVA.");
+  const place = async (collectionId: string, productIds: string[]) => {
+    if (productIds.length === 0) return;
+    await prisma.productBrandCollection.createMany({ data: productIds.map((productId, position) => ({ productId, collectionId, position })), skipDuplicates: true });
+  };
+  await place(all.id, products.filter((p) => /^lpv-[ABC][1-6]$/.test(p.externalId)).map((p) => p.id));
+  await place(kits.id, products.filter((p) => p.externalId === "lpv-kit-6").map((p) => p.id));
+  await place(packs.id, products.filter((p) => p.externalId === "lpv-pack-mayorista").map((p) => p.id));
+
+  // La página Mayoristas manda a los packs.
+  const page = await prisma.storePage.findFirst({ where: { brandId, slug: "mayoristas" } });
+  if (page && page.body.includes(OLD_WHOLESALE_TAIL)) {
+    await prisma.storePage.update({
+      where: { id: page.id },
+      data: {
+        body: page.body.replace(
+          `<p>${OLD_WHOLESALE_TAIL}</p>`,
+          '<p>Puedes comprar uno o varios packs, y de varias colecciones a la vez (por ejemplo 1 de la Colección 1 y 2 de la Colección 2). <a href="/coleccion/mayoristas">Ver los packs y comprar</a>. ¿Necesitas más? Escríbenos a @la_palmera_viajera en Instagram.</p>',
+        ),
+      },
+    });
+  }
+
+  // El menú: solo si sigue como lo dejó la plantilla (Postales y Mayoristas).
+  const menu = await prisma.storefrontMenuItem.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  if (menu.length === 2 && menu[0].label === "Postales" && menu[1].label === "Mayoristas") {
+    await prisma.storefrontMenuItem.deleteMany({ where: { brandId } });
+    await addCollectionToMenu(brandId, { prefix: "SMC", name: "Santa Marta Clásica", slug: "santa-marta-clasica", kind: "destino", group: "Santa Marta", description: "", designs: [] as unknown as string[] });
+    await createStorefrontMenuItem(brandId, { label: MENU_ROOTS.temas, url: "#" });
+    await createStorefrontMenuItem(brandId, { label: "Todas las postales", url: "/coleccion/todas-las-postales" });
+    await createStorefrontMenuItem(brandId, { label: "Kits de 6", url: "/coleccion/kits-de-6" });
+    await createStorefrontMenuItem(brandId, { label: "Mayoristas", url: "/pagina/mayoristas" });
+  }
+}

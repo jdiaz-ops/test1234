@@ -1,5 +1,5 @@
 import Link from "@/components/storefront/store-link";
-import type { SiblingGroup } from "@/server/services/product-sibling-service";
+import type { KitOption, SiblingGroup } from "@/server/services/product-sibling-service";
 
 /// "Tono: FACILITA · ¿Buscas otro tono de Salmón y Naranjas?" — los demás
 /// productos del mismo grupo como cuadritos con su foto, dentro de la
@@ -8,7 +8,40 @@ import type { SiblingGroup } from "@/server/services/product-sibling-service";
 /// "otro tono", "otra talla": el artículo según el eje.
 const FEMININE_AXES = new Set(["cantidad", "talla", "opción", "opcion", "referencia", "presentación", "presentacion", "fragancia", "medida"]);
 
-export function SiblingProducts({ siblings, basePath }: { siblings: SiblingGroup; basePath: string }) {
+/// El cuadrito del kit («Colección de 6») junto a las otras opciones.
+function KitTile({ kit, basePath }: { kit: KitOption; basePath: string }) {
+  return (
+    <div role="listitem" className="w-16 shrink-0">
+      <Link
+        href={`${basePath}/${kit.slug}${kit.query ? `?${kit.query}` : ""}`}
+        className={`block overflow-hidden rounded-md border-2 border-brand-accent bg-brand-accent-soft hover:border-brand-ink ${kit.soldOut ? "opacity-50" : ""}`}
+        title={kit.soldOut ? `${kit.name} — agotado` : kit.name}
+      >
+        {kit.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- foto del kit
+          <img src={kit.imageUrl} alt={kit.name} className="h-16 w-16 object-cover" />
+        ) : (
+          <span className="flex h-16 w-16 items-center justify-center px-1 text-center text-[10px] leading-tight text-brand-ink">Kit de 6</span>
+        )}
+      </Link>
+      <span className="mt-1 block truncate text-center text-[10px] font-medium text-brand-accent">Colección de 6</span>
+    </div>
+  );
+}
+
+/// Solo el kit, cuando la postal no tiene otras opciones.
+export function KitOnly({ kit, basePath }: { kit: KitOption; basePath: string }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-brand-ink-soft">¿Quieres la colección completa?</p>
+      <div className="flex gap-2" role="list">
+        <KitTile kit={kit} basePath={basePath} />
+      </div>
+    </div>
+  );
+}
+
+export function SiblingProducts({ siblings, basePath, kit }: { siblings: SiblingGroup; basePath: string; kit?: KitOption | null }) {
   const axis = siblings.axis || "Opción";
   const feminine = FEMININE_AXES.has(axis.toLowerCase());
   return (
@@ -49,6 +82,7 @@ export function SiblingProducts({ siblings, basePath }: { siblings: SiblingGroup
             </div>
           );
         })}
+        {kit && <KitTile kit={kit} basePath={basePath} />}
       </div>
     </div>
   );

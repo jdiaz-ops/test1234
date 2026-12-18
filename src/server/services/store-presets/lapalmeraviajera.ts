@@ -54,11 +54,8 @@ const FREE_SHIPPING_FROM = 120000;
 
 const p = (text: string) => `<p>${text}</p>`;
 
-function postalDescription(design: string, style: string, code: string) {
-  return [
-    p(`Postal ilustrada de ${design}, en estilo ${style}. Vertical, de 10 × 15 cm, para guardar, enmarcar o regalar.`),
-    p(`Código ${code}. Hecha en Santa Marta, con una palmera rosada escondida en la ilustración: encuéntrala.`),
-  ].join("");
+function postalDescription(design: string, style: string) {
+  return p(`Postal ilustrada de ${design}, en estilo ${style}. Vertical, de 10 × 15 cm, para guardar, enmarcar o regalar.`);
 }
 
 const WHOLESALE_PAGE = [
@@ -152,6 +149,7 @@ export async function applyLaPalmeraViajeraPreset(brandId: string): Promise<Step
         textColor: "#F6EEDC",
       },
       productListing: { imageRatio: "portrait" },
+      productDetail: { showStock: false },
     }),
   );
   const config = theme as unknown as Prisma.InputJsonValue;
@@ -200,7 +198,7 @@ export async function applyLaPalmeraViajeraPreset(brandId: string): Promise<Step
       await make(`lpv-${code}`, {
         name: `${design} · ${style.name}`,
         slug: `${design} ${style.name}`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""),
-        description: postalDescription(design, style.name, code),
+        description: postalDescription(design, style.name),
         price: POSTAL_PRICE,
         stock: 0,
         sku: code,

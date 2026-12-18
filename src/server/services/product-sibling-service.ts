@@ -124,3 +124,33 @@ export async function getSiblingProducts(brandId: string, product: ProductLike, 
   const members = [current, ...rows.filter((r) => r.slug && attrsById.has(r.id)).map((r) => toMember(r, attrsById.get(r.id)!))];
   return toGroups(family.group, current, members);
 }
+
+/// El kit del que forma parte una postal (ver bundle-service.ts: un kit lleva
+/// 1 unidad de cada postal), para ofrecerlo junto a las otras opciones de la
+/// postal: «Colección de 6». Con el estilo de la postal ya escogido.
+export type KitOption = { slug: string; name: string; imageUrl: string | null; price: number; soldOut: boolean; query: string };
+
+export async function getKitOption(brandId: string, productId: string): Promise<KitOption | null> {
+  const item = await prisma.productBundleItem.findFirst({
+    where: { componentProductId: productId, quantity: 1, bundleVariantId: { not: null }, bundleProduct: { brandId, status: "ACTIVE", available: true } },
+    include: { bundleProduct: { select: { name: true, slug: true, imageUrl: true, price: true, optionNames: true } } },
+  });
+  if (!item?.bundleVariantId || !item.bundleProduct.slug) return null;
+  const variant = await prisma.productVariant.findUnique({
+    where: { id: item.bundleVariantId },
+    select: { option1Value: true, option2Value: true, option3Value: true, price: true, stock: true, imageUrl: true },
+  });
+  if (!variant) return null;
+  const values = [variant.option1Value, variant.option2Value, variant.option3Value];
+  const query = item.bundleProduct.optionNames
+    .flatMap((name, i) => (values[i] ? [`${encodeURIComponent(name)}=${encodeURIComponent(values[i]!)}`] : []))
+    .join("&");
+  return {
+    slug: item.bundleProduct.slug,
+    name: item.bundleProduct.name,
+    imageUrl: variant.imageUrl ?? item.bundleProduct.imageUrl,
+    price: variant.price != null ? Number(variant.price) : Number(item.bundleProduct.price),
+    soldOut: variant.stock != null && variant.stock <= 0,
+    query,
+  };
+}

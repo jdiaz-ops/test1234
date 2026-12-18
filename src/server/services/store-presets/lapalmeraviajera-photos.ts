@@ -3,6 +3,7 @@ import { optimizeImageUpload } from "@/lib/image-optimize";
 import { uploadFile } from "@/lib/file-upload";
 import { downloadImage } from "@/server/services/shopify-design-import-service";
 import { rehostImages } from "@/server/services/image-rehost-service";
+import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 import {
   COLLECTION_WALL_PHOTO,
   LOGO_PHOTO,
@@ -31,6 +32,23 @@ async function ownLogo(brandId: string) {
   await prisma.brandProfile.update({ where: { id: brandId }, data: { logoUrl, faviconUrl: brand.faviconUrl ?? logoUrl } });
 }
 
+/// Las fotos (ids de Drive) de un producto de la tienda, por su externalId:
+/// la Colección 1 («lpv-A1») o una colección nueva («lpv-TYE-A1»); los kits y
+/// packs llevan la pared de postales de su colección.
+function photosFor(externalId: string): string[] {
+  const code = externalId.replace("lpv-", "");
+  if (POSTAL_PHOTOS[code]) return POSTAL_PHOTOS[code];
+  if (externalId === "lpv-kit-6" || externalId === "lpv-pack-mayorista") return [COLLECTION_WALL_PHOTO];
+  for (const spec of NEW_COLLECTIONS) {
+    const prefix = `lpv-${spec.prefix}-`;
+    if (!externalId.startsWith(prefix)) continue;
+    const rest = externalId.slice(prefix.length);
+    if (spec.photos?.[rest]) return spec.photos[rest];
+    if ((rest === "kit" || rest === "pack") && spec.wall) return [spec.wall];
+  }
+  return [];
+}
+
 export async function importLaPalmeraPhotos(brandId: string, options: { skip?: string[] } = {}) {
   const brand = await prisma.brandProfile.findUniqueOrThrow({ where: { id: brandId }, select: { storefrontSlug: true } });
   if (brand.storefrontSlug !== SLUG) throw new Error("Esta plantilla es solo para la tienda lapalmeraviajera.");
@@ -42,8 +60,7 @@ export async function importLaPalmeraPhotos(brandId: string, options: { skip?: s
   });
   for (const product of products) {
     if (product._count.images > 0) continue;
-    const code = product.externalId.replace("lpv-", "");
-    const ids = POSTAL_PHOTOS[code] ?? (product.externalId === "lpv-kit-6" || product.externalId === "lpv-pack-mayorista" ? [COLLECTION_WALL_PHOTO] : []);
+    const ids = photosFor(product.externalId);
     if (ids.length === 0) continue;
     const urls = ids.map(driveImageUrl);
     await prisma.$transaction([

@@ -21,8 +21,8 @@ import { getStoreBasePath } from "@/lib/store-base-path";
 import { sanitizeProductDescription, stripHtml } from "@/lib/sanitize-html";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { getStorefrontTheme } from "@/server/services/brand-theme-service";
-import { getSiblingProducts } from "@/server/services/product-sibling-service";
-import { SiblingProducts } from "@/components/storefront/sibling-products";
+import { getKitOption, getSiblingProducts } from "@/server/services/product-sibling-service";
+import { KitOnly, SiblingProducts } from "@/components/storefront/sibling-products";
 import { TRUST_ICON_OPTIONS } from "@/lib/brand-theme";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
@@ -58,10 +58,15 @@ export async function generateMetadata({
 
 export default async function StorefrontProductPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; productSlug: string }>;
+  /// Con ?Estilo=Óleo (el nombre de la opción y su valor) la variante llega
+  /// ya escogida: así «Colección de 6» desde una postal en Óleo abre el kit en Óleo.
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug, productSlug } = await params;
+  const query = await searchParams;
   const brand = await getStorefrontBrand(slug);
   if (!brand) notFound();
 
@@ -83,12 +88,13 @@ export default async function StorefrontProductPage({
   const isDigital = product.type === "DIGITAL";
   const theme = await getStorefrontTheme(brand.id);
   const stock = { showSoldOut: theme.productListing.showSoldOut };
-  const [basePath, menuItems, relatedProducts, reviewData, siblings] = await Promise.all([
+  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit] = await Promise.all([
     getStoreBasePath(slug),
     listStorefrontMenuForShoppers(brand.id),
     getRelatedProducts(brand.id, product.id, 4, stock),
     REVIEWS_ENABLED ? getProductReviews(product.id) : null,
     getSiblingProducts(brand.id, product, stock),
+    getKitOption(brand.id, product.id),
   ]);
   const { productDetail } = theme;
   const savedAmountPercent =
@@ -124,6 +130,7 @@ export default async function StorefrontProductPage({
         <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-10 grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-14">
           <div className="min-w-0">
             <ProductGallery
+              portrait={theme.productListing.imageRatio === "portrait"}
               images={
                 product.images.length > 0
                   ? product.images.map((img) => img.url)
@@ -175,11 +182,12 @@ export default async function StorefrontProductPage({
 
             {siblings.length > 0 && (
               <div className="space-y-3">
-                {siblings.map((group) => (
-                  <SiblingProducts key={group.axis} siblings={group} basePath={basePath} />
+                {siblings.map((group, i) => (
+                  <SiblingProducts key={group.axis} siblings={group} basePath={basePath} kit={i === 0 ? kit : null} />
                 ))}
               </div>
             )}
+            {siblings.length === 0 && kit && <KitOnly kit={kit} basePath={basePath} />}
 
             {isService && (
               <div className="rounded-xl border border-brand-line p-3 space-y-1.5 text-sm">
@@ -262,6 +270,12 @@ export default async function StorefrontProductPage({
             {product.hasVariants && (
               <>
                 <VariantPicker
+                  preselect={Object.fromEntries(
+                    product.optionNames.flatMap((name) => {
+                      const value = query[name];
+                      return typeof value === "string" && value ? [[name, value]] : [];
+                    }),
+                  )}
                   productId={product.id}
                   productSlug={product.slug ?? ""}
                   productName={product.name}
