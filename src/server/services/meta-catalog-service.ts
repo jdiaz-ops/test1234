@@ -69,7 +69,8 @@ export async function getMetaCatalog(storefrontSlug: string, options: { includeW
         if (photos.length === 0) continue;
         items.push({
           ...common,
-          id: v.sku || v.id,
+          id: v.id,
+          mpn: v.sku,
           groupId: p.id,
           imageLink: photos[0],
           additionalImages: photos.slice(1),
@@ -81,7 +82,7 @@ export async function getMetaCatalog(storefrontSlug: string, options: { includeW
     } else {
       const photos = Array.from(new Set(gallery));
       if (photos.length === 0) continue;
-      items.push({ ...common, id: p.sku || p.id, groupId: null, imageLink: photos[0], additionalImages: photos.slice(1), ...prices(list), stock: p.stock, option: null });
+      items.push({ ...common, id: p.id, mpn: p.sku, groupId: null, imageLink: photos[0], additionalImages: photos.slice(1), ...prices(list), stock: p.stock, option: null });
     }
   }
   return { storeName: brand.companyName, storeUrl: base, items };

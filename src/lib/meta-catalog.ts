@@ -5,7 +5,11 @@
 /// https://www.facebook.com/business/help/120325381656392
 
 export type MetaCatalogItem = {
+  /// El mismo id que manda el píxel de la tienda (id del producto, o de la
+  /// opción si el producto tiene opciones): así Meta empareja cada evento con
+  /// su artículo. El código del producto va aparte, como mpn.
   id: string;
+  mpn?: string | null;
   groupId: string | null;
   title: string;
   description: string;
@@ -65,6 +69,7 @@ export function buildMetaCatalogXml(input: { storeName: string; storeUrl: string
       tag("image_link", item.imageLink),
       ...item.additionalImages.slice(0, 10).map((url) => tag("additional_image_link", url)),
       tag("brand", item.brand),
+      tag("mpn", item.mpn),
       tag("product_type", item.productType),
       item.stock != null ? `<g:quantity_to_sell_on_facebook>${Math.max(0, Math.floor(item.stock))}</g:quantity_to_sell_on_facebook>` : "",
       "</item>",

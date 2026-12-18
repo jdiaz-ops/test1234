@@ -39,15 +39,20 @@ describe("catálogo de Meta", () => {
     });
 
     const catalog = (await getMetaCatalog("meta-catalogo"))!;
-    expect(catalog.items.map((i) => i.id)).toEqual(["SMC-A1", "SMC-A-KIT", "EST-S", "EST-L"]);
-    const kit = catalog.items.find((i) => i.id === "SMC-A-KIT")!;
+    expect(catalog.items.map((i) => i.mpn)).toEqual(["SMC-A1", "SMC-A-KIT", "EST-S", "EST-L"]);
+    // El id es el que manda el píxel: el del producto, o el de la opción.
+    const sale = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A1" } });
+    expect(catalog.items[0].id).toBe(sale.id);
+    const optionIds = (await prisma.productVariant.findMany({ where: { product: { brandId }, sku: { in: ["EST-S", "EST-L"] } } })).map((v) => v.id).sort();
+    expect(catalog.items.slice(2).map((i) => i.id).sort()).toEqual(optionIds);
+    const kit = catalog.items.find((i) => i.mpn === "SMC-A-KIT")!;
     expect([kit.price, kit.salePrice, kit.stock]).toEqual([36000, 30000, 0]);
-    const small = catalog.items.find((i) => i.id === "EST-S")!;
+    const small = catalog.items.find((i) => i.mpn === "EST-S")!;
     expect([small.imageLink, small.option?.value]).toEqual(["https://fotos.test/chica.png", "Chica"]);
     expect(small.groupId).toBeTruthy();
-    expect(small.groupId).toBe(catalog.items.find((i) => i.id === "EST-L")!.groupId);
-    expect(catalog.items.find((i) => i.id === "EST-L")!.price).toBe(15000);
-    expect((await getMetaCatalog("meta-catalogo", { includeWholesale: true }))!.items.map((i) => i.id)).toContain("SMC-A-P36");
+    expect(small.groupId).toBe(catalog.items.find((i) => i.mpn === "EST-L")!.groupId);
+    expect(catalog.items.find((i) => i.mpn === "EST-L")!.price).toBe(15000);
+    expect((await getMetaCatalog("meta-catalogo", { includeWholesale: true }))!.items.map((i) => i.mpn)).toContain("SMC-A-P36");
     expect(await getMetaCatalog("no-existe")).toBeNull();
 
     const xml = buildMetaCatalogXml(catalog);

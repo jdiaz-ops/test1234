@@ -61,7 +61,10 @@ export function isValidTiktokPixelId(id: string | null | undefined): id is strin
 // existen y no pasa nada.
 // ---------------------------------------------------------------------------
 
-export type PixelItem = { id: string; name: string; price: number; quantity: number };
+/// `id`: el mismo que el del catálogo de Meta (el de la opción si el producto
+/// tiene opciones, si no el del producto). `group`: el id es el de un producto con
+/// opciones (se manda como «product_group», p. ej. al ver la ficha).
+export type PixelItem = { id: string; name: string; price: number; quantity: number; group?: boolean };
 
 type Fbq = (...args: unknown[]) => void;
 type Ttq = { track: (event: string, params?: object, options?: object) => void; page: () => void };
@@ -93,7 +96,7 @@ function send(
       {
         content_ids: items.map((i) => i.id),
         content_name: items.length === 1 ? items[0].name : undefined,
-        content_type: "product",
+        content_type: items.length > 0 && items.every((i) => i.group) ? "product_group" : "product",
         contents: items.map((i) => ({ id: i.id, quantity: i.quantity, item_price: i.price })),
         num_items: items.reduce((n, i) => n + i.quantity, 0),
         value,

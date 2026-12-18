@@ -76,7 +76,7 @@ export default async function StorefrontOrderStatusPage({
           orderId={order.id}
           value={order.totalCents / 100}
           items={order.items.map((i) => ({
-            id: i.productId ?? i.id,
+            id: i.variantId ?? i.productId ?? i.id,
             name: i.name,
             price: i.unitPriceCents / 100,
             quantity: i.quantity,

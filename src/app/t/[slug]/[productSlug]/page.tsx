@@ -117,7 +117,7 @@ export default async function StorefrontProductPage({
     // La cantidad (− 1 +) la comparten la fila de compra y la barra flotante.
     <PurchaseQuantityProvider>
     <div className="min-h-screen bg-brand-bg">
-        <TrackViewContent id={product.id} name={product.name} price={Number(product.price)} />
+        <TrackViewContent id={product.id} name={product.name} price={Number(product.price)} group={product.hasVariants} />
         <StoreHeader
           brandSlug={slug}
           brandName={brand.companyName}

@@ -27,13 +27,13 @@ export function PixelPageViews() {
 }
 
 /// Producto visto — en la ficha del producto.
-export function TrackViewContent({ id, name, price }: { id: string; name: string; price: number }) {
+export function TrackViewContent({ id, name, price, group = false }: { id: string; name: string; price: number; group?: boolean }) {
   const sentFor = useRef<string | null>(null);
   useEffect(() => {
     if (sentFor.current === id) return;
     sentFor.current = id;
-    trackViewContent({ id, name, price, quantity: 1 });
-  }, [id, name, price]);
+    trackViewContent({ id, name, price, quantity: 1, group });
+  }, [id, name, price, group]);
   return null;
 }
 
@@ -45,7 +45,7 @@ export function TrackInitiateCheckout() {
     if (sent.current || items.length === 0) return;
     sent.current = true;
     trackInitiateCheckout(
-      items.map((i) => ({ id: i.productId, name: i.name, price: i.price, quantity: i.quantity })),
+      items.map((i) => ({ id: i.variantId ?? i.productId, name: i.name, price: i.price, quantity: i.quantity })),
     );
   }, [items]);
   return null;
