@@ -9,7 +9,7 @@ import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
 import { getRelatedProducts, searchStorefrontProducts } from "@/server/services/store-order-service";
 import { listStorefrontMenuTree } from "@/server/services/store-page-service";
-import { applyPalmeraListings, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
+import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
 import { hasDb } from "./helpers";
 
 const TAYRONA: CollectionSpec = {
@@ -190,9 +190,27 @@ describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
     expect(described.description).toContain("24 unidades de cada una de las 6 referencias, a $2.100 c/u");
     expect(described.description).toContain("Playa Blanca");
     expect(described.includesItems).toHaveLength(4);
-    expect(pack.images).toHaveLength(13); // portada, 3 «qué incluye», frente y reverso, escritorio, pared y 6 portadas
+    // La galería del producto es la del Starter (11 fotos) y cada opción trae las suyas, exactas.
+    expect(pack.images).toHaveLength(11);
     expect(pack.images[0].url).toContain("1OUdfa4CksgcyLC9ZxzwWaWi2aRvMek1F");
-    expect(pack.images[6].url).toContain("166Bf3_h80wAytLt2PM0imDwFDr_B34PR");
+    expect(pack.images[4].url).toContain("166Bf3_h80wAytLt2PM0imDwFDr_B34PR");
+    expect(pack.variants.map((v) => v.images.length)).toEqual([11, 11, 11]);
+    expect(pack.variants[0].images[1]).toContain("1RH6Sh4R1gcOSTwgeyq7hpha4ffBc_hTe"); // «qué incluye» del Starter
+    expect(pack.variants[1].images[1]).toContain("1HelTcK63ov4GCCCAkcAlkPHu_EbVAk1P"); // el del Tienda
+    expect(pack.variants[2].images[3]).toContain("1ThEmH4-2qqsu4yYsNRyrY4OyfQK9Ha_f"); // el escritorio del Mayorista
+    expect(pack.variants[1].images.some((u) => u.includes("1RH6Sh4R1gcOSTwgeyq7hpha4ffBc_hTe"))).toBe(false);
+    // Un pack con la galería anterior (13 fotos mezcladas, ya copiadas) se reparte sin volver a Drive salvo los escritorios.
+    const old = ["https://blob.test/s0.jpg", "https://blob.test/s1.jpg", "https://blob.test/t1.jpg", "https://blob.test/m1.jpg", "https://blob.test/frente.jpg", "https://blob.test/s3.jpg", "https://blob.test/pared.jpg", ...[1, 2, 3, 4, 5, 6].map((n) => `https://blob.test/p${n}.jpg`)];
+    await prisma.productImage.deleteMany({ where: { productId: pack.id } });
+    await prisma.productImage.createMany({ data: old.map((url, position) => ({ productId: pack.id, url, position })) });
+    await prisma.productVariant.updateMany({ where: { productId: pack.id }, data: { images: [] } });
+    await applyPalmeraPackFotos(brandId);
+    const fixed = await prisma.product.findFirstOrThrow({ where: { id: pack.id }, include: { images: { orderBy: { position: "asc" } }, variants: { orderBy: { position: "asc" } } } });
+    expect(fixed.images.map((i) => i.url).slice(0, 4)).toEqual(["https://blob.test/s0.jpg", "https://blob.test/s1.jpg", "https://blob.test/frente.jpg", "https://blob.test/s3.jpg"]);
+    expect(fixed.variants[1].images.slice(0, 3)).toContain("https://blob.test/t1.jpg");
+    expect(fixed.variants[1].images[3]).toContain("drive.google.com"); // el escritorio del Tienda
+    expect(fixed.variants[2].images).not.toContain("https://blob.test/t1.jpg");
+    expect(fixed.variants.map((v) => v.images.length)).toEqual([11, 11, 11]);
     expect(Number(pack.price)).toBe(90000);
     // El kit que ya tenía solo 4 fotos recibe las demás al final.
     const kitA = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-A-KIT" } });

@@ -248,6 +248,48 @@ const PACK_TIERS = LISTINGS.filter((l) => l.code !== "KIT");
 export const packOptionLabel = (t: { label?: string; perDesign: number }) => `${t.label} · ${t.perDesign * 6} postales (${t.perDesign} unidades de cada una de las 6 referencias)`;
 export const packExternalId = (prefix: string, letter: string) => `lpv-${prefix}-${letter}-PACK`;
 
+/// Cada opción del pack (Starter, Tienda, Mayorista) con sus fotos exactas:
+/// la galería del producto pasa a ser la del Starter y cada variante lleva las
+/// suyas. Solo toca los packs cuyas opciones todavía no tienen fotos propias
+/// (después, las fotos ya copiadas a Marcolini no se vuelven a enlazar a Drive).
+export async function setPackPhotos(brandId: string, spec: ListingCollection, letter: string): Promise<boolean> {
+  const product = await prisma.product.findFirst({
+    where: { brandId, externalId: packExternalId(spec.prefix, letter) },
+    select: { id: true, images: { orderBy: { position: "asc" }, select: { url: true } }, variants: { select: { id: true, sku: true, imageUrl: true, images: true } } },
+  });
+  if (!product || product.variants.length === 0 || product.variants.every((v) => v.images.length > 0)) return false;
+
+  const drive = (tier: (typeof PACK_TIERS)[number]) => listingPhotoIds(spec, letter, tier.code).map(driveImageUrl);
+  const [dStarter, dTienda, dMayorista] = PACK_TIERS.map(drive);
+  const e = product.images.map((i) => i.url);
+  const variantOf = (tier: (typeof PACK_TIERS)[number]) => product.variants.find((v) => v.sku === `${spec.prefix}-${letter}-${tier.code}`);
+  let sets: string[][];
+  if (e.length === 13) {
+    // La galería anterior mezclaba las fotos de los tres packs: portada del
+    // Starter, los tres «qué incluye», frente y reverso, escritorio, la pared y
+    // las 6 portadas. Se reordenan las que ya están copiadas en Marcolini y solo
+    // las dos fotos de escritorio que faltan se traen de Drive.
+    const common = e.slice(6); // pared + 6 portadas
+    sets = [
+      [e[0], e[1], e[4], e[5], ...common],
+      [variantOf(PACK_TIERS[1])?.imageUrl ?? dTienda[0], e[2], e[4], dTienda[3], ...common],
+      [variantOf(PACK_TIERS[2])?.imageUrl ?? dMayorista[0], e[3], e[4], dMayorista[3], ...common],
+    ];
+  } else {
+    sets = [dStarter, dTienda, dMayorista];
+  }
+  await prisma.$transaction([
+    prisma.productImage.deleteMany({ where: { productId: product.id } }),
+    prisma.productImage.createMany({ data: sets[0].map((url, position) => ({ productId: product.id, url, position })) }),
+    prisma.product.update({ where: { id: product.id }, data: { imageUrl: sets[0][0] ?? null } }),
+    ...PACK_TIERS.flatMap((tier, i) => {
+      const variant = variantOf(tier);
+      return variant ? [prisma.productVariant.update({ where: { id: variant.id }, data: { images: sets[i], imageUrl: sets[i][0] ?? null } })] : [];
+    }),
+  ]);
+  return true;
+}
+
 /// Un solo producto de packs por estilo (SMC-A-PACK) con 3 opciones: Starter
 /// (SMC-A-P36), Tienda (P72) y Mayorista (P144), «desde $90.000». Al escoger
 /// una opción cambia el precio y la portada. La galería lleva las fotos
@@ -267,9 +309,8 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
   let product = await prisma.product.findFirst({ where: { brandId, externalId }, select: { id: true } });
   let created = 0;
   if (!product) {
-    const [starter, tienda, mayorista] = PACK_TIERS.map((t) => listingPhotoIds(spec, letter, t.code));
-    // Portada del Starter, los tres «Qué incluye», frente y reverso, escritorio, la pared y las 6 portadas.
-    const gallery = [starter[0], starter[1], tienda[1], mayorista[1], starter[2], starter[3], ...starter.slice(4)].filter(Boolean);
+    // La galería del producto es la del Starter (la opción que abre escogida); cada opción trae sus fotos exactas.
+    const gallery = listingPhotoIds(spec, letter, PACK_TIERS[0].code);
     const name = `Pack mayorista · ${spec.name} · ${style.name}`;
     await createManualProduct(brandId, {
       externalId,
@@ -296,6 +337,7 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
           sku: `${spec.prefix}-${letter}-${t.code}`,
           stock: 0,
           imageUrl: portada ? driveImageUrl(portada) : null,
+          images: listingPhotoIds(spec, letter, t.code).map(driveImageUrl),
         };
       }),
       attributes: { Tipo: "Mayoristas", Estilo: style.name, Colección: spec.name },

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { orderCollection, publishStyleListings, type ListingCollection } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { orderCollection, publishStyleListings, setPackPhotos, type ListingCollection } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { LISTING_PHOTOS, SMC_WALL_PHOTO, driveImageUrl } from "@/server/services/store-presets/lapalmeraviajera-fotos";
 
 /// Los kits y packs de la Colección 1, uno por estilo (pedido del 2026-12-18):
@@ -39,3 +39,10 @@ export async function applyPalmeraListings(brandId: string, options: { wall?: bo
 }
 
 
+
+/// Las fotos exactas de cada opción de pack de la Colección 1 (paso 013).
+export async function applyPalmeraPackFotos(brandId: string) {
+  let changed = 0;
+  for (const letter of STYLES_WITH_LISTINGS) if (await setPackPhotos(brandId, SMC_COLLECTION, letter)) changed++;
+  return changed;
+}

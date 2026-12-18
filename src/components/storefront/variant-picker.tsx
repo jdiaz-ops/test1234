@@ -6,6 +6,7 @@ import { setSelectedVariantImage } from "@/components/storefront/selected-varian
 import { QuantityAddToCart } from "@/components/storefront/quantity-add-to-cart";
 import { useStorefrontTheme } from "@/components/storefront/storefront-theme-context";
 import { chooseOptionLabel } from "@/lib/variant-choice";
+import { copFormat, packQuote } from "@/lib/pack-pricing";
 
 export type StorefrontVariant = {
   id: string;
@@ -14,6 +15,8 @@ export type StorefrontVariant = {
   option3Value: string | null;
   price: number | null; // null = usa el precio base del producto
   imageUrl: string | null;
+  /// Fotos propias de la variante (la galería las muestra al escogerla).
+  images?: string[];
   /// null = sin control de inventario.
   stock: number | null;
 };
@@ -121,9 +124,10 @@ export function VariantPicker({
   // La galería muestra la foto de la variante elegida (ver
   // selected-variant-store.ts y product-gallery.tsx).
   const matchedImage = matchedVariant?.imageUrl ?? null;
+  const galleryKey = (matchedVariant?.images ?? []).join("|");
   useEffect(() => {
-    setSelectedVariantImage(productId, matchedImage);
-  }, [productId, matchedImage]);
+    setSelectedVariantImage(productId, matchedImage, galleryKey ? galleryKey.split("|") : []);
+  }, [productId, matchedImage, galleryKey]);
 
   return (
     <div className="space-y-4">
@@ -147,6 +151,64 @@ export function VariantPicker({
                   </option>
                 ))}
               </select>
+            </div>
+          );
+        }
+
+        if (codeColor(name, 0)) {
+          // Packs: una tarjeta por opción con el precio por postal y cuánto
+          // se ahorra frente al Starter, para comparar de un vistazo.
+          const options = valuesByOption[idx].map((value) => ({
+            value,
+            price: variants.find((v) => v[`option${idx + 1}Value` as "option1Value"] === value)?.price ?? basePrice,
+          }));
+          return (
+            <div key={name}>
+              <p className="text-xs font-medium text-brand-ink mb-1.5">{name}</p>
+              <div className="flex flex-col gap-2" role="radiogroup" aria-label={name}>
+                {options.map((option, oi) => {
+                  const color = codeColor(name, oi)!;
+                  const isSelected = selected[idx] === option.value;
+                  const quote = packQuote(option, options);
+                  const open = option.value.indexOf(" (");
+                  const title = open >= 0 ? option.value.slice(0, open) : option.value;
+                  const detail = open >= 0 ? option.value.slice(open + 2, option.value.endsWith(")") ? -1 : undefined) : "";
+                  const soldOut = valueSoldOut(idx, option.value);
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => setSelected((prev) => ({ ...prev, [idx]: option.value }))}
+                      style={{ borderColor: color, boxShadow: isSelected ? `0 0 0 2px ${color}` : undefined, backgroundColor: isSelected ? `${color}14` : undefined }}
+                      className={`flex items-start justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left transition ${soldOut ? "opacity-50" : ""}`}
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-brand-ink">{title}</span>
+                        {detail && <span className="block text-xs text-brand-ink-soft">{detail}</span>}
+                        {quote && (
+                          <span className="mt-1 block text-xs font-medium" style={{ color }}>
+                            {copFormat(quote.unit)} c/u
+                          </span>
+                        )}
+                        {soldOut && <span className="block text-xs text-brand-ink-soft">Agotado</span>}
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="block text-base font-semibold text-brand-ink">{copFormat(option.price)}</span>
+                        {quote && quote.discountPercent > 0 && (
+                          <>
+                            <span className="block text-xs font-semibold text-green-700">
+                              {quote.discountPercent}% menos que el {quote.baseLabel}
+                            </span>
+                            <span className="block text-xs text-brand-ink-soft line-through">{copFormat(quote.fullPrice)}</span>
+                          </>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           );
         }

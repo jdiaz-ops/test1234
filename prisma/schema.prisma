@@ -2729,6 +2729,11 @@ model ProductVariant {
   sku        String?
   barcode    String?
   imageUrl   String?
+  /// Las fotos propias de la variante (portada primero). Si tiene, la
+  /// ficha muestra estas en la galería en vez de las del producto — por
+  /// ejemplo cada pack de La Palmera Viajera (Starter, Tienda, Mayorista)
+  /// con sus fotos exactas. Vacío = la galería del producto.
+  images     String[]   @default([])
   /// null = sin control de inventario (se vende sin límite), igual que
   /// Product.stock. Así quedan las variantes que llegan por link o CSV
   /// sin cantidades: antes quedaban en 0 (agotadas) hasta que la marca

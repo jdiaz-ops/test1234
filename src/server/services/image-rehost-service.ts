@@ -63,7 +63,7 @@ export function imageUrlsInHtml(html: string): string[] {
 /// URLs externas distintas, de más antigua a más nueva, sin las que ya se
 /// intentaron y fallaron en esta pasada.
 async function findExternalImages(brandId: string, exclude: Set<string>) {
-  const [images, products, variants, collections, sections, pages, descriptions] = await Promise.all([
+  const [images, products, variants, variantGalleries, collections, sections, pages, descriptions] = await Promise.all([
     prisma.productImage.findMany({
       where: { product: { brandId }, url: { startsWith: "http" } },
       select: { url: true },
@@ -78,6 +78,12 @@ async function findExternalImages(brandId: string, exclude: Set<string>) {
     prisma.productVariant.findMany({
       where: { product: { brandId }, imageUrl: { startsWith: "http" } },
       select: { imageUrl: true },
+      take: MAX_SCAN,
+    }),
+    // Fotos propias de las variantes (ver ProductVariant.images).
+    prisma.productVariant.findMany({
+      where: { product: { brandId }, NOT: { images: { isEmpty: true } } },
+      select: { images: true },
       take: MAX_SCAN,
     }),
     prisma.brandCollection.findMany({
@@ -102,6 +108,7 @@ async function findExternalImages(brandId: string, exclude: Set<string>) {
   for (const i of images) add(i.url);
   for (const p of products) add(p.imageUrl);
   for (const v of variants) add(v.imageUrl);
+  for (const v of variantGalleries) for (const url of v.images) add(url);
   for (const c of collections) {
     add(c.imageUrl);
     add(c.bannerUrl);
@@ -171,6 +178,7 @@ export async function rehostImages(
         prisma.productImage.updateMany({ where: { url, product: { brandId } }, data: { url: newUrl } }),
         prisma.product.updateMany({ where: { brandId, imageUrl: url }, data: { imageUrl: newUrl } }),
         prisma.productVariant.updateMany({ where: { imageUrl: url, product: { brandId } }, data: { imageUrl: newUrl } }),
+        prisma.$executeRaw`UPDATE "ProductVariant" SET "images" = array_replace("images", ${url}, ${newUrl}) WHERE ${url} = ANY("images") AND "productId" IN (SELECT "id" FROM "Product" WHERE "brandId" = ${brandId})`,
         prisma.brandCollection.updateMany({ where: { brandId, imageUrl: url }, data: { imageUrl: newUrl } }),
         prisma.brandCollection.updateMany({ where: { brandId, bannerUrl: url }, data: { bannerUrl: newUrl } }),
         prisma.brandCollection.updateMany({ where: { brandId, bannerMobileUrl: url }, data: { bannerMobileUrl: newUrl } }),

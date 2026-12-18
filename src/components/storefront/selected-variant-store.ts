@@ -8,11 +8,15 @@ import { useSyncExternalStore } from "react";
 /// carga la imagen correspondiente").
 
 const images = new Map<string, string | null>();
+const variantGalleries = new Map<string, string[]>();
+const EMPTY: string[] = [];
 const listeners = new Set<() => void>();
 
-export function setSelectedVariantImage(productId: string, url: string | null) {
-  if ((images.get(productId) ?? null) === url) return;
+export function setSelectedVariantImage(productId: string, url: string | null, gallery: string[] = EMPTY) {
+  const sameGallery = (variantGalleries.get(productId) ?? EMPTY).join("|") === gallery.join("|");
+  if ((images.get(productId) ?? null) === url && sameGallery) return;
   images.set(productId, url);
+  variantGalleries.set(productId, gallery);
   for (const listener of listeners) listener();
 }
 
@@ -32,5 +36,14 @@ export function useSelectedVariantImage(productId: string | undefined): string |
     subscribeSelectedVariantImage,
     () => (productId ? getSelectedVariantImage(productId) : null),
     () => null,
+  );
+}
+
+/// Las fotos propias de la variante elegida (vacío = la galería del producto).
+export function useSelectedVariantGallery(productId: string | undefined): string[] {
+  return useSyncExternalStore(
+    subscribeSelectedVariantImage,
+    () => (productId ? (variantGalleries.get(productId) ?? EMPTY) : EMPTY),
+    () => EMPTY,
   );
 }

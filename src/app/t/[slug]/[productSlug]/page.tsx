@@ -22,6 +22,7 @@ import { sanitizeProductDescription, stripHtml } from "@/lib/sanitize-html";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { getStorefrontTheme } from "@/server/services/brand-theme-service";
 import { getKitOption, getSiblingProducts } from "@/server/services/product-sibling-service";
+import { codeColor } from "@/lib/variant-colors";
 import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
 import { KitOnly, SiblingProducts } from "@/components/storefront/sibling-products";
 import { TRUST_ICON_OPTIONS } from "@/lib/brand-theme";
@@ -273,9 +274,15 @@ export default async function StorefrontProductPage({
               <>
                 <VariantPicker
                   preselect={Object.fromEntries(
-                    product.optionNames.flatMap((name) => {
+                    product.optionNames.flatMap((name, idx) => {
                       const value = query[name];
-                      return typeof value === "string" && value ? [[name, value]] : [];
+                      if (typeof value === "string" && value) return [[name, value]];
+                      // Los packs abren con el más chico escogido (el Starter): sus fotos, su precio y su descripción.
+                      if (codeColor(name, 0) && product.optionNames.length === 1) {
+                        const first = product.variants[0]?.[`option${idx + 1}Value` as "option1Value"];
+                        if (first) return [[name, first]];
+                      }
+                      return [];
                     }),
                   )}
                   productId={product.id}
@@ -292,6 +299,7 @@ export default async function StorefrontProductPage({
                     option3Value: v.option3Value,
                     price: v.price != null ? Number(v.price) : null,
                     imageUrl: v.imageUrl,
+                    images: v.images,
                     stock: v.stock,
                   }))}
                 />

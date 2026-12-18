@@ -4,7 +4,7 @@ import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
 import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
-import { applyPalmeraListings, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
+import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
 /// La lista de pasos, en orden. Se agregan al final; ninguno se edita
@@ -194,6 +194,30 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       await applyPalmeraDescripciones(brandId, [SMC_COLLECTION, ...NEW_COLLECTIONS]);
       return "done";
+    },
+  },
+  {
+    // Cada opción de pack (Starter, Tienda, Mayorista) con sus fotos exactas, y
+    // las fotos que faltan se copian desde Drive. Paso nuevo: el 010 ya había corrido.
+    id: "lapalmeraviajera:013-fotos-por-opcion-de-pack",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraPackFotos(brandId);
+      const skip: string[] = [];
+      let photosDone = false;
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip });
+        skip.push(...result.failed);
+        if (result.remaining === 0) {
+          photosDone = skip.length === 0;
+          break;
+        }
+        if (result.saved === 0 && result.failed.length === 0) break;
+      }
+      const { waitingForPhotos } = await publishLaPalmeraProducts(brandId, null);
+      return photosDone && waitingForPhotos === 0 ? "done" : "later";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

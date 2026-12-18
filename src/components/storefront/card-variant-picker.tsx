@@ -7,6 +7,7 @@ import type { CardProduct, CardVariant } from "@/components/storefront/product-c
 import { ProductPrice } from "@/components/storefront/product-card";
 import { chooseOptionLabel } from "@/lib/variant-choice";
 import { codeColor } from "@/lib/variant-colors";
+import { copFormat, packQuote } from "@/lib/pack-pricing";
 
 function labelFor(product: CardProduct, variant: CardVariant) {
   const names = product.optionNames ?? [];
@@ -72,10 +73,31 @@ export function CardVariantPicker({
   }
 
   const singleAxis = optionNames.length === 1;
+  // Packs: el precio por postal de cada opción y cuánto se ahorra frente al más chico.
+  const packOptions = singleAxis && codeColor(optionNames[0], 0)
+    ? variants.flatMap((v) => (valueOf(v, 0) ? [{ value: valueOf(v, 0)!, price: v.price ?? product.price }] : []))
+    : [];
+  const selectedQuote = packOptions.length > 0 && selected[0] ? packQuote(packOptions.find((o) => o.value === selected[0]) ?? packOptions[0], packOptions) : null;
+  const unitPrices = packOptions.map((o) => packQuote(o, packOptions)?.unit).filter((x): x is number => x != null);
 
   return (
     <div className="flex flex-col gap-1.5">
       <ProductPrice price={price} compareAtPrice={product.compareAtPrice} from={!matched && product.priceFrom} className="text-lg" />
+      {packOptions.length > 0 && unitPrices.length > 0 && (
+        <p className="min-h-[2.2em] text-xs leading-snug text-brand-ink">
+          {selectedQuote ? (
+            <>
+              <span className="font-semibold">{copFormat(selectedQuote.unit)} c/u</span>
+              {selectedQuote.discountPercent > 0 && <span className="font-semibold text-green-700"> · {selectedQuote.discountPercent}% menos que el {selectedQuote.baseLabel}</span>}
+            </>
+          ) : (
+            <>
+              <span className="font-semibold">{copFormat(Math.min(...unitPrices))} a {copFormat(Math.max(...unitPrices))} c/u</span>
+              <span className="text-brand-ink-soft"> · entre más compras, menos pagas por postal</span>
+            </>
+          )}
+        </p>
+      )}
       {singleAxis ? (
         <div className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-1" role="radiogroup" aria-label={optionNames[0]}>
           {variants.map((v, vi) => {

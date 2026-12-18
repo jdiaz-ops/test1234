@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { StoreImage } from "@/components/storefront/store-image";
-import { useSelectedVariantImage } from "@/components/storefront/selected-variant-store";
+import { useSelectedVariantGallery, useSelectedVariantImage } from "@/components/storefront/selected-variant-store";
 
 /// Galería simple: foto grande + tira de miniaturas debajo (clic para
 /// cambiar la principal). Con una sola foto (o ninguna) se ve igual que
@@ -23,10 +23,21 @@ export function ProductGallery({
   portrait?: boolean;
 }) {
   const variantImage = useSelectedVariantImage(productId);
+  // Una variante con sus propias fotos (cada pack de La Palmera Viajera) las
+  // muestra en lugar de las del producto.
+  const variantGallery = useSelectedVariantGallery(productId);
+  const baseImages = variantGallery.length > 0 ? variantGallery : productImages;
   // Una variante con foto que no está entre las del producto se muestra
   // igual, de primera.
-  const images = variantImage && !productImages.includes(variantImage) ? [variantImage, ...productImages] : productImages;
+  const images = variantImage && !baseImages.includes(variantImage) ? [variantImage, ...baseImages] : baseImages;
   const [active, setActive] = useState(0);
+  // Cambió el juego de fotos (otra variante con sus propias fotos): vuelve a la primera.
+  const galleryKey = variantGallery.join("|");
+  const [seenGalleryKey, setSeenGalleryKey] = useState(galleryKey);
+  if (galleryKey !== seenGalleryKey) {
+    setSeenGalleryKey(galleryKey);
+    setActive(0);
+  }
   // Cambió la variante elegida: la foto grande pasa a la suya. Se guarda
   // la última vista para reaccionar solo al cambio (y dejar que después
   // la compradora navegue las miniaturas a su gusto).
@@ -135,21 +146,48 @@ export function ProductGallery({
         </div>
       </div>
       {images.length > 1 && (
-        <div className={`flex sm:flex-col gap-2 ${portrait ? "px-4 sm:px-0" : ""} overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto sm:max-h-[640px] pb-1 sm:pb-0 sm:pr-1 shrink-0`}>
-          {images.map((url, idx) => (
+        // Miniaturas al estilo Amazon: en computador una columna angosta a la
+        // izquierda (hasta 7, la última con «+N»), sin barra de desplazamiento;
+        // pasar el mouse cambia la foto grande. En celular, una tira deslizable.
+        <div
+          className={`flex sm:flex-col gap-2 ${portrait ? "px-4 sm:px-0" : ""} overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+        >
+          {images.map((url, idx) => {
+            const hiddenOnDesktop = images.length > 7 && idx >= 6;
+            return (
+              <button
+                key={url + idx}
+                type="button"
+                onClick={() => setActive(idx)}
+                onMouseEnter={() => window.matchMedia("(hover: hover) and (min-width: 640px)").matches && setActive(idx)}
+                aria-label={`Ver la foto ${idx + 1}`}
+                className={`h-14 w-14 shrink-0 overflow-hidden rounded-md border-2 transition sm:h-16 sm:w-16 ${hiddenOnDesktop ? "sm:hidden" : ""} ${
+                  idx === active ? "border-brand-ink shadow-md" : "border-brand-line opacity-80 hover:border-brand-ink hover:opacity-100"
+                }`}
+              >
+                <span className="relative block h-full w-full">
+                  <StoreImage src={url} alt="" className="object-cover" sizes="64px" />
+                </span>
+              </button>
+            );
+          })}
+          {images.length > 7 && (
             <button
-              key={url + idx}
               type="button"
-              onClick={() => setActive(idx)}
-              className={`w-14 h-14 shrink-0 overflow-hidden border ${
-                idx === active ? "border-brand-ink" : "border-brand-line"
-              }`}
+              onClick={() => {
+                setActive(6);
+                setZoomed(false);
+                setZoomOpen(true);
+              }}
+              aria-label={`Ver las ${images.length - 6} fotos restantes`}
+              className="relative hidden h-16 w-16 shrink-0 overflow-hidden rounded-md border-2 border-brand-line sm:block"
             >
-              <span className="relative block w-full h-full">
-                <StoreImage src={url} alt="" className="object-cover" sizes="56px" />
+              <span className="relative block h-full w-full">
+                <StoreImage src={images[6]} alt="" className="object-cover" sizes="64px" />
               </span>
+              <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-sm font-semibold text-white">+{images.length - 6}</span>
             </button>
-          ))}
+          )}
         </div>
       )}
       {zoomOpen && (

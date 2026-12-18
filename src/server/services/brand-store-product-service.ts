@@ -23,6 +23,9 @@ type VariantInput = {
   /// undefined = conservar la foto que tenía la variante (el formulario de
   /// editar no la maneja); null = sin foto.
   imageUrl?: string | null;
+  /// Fotos propias de la variante (la galería las muestra al escogerla).
+  /// undefined = conservar las que tenía.
+  images?: string[];
 };
 
 export type ManualProductInput = {
@@ -245,9 +248,10 @@ async function replaceVariants(db: Prisma.TransactionClient, productId: string, 
   // no las manda (importadas de Shopify, ver shopify-csv.ts).
   const previous = await db.productVariant.findMany({
     where: { productId },
-    select: { id: true, option1Value: true, option2Value: true, option3Value: true, imageUrl: true },
+    select: { id: true, option1Value: true, option2Value: true, option3Value: true, imageUrl: true, images: true },
   });
   const previousImage = new Map(previous.map((v) => [variantKey(v), v.imageUrl]));
+  const previousImages = new Map(previous.map((v) => [variantKey(v), v.images]));
   await db.productVariant.deleteMany({ where: { productId } });
   if (variants.length > 0) {
     await db.productVariant.createMany({
@@ -263,6 +267,7 @@ async function replaceVariants(db: Prisma.TransactionClient, productId: string, 
         weight: v.weight ?? null,
         weightUnit: v.weightUnit ?? "KG",
         imageUrl: v.imageUrl !== undefined ? v.imageUrl : (previousImage.get(variantKey(v)) ?? null),
+        images: v.images !== undefined ? v.images : (previousImages.get(variantKey(v)) ?? []),
         position,
       })),
     });
@@ -361,6 +366,7 @@ export async function createManualProduct(
           weight: v.weight ?? null,
           weightUnit: v.weightUnit ?? "KG",
           imageUrl: v.imageUrl ?? null,
+          images: v.images ?? [],
           position,
         })),
       });
