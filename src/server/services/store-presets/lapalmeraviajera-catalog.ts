@@ -22,6 +22,8 @@ export const STYLES = [
 ] as const;
 
 export const KIT_PRICE = 30000;
+/// Lo que costarían las 6 postales sueltas ($6.000 × 6): va tachado junto al precio del kit.
+export const KIT_COMPARE_PRICE = 36000;
 export const POSTAL_PRICE = 6000;
 export const PACKS = [
   { label: "Starter", units: 6, price: 90000 },
@@ -116,7 +118,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
     for (const [i, design] of spec.designs.entries()) {
       const code = `${style.letter}${i + 1}`;
       await make(`lpv-${spec.prefix}-${code}`, [collection.id, all.id], {
-        name: `${design} · ${style.name}`,
+        name: `Postal ${design} · ${style.name}`,
         slug: slugify(`${design} ${style.name} ${spec.prefix}`),
         description: `<p>Postal ilustrada de ${design}, en estilo ${style.name}. Vertical, de 10 × 15 cm, para guardar, enmarcar o regalar.</p>`,
         price: POSTAL_PRICE,
@@ -187,6 +189,7 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
         description: kitDescription(spec, letter),
         largeDescription: true,
         price: kit.price,
+        compareAtPrice: KIT_COMPARE_PRICE,
         sku: `${spec.prefix}-${letter}-${kit.code}`,
         status: "DRAFT",
         collectionIds: [collection.id, kits.id, all.id],
@@ -232,8 +235,6 @@ export function packDescription(spec: Pick<ListingCollection, "name" | "designs"
     `<p>Postales de 10 × 15 cm en cartulina opalina mate, listas para exhibir, enmarcar o regalar. Vienen sueltas, sin fajilla ni marco. Estilo ${style.name}. Puedes combinar packs de distintas colecciones y estilos en un mismo pedido.</p>`,
   ].join("");
 }
-
-export const PACK_INCLUDES = { title: "Qué incluye cada pack", items: ["6 diseños en cantidades iguales", "Postales de 10 × 15 cm en cartulina opalina mate", "Sueltas, sin fajilla ni marco", "Envío gratis en compras superiores a $120.000"] };
 
 export function kitDescription(spec: Pick<ListingCollection, "name" | "designs">, letter: string) {
   const style = STYLES.find((x) => x.letter === letter)!;
@@ -311,14 +312,12 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
   if (!product) {
     // La galería del producto es la del Starter (la opción que abre escogida); cada opción trae sus fotos exactas.
     const gallery = listingPhotoIds(spec, letter, PACK_TIERS[0].code);
-    const name = `Pack mayorista · ${spec.name} · ${style.name}`;
+    const name = `Pack mayorista de postales · ${spec.name} · ${style.name}`;
     await createManualProduct(brandId, {
       externalId,
       name,
       slug: slugify(name),
       description: packDescription(spec, letter),
-      includesTitle: PACK_INCLUDES.title,
-      includesItems: PACK_INCLUDES.items,
       largeDescription: true,
       price: PACK_TIERS[0].price,
       sku: `${spec.prefix}-${letter}-PACK`,

@@ -312,9 +312,17 @@ export default async function StorefrontProductPage({
             <div id="pdp-cta-sentinel" />
 
             {freeShippingFrom != null && (
-              <p className="text-sm text-brand-ink-soft">
-                Envío gratis por compras superiores a <span className="font-semibold text-brand-ink">${freeShippingFrom.toLocaleString("es-CO")}</span>
-              </p>
+              <div className="flex items-center gap-3 rounded-xl border border-brand-line bg-brand-surface px-4 py-3 text-sm text-brand-ink">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-brand-accent" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 6.5h11v9H3z" />
+                  <path d="M14 9.5h4l3 3v3h-7" />
+                  <circle cx="7.5" cy="17" r="1.8" />
+                  <circle cx="17.5" cy="17" r="1.8" />
+                </svg>
+                <p>
+                  Envío gratis por compras superiores a <span className="font-semibold">${freeShippingFrom.toLocaleString("es-CO")}</span>
+                </p>
+              </div>
             )}
 
             {activePurchaseInfo.length > 0 && (

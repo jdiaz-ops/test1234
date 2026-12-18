@@ -181,29 +181,47 @@ export function VariantPicker({
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => setSelected((prev) => ({ ...prev, [idx]: option.value }))}
-                      style={{ borderColor: color, boxShadow: isSelected ? `0 0 0 2px ${color}` : undefined, backgroundColor: isSelected ? `${color}14` : undefined }}
-                      className={`flex items-start justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left transition ${soldOut ? "opacity-50" : ""}`}
+                      style={{
+                        borderColor: color,
+                        borderWidth: isSelected ? 3 : 1.5,
+                        backgroundColor: isSelected ? `${color}2e` : undefined,
+                        boxShadow: isSelected ? `0 6px 18px -8px ${color}` : undefined,
+                      }}
+                      className={`flex items-start gap-3 rounded-xl border-solid px-4 py-3 text-left transition ${isSelected ? "" : "bg-brand-surface opacity-80 hover:opacity-100"} ${soldOut ? "opacity-50" : ""}`}
                     >
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-brand-ink">{title}</span>
-                        {detail && <span className="block text-xs text-brand-ink-soft">{detail}</span>}
-                        {quote && (
-                          <span className="mt-1 block text-xs font-medium" style={{ color }}>
-                            {copFormat(quote.unit)} c/u
-                          </span>
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-white"
+                        style={{ borderColor: color, backgroundColor: isSelected ? color : "transparent" }}
+                      >
+                        {isSelected && (
+                          <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 8.5l3.2 3L13 4.5" />
+                          </svg>
                         )}
-                        {soldOut && <span className="block text-xs text-brand-ink-soft">Agotado</span>}
                       </span>
-                      <span className="shrink-0 text-right">
-                        <span className="block text-base font-semibold text-brand-ink">{copFormat(option.price)}</span>
-                        {quote && quote.discountPercent > 0 && (
-                          <>
-                            <span className="block text-xs font-semibold text-green-700">
-                              {quote.discountPercent}% menos que el {quote.baseLabel}
+                      <span className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-brand-ink">{title}</span>
+                          {detail && <span className="block text-xs text-brand-ink-soft">{detail}</span>}
+                          {quote && (
+                            <span className="mt-1 block text-xs font-semibold" style={{ color }}>
+                              {copFormat(quote.unit)} c/u
                             </span>
-                            <span className="block text-xs text-brand-ink-soft line-through">{copFormat(quote.fullPrice)}</span>
-                          </>
-                        )}
+                          )}
+                          {soldOut && <span className="block text-xs text-brand-ink-soft">Agotado</span>}
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="block text-base font-semibold text-brand-ink">{copFormat(option.price)}</span>
+                          {quote && quote.discountPercent > 0 && (
+                            <>
+                              <span className="block text-xs font-semibold text-green-700">
+                                {quote.discountPercent}% menos que el {quote.baseLabel}
+                              </span>
+                              <span className="block text-xs text-brand-ink-soft line-through">{copFormat(quote.fullPrice)}</span>
+                            </>
+                          )}
+                        </span>
                       </span>
                     </button>
                   );

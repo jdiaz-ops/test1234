@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import type { Prisma } from "@prisma/client";
-import { addCollectionToMenu, LISTINGS, MENU_ROOTS, packOptionLabel, packDescription, kitDescription, PACK_INCLUDES } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { addCollectionToMenu, KIT_COMPARE_PRICE, LISTINGS, MENU_ROOTS, packOptionLabel, packDescription, kitDescription } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { createBrandCollection } from "@/server/services/brand-collection-service";
 import { syncBundleStock } from "@/server/services/bundle-service";
 import { createStorefrontMenuItem } from "@/server/services/store-page-service";
@@ -169,7 +169,39 @@ export async function applyPalmeraDescripciones(brandId: string, collections: { 
     else
       await prisma.product.update({
         where: { id: p.id },
-        data: { description: packDescription(spec, m[2]), largeDescription: true, includesTitle: PACK_INCLUDES.title, includesItems: PACK_INCLUDES.items },
+        data: { description: packDescription(spec, m[2]), largeDescription: true },
       });
   }
+}
+
+/// 2026-12-18: se quita el cuadro «Qué incluye cada pack» de los packs (la
+/// descripción y las fotos ya lo dicen, y el envío gratis va bajo el botón).
+export async function applyPalmeraSinCuadroQueIncluye(brandId: string) {
+  await prisma.product.updateMany({
+    where: { brandId, externalId: { startsWith: "lpv-" }, includesTitle: "Qué incluye cada pack" },
+    data: { includesTitle: null, includesItems: [] },
+  });
+}
+
+/// 2026-12-18 (SEO): la palabra «Postal» en el título de cada postal y de los
+/// packs («Postal El Morro · Óleo», «Pack mayorista de postales · …»). El link
+/// de cada producto no cambia.
+export async function applyPalmeraTitulosConPostal(brandId: string) {
+  const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { id: true, externalId: true, name: true } });
+  for (const p of products) {
+    const id = p.externalId ?? "";
+    let name = p.name;
+    if (/^lpv-([A-Z]{2,4}-)?[ABC][1-6]$/.test(id) && !/^postal\b/i.test(name)) name = `Postal ${name}`;
+    else if (/^lpv-[A-Z]{2,4}-[ABC]-PACK$/.test(id) && name.startsWith("Pack mayorista · ")) name = name.replace("Pack mayorista · ", "Pack mayorista de postales · ");
+    if (name !== p.name) await prisma.product.update({ where: { id: p.id }, data: { name } });
+  }
+}
+
+/// 2026-12-18: el kit de 6 muestra $30.000 con los $36.000 tachados (lo que
+/// costarían las 6 postales sueltas).
+export async function applyPalmeraPrecioTachadoKits(brandId: string) {
+  await prisma.product.updateMany({
+    where: { brandId, externalId: { startsWith: "lpv-", endsWith: "-KIT" } },
+    data: { compareAtPrice: KIT_COMPARE_PRICE },
+  });
 }

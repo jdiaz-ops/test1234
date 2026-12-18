@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -121,7 +121,7 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     const postales = (await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-TYE-" }, sku: { startsWith: "TYE-" }, hasVariants: false } })).filter((p) => /^lpv-TYE-[ABC][1-6]$/.test(p.externalId ?? ""));
     expect(postales).toHaveLength(18);
     const a1 = postales.find((p) => p.sku === "TYE-A1")!;
-    expect(a1.name).toBe("Cabo San Juan · Óleo");
+    expect(a1.name).toBe("Postal Cabo San Juan · Óleo");
     expect(a1.attributes).toEqual({ Estilo: "Óleo", Destino: "Tayrona", Colección: "Tayrona Esencial" });
     expect(a1.stock).toBe(40);
 
@@ -134,7 +134,7 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     expect(kit.stock).toBe(40);
     // Un solo producto de packs por estilo, con 3 opciones: Starter, Tienda y Mayorista.
     const pack = await listing("A", "PACK");
-    expect(pack).toMatchObject({ name: "Pack mayorista · Tayrona Esencial · Óleo", hasVariants: true });
+    expect(pack).toMatchObject({ name: "Pack mayorista de postales · Tayrona Esencial · Óleo", hasVariants: true });
     expect(pack.variants.map((v) => [v.sku, Number(v.price), v.stock])).toEqual([["TYE-A-P36", 90000, 6], ["TYE-A-P72", 165600, 3], ["TYE-A-P144", 302400, 1]]);
     expect((await listing("B", "PACK")).variants[0].sku).toBe("TYE-B-P36");
     expect(await prisma.product.count({ where: { brandId, externalId: { in: ["lpv-TYE-A-P36", "lpv-TYE-A-P72"] } } })).toBe(0);
@@ -189,7 +189,11 @@ describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
     const described = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-A-PACK" } });
     expect(described.description).toContain("24 unidades de cada una de las 6 referencias, a $2.100 c/u");
     expect(described.description).toContain("Playa Blanca");
-    expect(described.includesItems).toHaveLength(4);
+    // El cuadro «Qué incluye cada pack» ya no existe (y se quita de los que lo tenían).
+    expect(described.includesItems).toHaveLength(0);
+    await prisma.product.update({ where: { id: described.id }, data: { includesTitle: "Qué incluye cada pack", includesItems: ["a"] } });
+    await applyPalmeraSinCuadroQueIncluye(brandId);
+    expect((await prisma.product.findUniqueOrThrow({ where: { id: described.id } })).includesTitle).toBeNull();
     // La galería del producto es la del Starter (11 fotos) y cada opción trae las suyas, exactas.
     expect(pack.images).toHaveLength(11);
     expect(pack.images[0].url).toContain("1OUdfa4CksgcyLC9ZxzwWaWi2aRvMek1F");
@@ -217,7 +221,21 @@ describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
     await prisma.productImage.deleteMany({ where: { productId: kitA.id, position: { gte: 4 } } });
     await applyPalmeraListings(brandId);
     expect(await prisma.productImage.count({ where: { productId: kitA.id } })).toBe(11);
+    // SEO: «Postal» en el título de las postales y los packs (el link no cambia).
+    const a1Before = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A1" } });
+    await applyPalmeraTitulosConPostal(brandId);
+    await applyPalmeraTitulosConPostal(brandId);
+    const a1After = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A1" } });
+    expect(a1After.name).toBe(`Postal ${a1Before.name}`);
+    expect(a1After.slug).toBe(a1Before.slug);
+    expect((await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-A-PACK" } })).name).toBe("Pack mayorista de postales · Santa Marta Clásica · Óleo");
     expect((await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-kit-6" } })).status).toBe("DRAFT");
+    // Los kits: $30.000 con los $36.000 tachados (también los que ya existían sin precio tachado).
+    expect(Number(kitA.price)).toBe(30000);
+    expect(Number((await prisma.product.findUniqueOrThrow({ where: { id: kitA.id } })).compareAtPrice)).toBe(36000);
+    await prisma.product.update({ where: { id: kitA.id }, data: { compareAtPrice: null } });
+    await applyPalmeraPrecioTachadoKits(brandId);
+    expect(Number((await prisma.product.findUniqueOrThrow({ where: { id: kitA.id } })).compareAtPrice)).toBe(36000);
 
     await prisma.product.updateMany({ where: { brandId }, data: { status: "ACTIVE", available: true } });
     await prisma.product.updateMany({ where: { brandId, externalId: { in: ["lpv-kit-6", "lpv-pack-mayorista"] } }, data: { status: "DRAFT", available: false } });
