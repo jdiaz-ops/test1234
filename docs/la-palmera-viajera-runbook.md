@@ -1,0 +1,122 @@
+# La Palmera Viajera · Runbook para Claude Code
+
+Cómo se opera la tienda `lapalmeraviajera` (marca dentro de Marcolini). Léelo
+completo antes de tocar algo de esta tienda: lo que aquí se acordó con Juan no
+está en ningún otro lado. La guía para quien crea las imágenes está en
+`docs/la-palmera-viajera-guia-de-catalogo.md` (códigos, prefijos, fotos).
+
+## Reglas de trabajo con Juan
+
+- Juan no es técnico. Responder en español colombiano, simple, con «tú».
+- **Nada manual:** no pedirle que toque botones del Admin. Todo cambio de
+  contenido de la tienda se hace como código que se aplica solo al desplegar
+  (pasos de datos, ver abajo). El Admin queda como respaldo.
+- **No se toca la base de datos de producción a mano.** El único camino es el
+  build: `scripts/run-data-steps.ts` corre después de las migraciones y
+  `/api/cron/pagos-diarios` reintenta lo pendiente cada día.
+- Nunca decir «mini póster»: es **postal**. Decir «creadoras», no «influencers».
+- Nunca poner llaves, tokens ni correos en el chat ni en commits.
+- Las carpetas de Drive con fotos tienen que estar compartidas «con el enlace»
+  o Marcolini no las puede bajar. Compartirlas es decisión de Juan.
+- Cada push a `claude/me-escuchas-ucxsdc` se despliega solo en Vercel. Antes de
+  empujar: `npx tsc --noEmit`, `npx eslint .`, `npx vitest run` (con
+  `TEST_DATABASE_URL`). Después, esperar CI y deploy en verde.
+
+## Cómo está armado el catálogo
+
+```
+Destino o tema → Colección (6 diseños) → 3 estilos → 18 postales
+```
+
+- Estilos: **A Óleo, B Serigrafía, C Minimal de línea**. Son filtro, no colección.
+- Código: `{PREFIJO}-{ESTILO}{DISEÑO}` → `SMC-A1`. Prefijo = 2–4 letras, único
+  por colección. Tabla de prefijos en la guía.
+- Productos por colección (externalId `lpv-{PREFIJO}-…`; la Colección 1 es
+  anterior y usa `lpv-A1…lpv-C6`, `lpv-kit-6`, `lpv-pack-mayorista`):
+  - 18 postales a **$6.000**.
+  - 1 **kit de 6** con variantes por estilo, **$30.000 siempre**, lleva 1 de
+    cada postal del estilo.
+  - 1 **pack mayorista** con variantes Pack × Estilo (Starter 6 de cada
+    postal = $90.000, Tienda 12 = $165.600, Mayorista 24 = $302.400; sin IVA).
+    Se compran packs enteros, de una o varias colecciones.
+- **Inventario:** vive en cada postal. Kit y packs **no tienen inventario
+  propio**: `ProductBundleItem` define de qué se arman, `syncBundleStock`
+  recalcula lo que alcanza (mínimo de postal ÷ unidades). Se descuenta al pagar,
+  se repone al reembolsar, un pedido sin pagar aparta (60 min). Ver
+  `src/server/services/bundle-service.ts`. Una postal que arma un pack no se borra.
+- **Los packs son solo B2B:** viven en la colección `mayoristas` y no salen en
+  colecciones, buscador, «similares» ni sugerencias del carrito
+  (`NOT_WHOLESALE` en `store-order-service.ts`).
+- **Orden dentro de cada colección** (se logra creando en este orden): kit
+  arriba, luego óleo 1–6, serigrafía 1–6, minimal 1–6.
+- **Menú:** Destinos → {lugar} → {colección}; Temas → {familia} → {colección}
+  (o directo si no hay familia); Todas las postales; Kits de 6; Mayoristas. El
+  menú esconde solo lo que no tiene productos a la venta.
+- Envío $15.000, gratis desde $120.000. Pago Wompi. Ficha: fotos 4:5, zoom,
+  «Colección de 6» junto a las otras opciones, sin «N disponibles».
+
+## Proceso para una colección nueva (lo que haces tú)
+
+Juan trae un bloque «COLECCIÓN NUEVA» (formato en la guía): prefijo, nombre,
+tipo (destino/tema), grupo, descripción, 6 diseños, inventario inicial y la
+carpeta de Drive con las fotos.
+
+1. **Validar:** prefijo de 2–4 letras que no exista (revisa
+   `lapalmeraviajera-colecciones.ts`, la tabla de la guía y `Colección 1 = SMC`);
+   los 6 diseños sin repetir; si es un tema, su familia; carpeta compartida.
+2. **Sacar los ids de las fotos de Drive** con la herramienta de Drive
+   (`search_files` con `'{carpeta}' in ancestors and mimeType contains 'image/'`,
+   `excludeContentSnippets: true`, páginas de 60). Nombres esperados:
+   `La Palmera Viajera - {CÓDIGO} foto {N} {Tipo}.jpg`, N de 1 a 6
+   (1 Portada, 2 Frente y reverso, 3 Medidas, 4 Escritorio, 5 Repisa,
+   6 Regalo) y `… {PREFIJO} pared de postales.jpg`. Si falta alguna de las 108+1
+   fotos, **avisar a Juan antes de publicar**. Cuidado: una postal puede tener
+   dos archivos con el mismo número (ej. «foto 6 Pared de postales» y «foto 6
+   Regalo»); la 6 es Regalo, la pared es de la colección.
+3. **Agregar el `CollectionSpec`** al arreglo `NEW_COLLECTIONS` en
+   `src/server/services/store-presets/lapalmeraviajera-colecciones.ts`
+   (`photos`: `{ "A1": [6 ids], … "C6": [...] }`, `wall`, `initialStock`).
+4. **Prueba:** copiar el patrón de `tests/integration/palmera-catalogo.test.ts`
+   con la colección real (18 postales, kit en $30.000, pack, inventarios
+   derivados, menú). Todo lo demás ya está probado.
+5. **Commit y push.** Al desplegar, los pasos
+   `lapalmeraviajera:coleccion-{PREFIJO}-armar | -fotos | -publicar` corren
+   solos: crean la colección, 18 postales, kit, pack, vínculos de inventario y
+   menú; bajan las fotos de Drive a Marcolini; y ponen a la venta lo que ya
+   tiene fotos. Lo que quede a medias (Drive lento, carpeta sin compartir) se
+   reintenta cada día en el cron.
+6. **Avisar a Juan** qué salió, qué falta y qué tiene que hacer (nada, salvo
+   compartir carpetas o confirmar decisiones).
+
+Nunca editar un paso que ya corrió: cambios posteriores = paso nuevo con id
+nuevo en `src/server/data-steps/index.ts`. Un paso debe ser idempotente y no
+pisar lo que la marca editó en su panel.
+
+## Otros cambios que se piden seguido
+
+- **Cambiar precio, texto o foto de algo ya publicado:** paso de datos nuevo
+  (no migración, no botón).
+- **Cambiar inventario de una postal:** lo hace Juan en Productos (o archivo de
+  inventario); los kits y packs se recalculan solos. Para cargar inventario
+  inicial de una colección: `initialStock` en el `CollectionSpec`.
+- **Kit o pack nuevo para otra combinación:** definir las filas de
+  `ProductBundleItem` (producto o variante armada → postales × cantidad) y
+  llamar `syncBundleStock`. No inventar inventario propio para un pack.
+- **Un tema nuevo:** `kind: "tema"`, `group` = familia (Aves, Flores,
+  Religiosas…) o vacío. Aparece en Temas cuando tenga productos a la venta.
+- **Soportes (imanes, marcapáginas, stickers…):** aún no existen en la tienda;
+  pendiente decidir cuál sale primero (código sugerido `{PREFIJO}-{A1}-IMN`).
+
+## Pendientes y decisiones abiertas (al 2026-12-18)
+
+- Hoja «Plan de colecciones» vs texto de Juan: los diseños 1 y 3 de Santa Marta
+  Clásica no coinciden (hoja: «Bahía de Santa Marta al atardecer», «Parque de
+  los Novios»; texto y carpetas de Drive: «El Morro», «Centro Histórico»). Se
+  usó el texto/Drive.
+- IVA de los packs por confirmar con el contador (los precios van sin IVA).
+- Wompi: cuenta en revisión; llaves de pruebas en el panel de la marca, de
+  producción cuando aprueben.
+- Dominio lapalmeraviajera.com por conectar.
+- Prefijos de temas/destinos nuevos de la guía: propuestos, falta que Juan los
+  confirme.
+- Mayoristas hoy sin formulario de cotización: se compra directo con Wompi.
