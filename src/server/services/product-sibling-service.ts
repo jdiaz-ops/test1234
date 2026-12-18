@@ -131,11 +131,17 @@ export async function getSiblingProducts(brandId: string, product: ProductLike, 
 export type KitOption = { slug: string; name: string; imageUrl: string | null; price: number; soldOut: boolean; query: string };
 
 export async function getKitOption(brandId: string, productId: string): Promise<KitOption | null> {
+  // El kit de 6 del mismo estilo: un listado propio (SMC-A-KIT) o, en el
+  // sistema anterior, una variante del kit.
   const item = await prisma.productBundleItem.findFirst({
-    where: { componentProductId: productId, quantity: 1, bundleVariantId: { not: null }, bundleProduct: { brandId, status: "ACTIVE", available: true } },
-    include: { bundleProduct: { select: { name: true, slug: true, imageUrl: true, price: true, optionNames: true } } },
+    where: { componentProductId: productId, quantity: 1, bundleProduct: { brandId, status: "ACTIVE", available: true } },
+    include: { bundleProduct: { select: { name: true, slug: true, imageUrl: true, price: true, stock: true, optionNames: true } } },
   });
-  if (!item?.bundleVariantId || !item.bundleProduct.slug) return null;
+  if (!item || !item.bundleProduct.slug) return null;
+  if (!item.bundleVariantId) {
+    const p = item.bundleProduct;
+    return { slug: p.slug!, name: p.name, imageUrl: p.imageUrl, price: Number(p.price), soldOut: p.stock != null && p.stock <= 0, query: "" };
+  }
   const variant = await prisma.productVariant.findUnique({
     where: { id: item.bundleVariantId },
     select: { option1Value: true, option2Value: true, option3Value: true, price: true, stock: true, imageUrl: true },

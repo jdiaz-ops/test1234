@@ -30,6 +30,13 @@ describe.skipIf(!hasDb)("pasos de datos de tienda", () => {
     expect(calls).toEqual([b, c, d]);
     expect(reports.every((r) => r.result === "done")).toBe(true);
 
+    // Un paso independiente corre aunque uno anterior haya quedado a medias, y no frena a los siguientes.
+    calls.length = 0;
+    const f = `test:${tag}:f`, g = `test:${tag}:g`, h = `test:${tag}:h`, i = `test:${tag}:i`;
+    reports = await runDataSteps([step(f, "later", calls), { ...step(g, "later", calls), independent: true }, step(h, "done", calls), { ...step(i, "done", calls), independent: true }]);
+    expect(calls).toEqual([f, g, i]);
+    expect(reports.map((r) => r.result)).toEqual(["later", "later", "done"]);
+
     // Un error no tumba la corrida ni se anota como hecho.
     calls.length = 0;
     const e = `test:${tag}:e`;

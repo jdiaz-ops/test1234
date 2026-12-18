@@ -127,3 +127,9 @@ pisar lo que la marca editó en su panel.
 - Prefijos de temas y destinos confirmados. Mayoristas = compra directa (sin formulario de cotización).
 - Primer «soporte» futuro: marcapáginas (SKU sugerido `{PREFIJO}-{A1}-MRC`); falta definir precio y si es mayorista.
 - Ficha móvil: galería a todo el ancho (3:4) y la opción «Colección completa de 6» va primera en la barra de estilos.
+
+## Kits y packs por estilo (2026-12-18)
+- Un producto por listado: `lpv-{PREFIJO}-{ESTILO}-{KIT|P36|P72|P144}` (SKU `SMC-A-KIT`…), sin variantes, con inventario calculado desde las 6 postales del estilo (`ProductBundleItem` con `bundleVariantId` nulo; cantidades 1/6/12/24). Los crea `publishStyleListings` (catalog.ts); para la Colección 1 los pasa `applyPalmeraListings` (listings.ts) con fotos en `LISTING_PHOTOS` (fotos.ts).
+- Serigrafía (B) y minimal (C) de la Colección 1: agregar la letra a `STYLES_WITH_LISTINGS` en listings.ts y sus ids en `LISTING_PHOTOS`, en un paso nuevo (009…). Colecciones nuevas: `listingPhotos` en el CollectionSpec («A-KIT», «A-P36»…).
+- El kit y pack viejos (un producto con estilos como variantes: `lpv-kit-6`, `lpv-pack-mayorista`, `lpv-{P}-kit/-pack`) quedan en borrador y `publishLaPalmeraProducts` los ignora.
+- `DataStep.independent`: el paso corre aunque uno anterior haya quedado «later» y no frena a los siguientes. 002, 003 y 008 lo son (una foto que Drive no deja bajar ya no frena todo).

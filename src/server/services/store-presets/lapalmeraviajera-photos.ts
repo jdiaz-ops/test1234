@@ -3,9 +3,11 @@ import { optimizeImageUpload } from "@/lib/image-optimize";
 import { uploadFile } from "@/lib/file-upload";
 import { downloadImage } from "@/server/services/shopify-design-import-service";
 import { rehostImages } from "@/server/services/image-rehost-service";
+import { listingPhotoIds } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 import {
   COLLECTION_WALL_PHOTO,
+  LISTING_PHOTOS,
   LOGO_PHOTO,
   POSTAL_PHOTOS,
   driveImageUrl,
@@ -38,6 +40,13 @@ async function ownLogo(brandId: string) {
 function photosFor(externalId: string): string[] {
   const code = externalId.replace("lpv-", "");
   if (POSTAL_PHOTOS[code]) return POSTAL_PHOTOS[code];
+  const listing = /^lpv-([A-Z]{2,4})-([ABC])-(KIT|P36|P72|P144)$/.exec(externalId);
+  if (listing) {
+    const [, prefix, letter, kind] = listing;
+    if (prefix === "SMC") return LISTING_PHOTOS[`SMC-${letter}-${kind}`] ?? [];
+    const spec = NEW_COLLECTIONS.find((c) => c.prefix === prefix);
+    return spec ? listingPhotoIds(spec, letter, kind) : [];
+  }
   if (externalId === "lpv-kit-6" || externalId === "lpv-pack-mayorista") return [COLLECTION_WALL_PHOTO];
   for (const spec of NEW_COLLECTIONS) {
     const prefix = `lpv-${spec.prefix}-`;
@@ -97,11 +106,15 @@ export async function publishLaPalmeraProducts(brandId: string, stock: number | 
     where: {
       brandId,
       externalId: { startsWith: "lpv-" },
+      // Los kits y packs de un solo producto con estilos (el sistema anterior) quedan ocultos.
+      NOT: [{ externalId: { in: ["lpv-kit-6", "lpv-pack-mayorista"] } }, { externalId: { endsWith: "-kit" } }, { externalId: { endsWith: "-pack" } }],
       images: { some: {}, none: { url: { contains: "drive.google.com" } } },
     },
     select: { id: true, hasVariants: true },
   });
-  const total = await prisma.product.count({ where: { brandId, externalId: { startsWith: "lpv-" } } });
+  const total = await prisma.product.count({
+    where: { brandId, externalId: { startsWith: "lpv-" }, NOT: [{ externalId: { in: ["lpv-kit-6", "lpv-pack-mayorista"] } }, { externalId: { endsWith: "-kit" } }, { externalId: { endsWith: "-pack" } }] },
+  });
   await prisma.$transaction(
     products.flatMap((p) => [
       prisma.product.update({

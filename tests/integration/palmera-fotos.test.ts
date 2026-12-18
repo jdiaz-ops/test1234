@@ -43,17 +43,16 @@ describe("fotos de La Palmera Viajera", () => {
     expect(await prisma.productImage.count({ where: { productId: morro.id } })).toBe(6);
 
     // Con las fotos todavía en Drive no se publica nada (saldrían rotas).
-    expect(await publishLaPalmeraProducts(brandId, 25)).toEqual({ published: 0, waitingForPhotos: 20 });
+    expect(await publishLaPalmeraProducts(brandId, 25)).toEqual({ published: 0, waitingForPhotos: 18 });
     await prisma.productImage.updateMany({ where: { product: { brandId } }, data: { url: "https://blob.test/foto.jpg" } });
 
     // Publicar: activos y con inventario, también las variantes.
     const { published } = await publishLaPalmeraProducts(brandId, 25);
-    expect(published).toBe(20);
+    expect(published).toBe(18); // las 18 postales; el kit y el pack del sistema anterior quedan ocultos
     const after = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "A1" } });
     expect([after.status, after.available, after.stock]).toEqual(["ACTIVE", true, 25]);
-    const kit = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-kit-6" }, include: { variants: true } });
-    expect(kit.status).toBe("ACTIVE");
-    expect(kit.variants.every((v) => v.stock === 25)).toBe(true);
+    const kit = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-kit-6" } });
+    expect(kit.status).toBe("DRAFT");
     await expect(publishLaPalmeraProducts(brandId, -1)).rejects.toThrow(/cantidad/);
   });
 });

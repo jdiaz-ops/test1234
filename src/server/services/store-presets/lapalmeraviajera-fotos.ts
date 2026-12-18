@@ -33,3 +33,16 @@ export const PHOTO_FOLDERS = ["1B8Vju1WW1ZkH3poOotR3cnT8s1hU4ELY", "1j1NrkKyoly8
 
 /// La dirección desde la que se baja una foto de Drive (la carpeta tiene que estar compartida por link).
 export const driveImageUrl = (id: string) => `https://drive.google.com/uc?export=download&id=${id}`;
+
+/// Fotos de los kits y packs, uno por estilo (pedido del 2026-12-18): cuatro
+/// por listado, en este orden: portada, qué incluye, frente y reverso,
+/// escritorio. La clave es {PREFIJO}-{ESTILO}-{TIPO}.
+export const LISTING_PHOTOS: Record<string, string[]> = {
+  "SMC-A-KIT": ["1XSzzGUbC5CjpjhajrPxjcGBQJfDf5mJK", "1KaIh38Yd6T5I_UW2TIrqvpkXs2pXyiPT", "1rb1YecWzpw2lnne_wH9rv5a1COKsOcXN", "1PyAoxnrZe79pIprGmZEtFfCTRFehPHnN"],
+  "SMC-A-P36": ["1OUdfa4CksgcyLC9ZxzwWaWi2aRvMek1F", "1RH6Sh4R1gcOSTwgeyq7hpha4ffBc_hTe", "1H3WeIOcourLhVjfJPRE-ypmyAdIyiRBa", "1ZQI1iynsm6FaM1LUwygsdRJYbPJ5P293"],
+  "SMC-A-P72": ["1QhXUw5L7OG0VmRGngO8ETCMzFNCk5Ti7", "1HelTcK63ov4GCCCAkcAlkPHu_EbVAk1P", "1iAeaO54LGxWveYit84D6U0nuSA72MNOx", "14mcbuxxYolNa1lSJjihFtdvUsJb07N7r"],
+  "SMC-A-P144": ["1Sn9YkjnwaeymAVvzrJs_81SRH_0tHE85", "1RrGISmMp2eAfcreH1awepvdSkZ9m_Di2", "1BT6P66C-rIhgGl1VLMMo89BKOkwYHaSl", "1ThEmH4-2qqsu4yYsNRyrY4OyfQK9Ha_f"],
+};
+
+/// La pared de postales de la Colección 1 (sin marcos), versión del 2026-12-18.
+export const SMC_WALL_PHOTO = "166Bf3_h80wAytLt2PM0imDwFDr_B34PR";

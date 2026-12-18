@@ -190,7 +190,7 @@ export function ProductCard({
   const buttonClass = `${CARD_BUTTON_CLASS} ${CARD_PRIMARY_BUTTON_CLASS}`;
   return (
     <div className={`flex flex-col ${className}`}>
-      <Link href={href} className="relative block bg-brand-accent-soft">
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block bg-brand-accent-soft">
         <CardPhoto src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw" />
         <DiscountBadge price={product.price} compareAtPrice={product.compareAtPrice} />
         {!withVariants && product.stock != null && product.stock <= 0 && (

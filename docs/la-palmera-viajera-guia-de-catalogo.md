@@ -161,12 +161,23 @@ Pared de postales: nombre del archivo
 ```
 
 Con eso se publican solas, en una sola pasada: las 18 postales (en borrador
-hasta tener fotos), el kit de 6 por estilo, el pack mayorista, su lugar en el
+hasta tener fotos), los kits y packs por estilo (ver abajo), su lugar en el
 menú, sus fotos desde Drive y salen a la venta.
+
+### Kits y packs: un listado por estilo, con sus 4 fotos
+
+Cada kit y cada pack es **un producto propio por estilo**, con código
+`{PREFIJO}-{ESTILO}-{TIPO}`: `SMC-A-KIT`, `SMC-A-P36` (Starter), `SMC-A-P72`
+(Tienda), `SMC-A-P144` (Mayorista); igual con B y C. Cada uno lleva 4 fotos, en
+este orden (el número va en el nombre del archivo): 1 Portada, 2 Qué incluye,
+3 Frente y reverso, 4 Escritorio. El kit va en la colección y en «Kits de 6»;
+los packs solo en «Mayoristas». Los listados de un estilo que no trae fotos
+quedan en borrador hasta que lleguen.
 
 ## 6. Inventario (importante)
 
 - **El inventario vive en cada postal individual** (por código).
+- **Cada postal arranca con 100 unidades** (se imprime bajo demanda).
 - El **kit** y los **packs** no tienen inventario propio: se calculan de las
   postales. Ejemplo: el pack Starter en Óleo necesita 6 de cada una de las 6
   postales A de la colección. Si una de ellas tiene 5, **ese pack no se puede
@@ -193,7 +204,7 @@ El menú muestra solo lo que tiene productos a la venta: una colección sin
 fotos o sin inventario no aparece hasta que esté lista.
 
 En la ficha de cada postal: las 6 fotos (con zoom y deslizar), las otras 2
-versiones de estilo y la opción **«Colección de 6»** (el kit de ese estilo).
+versiones de estilo y la opción **«Colección completa de 6»** (el kit de ese estilo), de primera.
 
 ## 8. Otros productos (soportes) — aún no están en la tienda
 

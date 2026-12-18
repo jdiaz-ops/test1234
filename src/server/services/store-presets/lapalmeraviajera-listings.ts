@@ -1,0 +1,37 @@
+import { prisma } from "@/lib/prisma";
+import { orderCollection, publishStyleListings, type ListingCollection } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { LISTING_PHOTOS, SMC_WALL_PHOTO, driveImageUrl } from "@/server/services/store-presets/lapalmeraviajera-fotos";
+
+/// Los kits y packs de la Colección 1, uno por estilo (pedido del 2026-12-18):
+/// SMC-A-KIT, SMC-A-P36, SMC-A-P72 y SMC-A-P144 para el óleo, con sus 4 fotos
+/// cada uno. Serigrafía (B) y minimal (C) se agregan cuando lleguen sus fotos.
+export const SMC_COLLECTION: ListingCollection = {
+  prefix: "SMC",
+  name: "Santa Marta Clásica",
+  slug: "santa-marta-clasica",
+  wall: SMC_WALL_PHOTO,
+  listingPhotos: Object.fromEntries(Object.entries(LISTING_PHOTOS).map(([key, ids]) => [key.replace("SMC-", ""), ids])),
+};
+
+/// Los estilos de la Colección 1 que ya tienen sus kits y packs con fotos.
+const STYLES_WITH_LISTINGS = ["A"];
+
+export async function applyPalmeraListings(brandId: string) {
+  let created = 0;
+  for (const letter of STYLES_WITH_LISTINGS) created += await publishStyleListings(brandId, SMC_COLLECTION, letter);
+
+  // El kit y el pack de un solo producto con estilos pasan a borrador: los
+  // reemplazan los listados por estilo. No se borran (pueden tener pedidos).
+  await prisma.product.updateMany({
+    where: { brandId, externalId: { in: ["lpv-kit-6", "lpv-pack-mayorista"] } },
+    data: { status: "DRAFT", available: false },
+  });
+
+  await orderCollection(brandId, "santa-marta-clasica");
+  await orderCollection(brandId, "kits-de-6");
+  // La pared de postales de la colección, versión nueva.
+  await prisma.brandCollection.updateMany({ where: { brandId, slug: "santa-marta-clasica" }, data: { imageUrl: driveImageUrl(SMC_WALL_PHOTO) } });
+  return created;
+}
+
+

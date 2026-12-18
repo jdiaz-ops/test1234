@@ -4,6 +4,7 @@ import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
 import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { applyPalmeraListings } from "@/server/services/store-presets/lapalmeraviajera-listings";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
 /// La lista de pasos, en orden. Se agregan al final; ninguno se edita
@@ -30,6 +31,7 @@ export const DATA_STEPS: DataStep[] = [
     // Las 108 fotos de las postales y el logo, desde Drive (carpetas
     // compartidas por link), copiados a Marcolini.
     id: "lapalmeraviajera:002-fotos-y-logo",
+    independent: true,
     async run({ deadline }) {
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
@@ -47,6 +49,7 @@ export const DATA_STEPS: DataStep[] = [
     // A la venta: todo lo que ya tiene sus fotos en Marcolini. El
     // inventario no se toca (lo pone la marca, o el sistema de packs).
     id: "lapalmeraviajera:003-publicar",
+    independent: true,
     async run() {
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
@@ -96,6 +99,31 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       await applyPalmeraInventarioYTextos(brandId);
       return "done";
+    },
+  },
+  {
+    // Kits y packs de la Colección 1 por estilo (SMC-A-KIT, SMC-A-P36…): se
+    // crean, se copian todas las fotos que falten desde Drive y se publica
+    // lo que ya tiene sus fotos. Independiente: no espera a los demás.
+    id: "lapalmeraviajera:008-kits-y-packs-oleo",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraListings(brandId);
+      const skip: string[] = [];
+      let photosDone = false;
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip });
+        skip.push(...result.failed);
+        if (result.remaining === 0) {
+          photosDone = skip.length === 0;
+          break;
+        }
+        if (result.saved === 0 && result.failed.length === 0) break;
+      }
+      const { waitingForPhotos } = await publishLaPalmeraProducts(brandId, null);
+      return photosDone && waitingForPhotos === 0 ? "done" : "later";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

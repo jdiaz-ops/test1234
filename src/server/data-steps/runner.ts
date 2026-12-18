@@ -23,6 +23,10 @@ export type StepResult = "done" | "later" | "skip";
 
 export type DataStep = {
   id: string;
+  /// Un paso independiente no espera a los de antes ni los frena: si uno
+  /// anterior quedó «later» (por ejemplo una foto que Drive no deja bajar),
+  /// este igual corre; y si este queda «later», los siguientes siguen.
+  independent?: boolean;
   run: (ctx: StepContext) => Promise<StepResult>;
 };
 
@@ -32,10 +36,12 @@ export async function runDataSteps(steps: DataStep[], options: { budgetMs?: numb
   const deadline = Date.now() + (options.budgetMs ?? 45_000);
   const applied = new Set((await prisma.storeDataStep.findMany({ select: { id: true } })).map((s) => s.id));
   const reports: StepReport[] = [];
+  let blocked = false;
 
   for (const step of steps) {
     if (applied.has(step.id)) continue;
     if (Date.now() >= deadline) break;
+    if (blocked && !step.independent) continue;
     try {
       const result = await step.run({ deadline });
       reports.push({ id: step.id, result });
@@ -43,13 +49,13 @@ export async function runDataSteps(steps: DataStep[], options: { budgetMs?: numb
         await prisma.storeDataStep.createMany({ data: [{ id: step.id }], skipDuplicates: true });
       } else if (result === "later") {
         // Los pasos siguientes pueden depender de este: se sigue en la próxima corrida.
-        break;
+        blocked = true;
       }
     } catch (err) {
       const error = err instanceof Error ? err.message : String(err);
       console.error(`[data-steps] ${step.id}:`, error);
       reports.push({ id: step.id, result: "error", error });
-      break;
+      blocked = true;
     }
   }
   return reports;
