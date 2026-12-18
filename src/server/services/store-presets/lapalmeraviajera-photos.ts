@@ -67,16 +67,23 @@ export async function importLaPalmeraPhotos(brandId: string, options: { skip?: s
 }
 
 /// Publica las postales, el kit y los packs: los pone Activos con esa
-/// cantidad en cada uno (inventario por diseño). Solo los que ya tienen foto.
+/// cantidad en cada uno (inventario por diseño). Solo los que ya tienen sus
+/// fotos copiadas a Marcolini: con una foto todavía en Drive (carpeta sin
+/// compartir) la tienda mostraría la imagen rota.
 export async function publishLaPalmeraProducts(brandId: string, stock: number) {
   const brand = await prisma.brandProfile.findUniqueOrThrow({ where: { id: brandId }, select: { storefrontSlug: true } });
   if (brand.storefrontSlug !== SLUG) throw new Error("Esta plantilla es solo para la tienda lapalmeraviajera.");
   if (!Number.isInteger(stock) || stock < 0 || stock > 100000) throw new Error("Escribe una cantidad entre 0 y 100000.");
 
   const products = await prisma.product.findMany({
-    where: { brandId, externalId: { startsWith: "lpv-" }, images: { some: {} } },
+    where: {
+      brandId,
+      externalId: { startsWith: "lpv-" },
+      images: { some: {}, none: { url: { contains: "drive.google.com" } } },
+    },
     select: { id: true, hasVariants: true },
   });
+  const total = await prisma.product.count({ where: { brandId, externalId: { startsWith: "lpv-" } } });
   await prisma.$transaction(
     products.flatMap((p) => [
       prisma.product.update({
@@ -86,5 +93,5 @@ export async function publishLaPalmeraProducts(brandId: string, stock: number) {
       ...(p.hasVariants ? [prisma.productVariant.updateMany({ where: { productId: p.id }, data: { stock } })] : []),
     ]),
   );
-  return { published: products.length };
+  return { published: products.length, waitingForPhotos: total - products.length };
 }

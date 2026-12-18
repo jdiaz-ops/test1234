@@ -391,7 +391,7 @@ export function AdminBrandsPanel({
     });
     const body = await res.json().catch(() => null);
     setLoadingId(null);
-    setPresetNotice({ brandId, text: res.ok ? `Listo: ${body.published} productos a la venta con ${stock} unidades cada uno.` : (body?.error ?? "No se pudo publicar.") });
+    setPresetNotice({ brandId, text: res.ok ? `Listo: ${body.published} productos a la venta con ${stock} unidades cada uno.${body.waitingForPhotos > 0 ? ` ${body.waitingForPhotos} esperan sus fotos: dale «Armar la tienda» y luego publica otra vez.` : ""}` : (body?.error ?? "No se pudo publicar.") });
     router.refresh();
   }
 

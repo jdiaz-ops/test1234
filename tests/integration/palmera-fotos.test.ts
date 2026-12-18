@@ -42,6 +42,10 @@ describe("fotos de La Palmera Viajera", () => {
     await importLaPalmeraPhotos(brandId);
     expect(await prisma.productImage.count({ where: { productId: morro.id } })).toBe(6);
 
+    // Con las fotos todavía en Drive no se publica nada (saldrían rotas).
+    expect(await publishLaPalmeraProducts(brandId, 25)).toEqual({ published: 0, waitingForPhotos: 20 });
+    await prisma.productImage.updateMany({ where: { product: { brandId } }, data: { url: "https://blob.test/foto.jpg" } });
+
     // Publicar: activos y con inventario, también las variantes.
     const { published } = await publishLaPalmeraProducts(brandId, 25);
     expect(published).toBe(20);
