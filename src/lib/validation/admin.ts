@@ -90,6 +90,16 @@ export const createBrandManuallySchema = z.object({
   email: z.string().trim().email("Correo inválido").optional().or(z.literal("")),
   companyName: z.string().min(2, "Ingresa el nombre de la marca"),
   city: z.string().optional().or(z.literal("")),
+  /// El link de la tienda ({slug}.marcolini.lat) y, opcional, la tienda de
+  /// la que se copia el diseño (ver copyStoreSetup).
+  storefrontSlug: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "El link lleva solo minúsculas, números y guiones — sin espacios ni tildes")
+    .max(60, "El link es muy largo")
+    .optional()
+    .or(z.literal("")),
+  copyFromBrandId: z.string().optional().or(z.literal("")),
 });
 
 export const brandAccessLinkSchema = z.object({ brandId: z.string().min(1) });

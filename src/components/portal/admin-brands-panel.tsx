@@ -58,9 +58,9 @@ const chargeStatusLabel: Record<string, string> = {
   DEACTIVATED: "vencido — servicio desactivado",
 };
 
-function AddBrandForm({ onDone }: { onDone: () => void }) {
+function AddBrandForm({ onDone, sources }: { onDone: () => void; sources: { id: string; name: string; slug: string }[] }) {
   const router = useRouter();
-  const [form, setForm] = useState({ email: "", companyName: "", city: "" });
+  const [form, setForm] = useState({ email: "", companyName: "", city: "", storefrontSlug: "", copyFromBrandId: "" });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -116,6 +116,40 @@ function AddBrandForm({ onDone }: { onDone: () => void }) {
           className="input"
         />
       </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <input
+            type="text"
+            placeholder="Link de la tienda (ej. lapalmeraviajera)"
+            value={form.storefrontSlug}
+            onChange={(e) => setForm({ ...form, storefrontSlug: e.target.value.toLowerCase().replace(/\s+/g, "") })}
+            className="input"
+            aria-label="Link de la tienda"
+          />
+          <p className="mt-1 text-xs text-brand-ink-soft">
+            {form.storefrontSlug ? `${form.storefrontSlug}.marcolini.lat` : "Opcional. Queda como {link}.marcolini.lat"}
+          </p>
+        </div>
+        <select
+          value={form.copyFromBrandId}
+          onChange={(e) => setForm({ ...form, copyFromBrandId: e.target.value })}
+          className="input"
+          aria-label="Copiar el diseño de otra tienda"
+        >
+          <option value="">No copiar ninguna tienda</option>
+          {sources.map((s) => (
+            <option key={s.id} value={s.id}>
+              Copiar el diseño de {s.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {form.copyFromBrandId && (
+        <p className="text-xs text-brand-ink-soft">
+          Se copian los colores, las letras, el diseño de la tienda y las secciones de la página de inicio (en blanco). No
+          se copian productos, logo, textos, envíos, llaves de pago ni conexiones: cada marca pone lo suyo.
+        </p>
+      )}
       <p className="text-xs text-brand-ink-soft">
         Con correo, a la dueña le llega de una vez la invitación para poner su contraseña. Sin correo, la
         marca queda «sin dueña»: la armas tú con «Entrar como» y, cuando esté lista, le generas el link de
@@ -434,7 +468,14 @@ export function AdminBrandsPanel({
           </button>
         )}
       </div>
-      {addingBrand && <AddBrandForm onDone={() => setAddingBrand(false)} />}
+      {addingBrand && (
+        <AddBrandForm
+          onDone={() => setAddingBrand(false)}
+          sources={brands
+            .filter((b) => b.storefrontSlug)
+            .map((b) => ({ id: b.id, name: b.companyName, slug: b.storefrontSlug! }))}
+        />
+      )}
       {/* overflow-x-auto en un wrapper propio (no en la tarjeta entera, que
           necesita overflow-hidden para las esquinas redondeadas) — antes la
           tabla se recortaba sin forma de deslizar hacia la derecha en

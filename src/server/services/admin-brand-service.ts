@@ -6,6 +6,8 @@ import { createNotification } from "@/server/services/notification-service";
 import { normalizeEmail } from "@/lib/normalize-email";
 import { PLACEHOLDER_EMAIL_DOMAIN, sendBrandWelcomeEmail } from "@/lib/email";
 import { portalUrl } from "@/lib/store-url";
+import { assertSlugAvailable, saveStorefrontSlug, BrandStoreConfigError } from "@/server/services/brand-store-config-service";
+import { copyStoreSetup, StoreCopyError } from "@/server/services/store-copy-service";
 
 export class AdminBrandError extends Error {}
 
@@ -18,10 +20,18 @@ export class AdminBrandError extends Error {}
 /// y cuando la tienda está lista le genera a la dueña un link de acceso
 /// (ver generateBrandAccessLink) con el que ella pone su correo y su
 /// contraseña (ver claimBrandAccess).
+///
+/// Con `storefrontSlug` la tienda nace con su link ({slug}.marcolini.lat) y,
+/// con `copyFromBrandId`, con el diseño y la estructura de otra tienda
+/// (ver copyStoreSetup). Se revisa todo antes de crear nada; si algo falla
+/// al armar la tienda, la marca recién creada se borra para poder reintentar
+/// con el mismo correo.
 export async function createBrandManually(data: {
   email?: string | null;
   companyName: string;
   city?: string;
+  storefrontSlug?: string;
+  copyFromBrandId?: string;
 }) {
   const email = data.email?.trim() ? normalizeEmail(data.email) : null;
   if (email) {
@@ -30,6 +40,18 @@ export async function createBrandManually(data: {
     });
     if (existing)
       throw new AdminBrandError("Ya existe una cuenta con este correo.");
+  }
+  const slug = data.storefrontSlug?.trim() || null;
+  const copyFromBrandId = data.copyFromBrandId?.trim() || null;
+  if (copyFromBrandId && !slug) throw new AdminBrandError("Para copiar una tienda hay que ponerle el link a la nueva.");
+  try {
+    if (slug) await assertSlugAvailable(slug, null);
+  } catch (err) {
+    if (err instanceof BrandStoreConfigError) throw new AdminBrandError(err.message);
+    throw err;
+  }
+  if (copyFromBrandId && !(await prisma.brandProfile.findUnique({ where: { id: copyFromBrandId }, select: { id: true } }))) {
+    throw new AdminBrandError("No se encontró la tienda que se quiere copiar.");
   }
 
   const placeholder = `marca-${crypto.randomBytes(8).toString("hex")}@${PLACEHOLDER_EMAIL_DOMAIN}`;
@@ -51,6 +73,15 @@ export async function createBrandManually(data: {
     },
     include: { brandProfile: true },
   });
+
+  try {
+    if (slug) await saveStorefrontSlug(user.brandProfile!.id, slug, { byAdmin: true });
+    if (copyFromBrandId) await copyStoreSetup(copyFromBrandId, user.brandProfile!.id);
+  } catch (err) {
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => null);
+    if (err instanceof BrandStoreConfigError || err instanceof StoreCopyError) throw new AdminBrandError(err.message);
+    throw err;
+  }
 
   if (email) await sendAccountInvite(email);
 

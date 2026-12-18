@@ -60,6 +60,34 @@ export async function saveTaxConfig(
   });
 }
 
+/// Que el link ({slug}.marcolini.lat) se pueda usar: no reservado y sin
+/// dueño distinto de `brandId` (null: una marca que todavía no existe).
+/// Tira con el motivo para mostrarlo tal cual.
+export async function assertSlugAvailable(slug: string, brandId: string | null) {
+  if (RESERVED_SUBDOMAINS.has(slug)) {
+    throw new BrandStoreConfigError(
+      "Ese link está reservado — elige otro.",
+    );
+  }
+  const [existing, redirect, creator] = await Promise.all([
+    prisma.brandProfile.findUnique({ where: { storefrontSlug: slug } }),
+    prisma.brandSlugRedirect.findUnique({ where: { slug } }),
+    // Las vitrinas de los creadores también viven en {slug}.marcolini.lat.
+    prisma.creatorProfile.findUnique({ where: { storefrontSlug: slug }, select: { id: true } }),
+  ]);
+  if (creator) {
+    throw new BrandStoreConfigError("Ese link ya lo tiene un creador — elige otro.");
+  }
+  // Un link viejo de otra marca tampoco se puede tomar: sigue llevando a
+  // esa tienda.
+  if ((existing && existing.id !== brandId) || (redirect && redirect.brandId !== brandId)) {
+    throw new BrandStoreConfigError(
+      "Ese link ya lo tiene otra marca — elige otro.",
+    );
+  }
+}
+
+
 /// El slug de la vitrina pública de "Mi tienda" — único en toda la
 /// plataforma, y ahora también el subdominio real de la marca
 /// ({slug}.marcolini.lat, ver src/proxy.ts) además del link viejo
@@ -79,12 +107,6 @@ export async function saveStorefrontSlug(
   slug: string,
   options: { byAdmin?: boolean } = {},
 ) {
-  if (RESERVED_SUBDOMAINS.has(slug)) {
-    throw new BrandStoreConfigError(
-      "Ese link está reservado — elige otro.",
-    );
-  }
-
   const brand = await prisma.brandProfile.findUniqueOrThrow({
     where: { id: brandId },
     select: { storefrontSlug: true },
@@ -95,23 +117,7 @@ export async function saveStorefrontSlug(
       "El link de tu tienda ya quedó fijo para no romper los links que ya compartiste. Si necesitas cambiarlo, escríbenos.",
     );
   }
-
-  const [existing, redirect, creator] = await Promise.all([
-    prisma.brandProfile.findUnique({ where: { storefrontSlug: slug } }),
-    prisma.brandSlugRedirect.findUnique({ where: { slug } }),
-    // Las vitrinas de los creadores también viven en {slug}.marcolini.lat.
-    prisma.creatorProfile.findUnique({ where: { storefrontSlug: slug }, select: { id: true } }),
-  ]);
-  if (creator) {
-    throw new BrandStoreConfigError("Ese link ya lo tiene un creador — elige otro.");
-  }
-  // Un link viejo de otra marca tampoco se puede tomar: sigue llevando a
-  // esa tienda.
-  if ((existing && existing.id !== brandId) || (redirect && redirect.brandId !== brandId)) {
-    throw new BrandStoreConfigError(
-      "Ese link ya lo tiene otra marca — elige otro.",
-    );
-  }
+  await assertSlugAvailable(slug, brandId);
 
   const oldSlug = brand.storefrontSlug;
   await prisma.$transaction([

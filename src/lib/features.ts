@@ -80,8 +80,10 @@ export const SUGGESTIONS_ENABLED = process.env.NEXT_PUBLIC_FEATURE_SUGGESTIONS !
 /// tienda de H la Cosedora, la marca de Juan. Escondido para todas las
 /// demás tiendas: no ven la tarjeta, la API responde 404 y nunca se
 /// factura nada a su nombre. Para dársela a otra tienda, agregar su link
-/// (el {slug} de {slug}.marcolini.lat). Pedido del 2026-10-04.
-export const DATAICO_STORE_SLUGS = ["hlacosedora"];
+/// (el {slug} de {slug}.marcolini.lat). Pedido del 2026-10-04. Desde el
+/// 2026-12-18 también La Palmera Viajera (cada tienda conecta su propia
+/// cuenta de Dataico, Envia, etc. en Conexiones).
+export const DATAICO_STORE_SLUGS = ["hlacosedora", "lapalmeraviajera"];
 
 export function dataicoAllowed(brand: { storefrontSlug: string | null } | null | undefined) {
   return Boolean(brand?.storefrontSlug && DATAICO_STORE_SLUGS.includes(brand.storefrontSlug));
@@ -89,7 +91,7 @@ export function dataicoAllowed(brand: { storefrontSlug: string | null } | null |
 
 /// Actualizar inventario y precio de promoción con un archivo (CSV o
 /// Excel) desde Productos: solo H la Cosedora (pedido del 2026-11-17).
-export const INVENTORY_FILE_STORE_SLUGS = ["hlacosedora"];
+export const INVENTORY_FILE_STORE_SLUGS = ["hlacosedora", "lapalmeraviajera"];
 
 export function inventoryFileAllowed(brand: { storefrontSlug: string | null } | null | undefined) {
   return Boolean(brand?.storefrontSlug && INVENTORY_FILE_STORE_SLUGS.includes(brand.storefrontSlug));
@@ -97,7 +99,7 @@ export function inventoryFileAllowed(brand: { storefrontSlug: string | null } | 
 
 /// Crear la guía con Envia.com desde el pedido (Tienda → Conexiones →
 /// Envia): solo H la Cosedora por ahora (pedido del 2026-11-27).
-export const ENVIA_STORE_SLUGS = ["hlacosedora"];
+export const ENVIA_STORE_SLUGS = ["hlacosedora", "lapalmeraviajera"];
 
 export function enviaAllowed(brand: { storefrontSlug: string | null } | null | undefined) {
   return Boolean(brand?.storefrontSlug && ENVIA_STORE_SLUGS.includes(brand.storefrontSlug));
