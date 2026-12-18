@@ -332,6 +332,29 @@ export function AdminBrandsPanel({
     router.refresh();
   }
 
+  // Plantilla de La Palmera Viajera (ver store-presets/lapalmeraviajera.ts).
+  const [presetNotice, setPresetNotice] = useState<{ brandId: string; text: string } | null>(null);
+  async function applyPreset(brandId: string) {
+    setLoadingId(brandId);
+    setPresetNotice(null);
+    const res = await fetch("/api/admin/marcas/plantilla", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ brandId }),
+    });
+    const body = await res.json().catch(() => null);
+    setLoadingId(null);
+    setPresetNotice({
+      brandId,
+      text: res.ok
+        ? body.steps.length > 0
+          ? `Listo: ${body.steps.join(" · ")}.`
+          : "Ya estaba todo armado."
+        : (body?.error ?? "No se pudo armar la tienda."),
+    });
+    router.refresh();
+  }
+
   async function revokeAccessLink(brandId: string) {
     setLoadingId(brandId);
     await fetch("/api/admin/marcas/acceso", {
@@ -726,6 +749,17 @@ export function AdminBrandsPanel({
                         )}
                       </>
                     )}
+                    {isOwner && b.storefrontSlug === "lapalmeraviajera" && (
+                      <button
+                        onClick={() => applyPreset(b.id)}
+                        disabled={loadingId === b.id}
+                        className="text-xs text-brand-accent hover:underline disabled:opacity-50"
+                        title="Arma la tienda: diseño, envío, colección, productos en borrador, menú y página de inicio. Se puede repetir sin duplicar nada."
+                      >
+                        Armar la tienda
+                      </button>
+                    )}
+                    {presetNotice?.brandId === b.id && <span className="text-xs text-brand-ink-soft">{presetNotice.text}</span>}
                     {isOwner && (
                       <EnterAsButton userId={b.userId} role="BRAND" />
                     )}
