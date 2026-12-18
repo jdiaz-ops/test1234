@@ -2,11 +2,13 @@ import { redirect } from "next/navigation";
 import { requireBrandProfile } from "@/lib/current-brand";
 import { SettingsShell } from "@/components/portal/settings-shell";
 import { AdPixelsForm } from "@/components/portal/ad-pixels-form";
+import { publicStoreUrl } from "@/lib/store-url";
 
 export default async function TiendaPixelesPage() {
   const profile = await requireBrandProfile();
   if (!profile) redirect("/login");
 
+  const storeUrl = publicStoreUrl(profile);
   return (
     <SettingsShell active="pixeles">
       <AdPixelsForm
@@ -14,6 +16,16 @@ export default async function TiendaPixelesPage() {
         initialGoogleAnalyticsId={profile.googleAnalyticsId ?? ""}
         initialTiktokPixelId={profile.tiktokPixelId ?? ""}
       />
+      {storeUrl && (
+        <section className="mt-8 rounded-xl border border-neutral-200 p-5">
+          <h2 className="text-base font-semibold">Catálogo para Meta (Facebook e Instagram)</h2>
+          <p className="mt-1 text-sm text-neutral-600">
+            En Commerce Manager, crea un catálogo y agrégale una fuente de datos programada con esta dirección. Meta la lee sola cada día, así que
+            los productos, precios y fotos de la tienda se actualizan solos. Los packs mayoristas no van.
+          </p>
+          <input readOnly value={`${storeUrl}/catalogo-meta.xml`} className="mt-3 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2 font-mono text-xs" />
+        </section>
+      )}
     </SettingsShell>
   );
 }
