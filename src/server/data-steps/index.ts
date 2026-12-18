@@ -126,6 +126,31 @@ export const DATA_STEPS: DataStep[] = [
       return photosDone && waitingForPhotos === 0 ? "done" : "later";
     },
   },
+  {
+    // Versión final (2026-12-18): kits y packs de los 3 estilos con 11 fotos cada uno (4 + pared + 6 portadas); se
+    // crean, se copian todas las fotos que falten desde Drive y se publica
+    // lo que ya tiene sus fotos. Independiente: no espera a los demás.
+    id: "lapalmeraviajera:009-kits-y-packs-3-estilos",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraListings(brandId, { wall: true });
+      const skip: string[] = [];
+      let photosDone = false;
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip });
+        skip.push(...result.failed);
+        if (result.remaining === 0) {
+          photosDone = skip.length === 0;
+          break;
+        }
+        if (result.saved === 0 && result.failed.length === 0) break;
+      }
+      const { waitingForPhotos } = await publishLaPalmeraProducts(brandId, null);
+      return photosDone && waitingForPhotos === 0 ? "done" : "later";
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.flatMap((spec): DataStep[] => [

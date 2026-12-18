@@ -34,15 +34,36 @@ export const PHOTO_FOLDERS = ["1B8Vju1WW1ZkH3poOotR3cnT8s1hU4ELY", "1j1NrkKyoly8
 /// La dirección desde la que se baja una foto de Drive (la carpeta tiene que estar compartida por link).
 export const driveImageUrl = (id: string) => `https://drive.google.com/uc?export=download&id=${id}`;
 
-/// Fotos de los kits y packs, uno por estilo (pedido del 2026-12-18): cuatro
-/// por listado, en este orden: portada, qué incluye, frente y reverso,
-/// escritorio. La clave es {PREFIJO}-{ESTILO}-{TIPO}.
-export const LISTING_PHOTOS: Record<string, string[]> = {
+/// Fotos de los kits y packs de la Colección 1, uno por estilo (pedido del
+/// 2026-12-18). Cada listado lleva 11, en este orden: 1 portada, 2 qué
+/// incluye, 3 frente y reverso, 4 escritorio (cuatro por listado), 5 la
+/// pared de postales del estilo (sin marcos, a propósito) y 6 a 11 las seis
+/// portadas individuales (SMC-X1 a SMC-X6). La clave es {PREFIJO}-{ESTILO}-{TIPO}.
+const FOUR_PHOTOS: Record<string, string[]> = {
   "SMC-A-KIT": ["1XSzzGUbC5CjpjhajrPxjcGBQJfDf5mJK", "1KaIh38Yd6T5I_UW2TIrqvpkXs2pXyiPT", "1rb1YecWzpw2lnne_wH9rv5a1COKsOcXN", "1PyAoxnrZe79pIprGmZEtFfCTRFehPHnN"],
   "SMC-A-P36": ["1OUdfa4CksgcyLC9ZxzwWaWi2aRvMek1F", "1RH6Sh4R1gcOSTwgeyq7hpha4ffBc_hTe", "1H3WeIOcourLhVjfJPRE-ypmyAdIyiRBa", "1ZQI1iynsm6FaM1LUwygsdRJYbPJ5P293"],
   "SMC-A-P72": ["1QhXUw5L7OG0VmRGngO8ETCMzFNCk5Ti7", "1HelTcK63ov4GCCCAkcAlkPHu_EbVAk1P", "1iAeaO54LGxWveYit84D6U0nuSA72MNOx", "14mcbuxxYolNa1lSJjihFtdvUsJb07N7r"],
   "SMC-A-P144": ["1Sn9YkjnwaeymAVvzrJs_81SRH_0tHE85", "1RrGISmMp2eAfcreH1awepvdSkZ9m_Di2", "1BT6P66C-rIhgGl1VLMMo89BKOkwYHaSl", "1ThEmH4-2qqsu4yYsNRyrY4OyfQK9Ha_f"],
+  "SMC-B-KIT": ["1SUu9jC_GtHxvxwecydqbvX4qEa5YEmB0", "1p_4idn48kyxypaCt4sPOed7va1tJyM5D", "1W_B5l2N2QT66eJkb_yJHrqJU9MPHbhbe", "1SIUkalVkfPeAa5szf6b5ASHZAON13tn1"],
+  "SMC-B-P36": ["1nYEIlQosmbKyhGF5q06DnCOtK0PP_3le", "1pztKJ_86BjTnc0fV9uC7zYCAahD2rl-U", "1M6toC1jkL5rsOY30mtFbJrNilKcIg-1k", "1tyEaFVDkoFBtOmjJWKstVe0WV8OKe01I"],
+  "SMC-B-P72": ["1nOy3h-cevRkyK1sd9MCm141SrAGvzq8k", "1c7IQr1KkIJfyIG5cpNWrunLsXFbR56vt", "113MrFr30zDpqC1hX0F8imfcqHOD6hCIo", "1V0U0yP3tgxMqEakvG0F-zimcHagen3Wi"],
+  "SMC-B-P144": ["1cVWLnCpxvuCnZhjttkSyOIax4LatYgPt", "1ckfJiRavkkD1HDFhfxXvShXW1nlgtKDt", "1Eii69svc0q648pDJjECZidPg3-PciecU", "1ep_sFhJg1vxA_haHj4Uj4SkpNGJJl5Rr"],
+  "SMC-C-KIT": ["1P8Esxd0q25AGPEx9FpEV_BM56-e3tngh", "1ZqmxuS2dOZN0KyJMzUYP7HvZcVU1itU5", "17C_fUgwsKX38pr8ziEYNAaBOUe66cbTn", "1CB2_VkI1mPfsgPqSHrZk816cTNs8ZB8K"],
+  "SMC-C-P36": ["1DDeTnexUt3D8o8lyMsdnhmXRYCgapV58", "1SecD1g1duLWwVh9jGC489MfvSCIeqUuI", "15OuXn0Zh-pTqrhTh2q9ApS_jr88UXyUE", "1mo21mwSmlPncPK9Pui-TMaU5by1Rhq2N"],
+  "SMC-C-P72": ["1AMflDhYdw0MVoC2We8hFvrNIPR6vqL85", "1aPHmxcsUIqbQjUaVLbm3FI27uqqdVIk1", "1Mbk75NDRZ7TfS8Ei9s55-GVigzt8psfN", "1cr5lsDQ7bibwh5G6zwT4bTUHBgA1H2ym"],
+  "SMC-C-P144": ["16yu6J007nU7NEFt6V1mrwkz-cN4HapOW", "1zKROu3UWzycNKVB__Q9qsFEYyqTBHFwt", "1Ag9osh2sVyajxZNj9h70kVMaDJZQmIIk", "1T6OnfuZmDtGa33Mcady4exR6yaBCi-EA"],
 };
 
-/// La pared de postales de la Colección 1 (sin marcos), versión del 2026-12-18.
-export const SMC_WALL_PHOTO = "166Bf3_h80wAytLt2PM0imDwFDr_B34PR";
+/// La pared de postales y las 6 portadas individuales de cada estilo.
+const STYLE_EXTRAS: Record<string, string[]> = {
+  A: ["166Bf3_h80wAytLt2PM0imDwFDr_B34PR", "1Ecyrhp7zl_HLS-qbxEExTaR76Ze53inh", "1iisEIvh2tEBHkE-YoPsid3UVc4uhAfRs", "1D1fYG2E4aCED70pAHdF9AXJeyzqKBehP", "1zM9BRKjrS-5LeuMKbHQghlsL-BKgWv2-", "1_axC3LwS9m_kYikL4Z3eHL3j_l-ruzoT", "1F0uExWgpEINXI14_kxPZiSWiJ1WRItKO"],
+  B: ["1-q6l-L8j1t_oLhbXNyMHqDeuTOpAftVD", "1wP1S9P9UK44b-JKfL6XfUHzFtmGbLEei", "1fG5rPnm_VuJQvyNVSzxbzOEi0zbtasAh", "1ysrzoTetB0hHAMfOspnBFa85-du59AY2", "1gNpu7orZpUKciKny1p9JSMHyEQSQK-mx", "1AQjjgnB1bINtqkq1HCmMGtlgMIkwSs1R", "1JWTxA9qkCStJ5tdZQo1d7aR5_apRVftD"],
+  C: ["1mU6DBi5kBJWroz1cLdzAfXRufL5VO9g8", "1PFwndDd8IhmXWrX3W-w6W3Wj8tevXWeS", "12PweUvP9uncoSNroRtABD4sTHidG2s8E", "1F0gmQi5A2fcCJm2m86IQ6SVA_ZGeSAD-", "1zpqe4AIUa8QC560mQGfHoyKUFs16wSqs", "19PDlhUHTsIQ1vXcRAfno5BtPPIzDcKF4", "1u_wqZjW7eZw0mrY6c5hF7UD3mspCzl9n"],
+};
+
+export const LISTING_PHOTOS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(FOUR_PHOTOS).map(([key, four]) => [key, [...four, ...STYLE_EXTRAS[key.split("-")[1]]]]),
+);
+
+/// La pared de postales de la Colección 1 (óleo), imagen de la colección.
+export const SMC_WALL_PHOTO = STYLE_EXTRAS.A[0];

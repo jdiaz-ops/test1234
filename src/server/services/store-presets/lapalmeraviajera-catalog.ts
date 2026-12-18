@@ -130,6 +130,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
   // Un kit y tres packs por estilo (SMC-A-KIT, SMC-A-P36…), cada uno con sus fotos.
   for (const style of STYLES) created += await publishStyleListings(brandId, spec, style.letter);
   await orderCollection(brandId, spec.slug);
+  await orderCollection(brandId, "todas-las-postales");
   await addCollectionToMenu(brandId, spec);
   return { products: created };
 }
@@ -164,6 +165,7 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
   const collection = await collectionBySlug(brandId, spec.slug, spec.name, "");
   const kits = await collectionBySlug(brandId, "kits-de-6", "Kits de 6", "La colección completa en un solo kit: seis postales del mismo estilo por $30.000.");
   const packs = await collectionBySlug(brandId, "mayoristas", "Mayoristas", "Packs al por mayor para hoteles, hostales y tiendas.");
+  const all = await collectionBySlug(brandId, "todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
   const postalIds = (
     await prisma.product.findMany({
       where: { brandId, externalId: { in: [1, 2, 3, 4, 5, 6].map((n) => postalExternalId(spec.prefix, letter, n)) } },
@@ -189,12 +191,23 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
         price: l.price,
         sku: `${spec.prefix}-${letter}-${l.code}`,
         status: "DRAFT",
-        collectionIds: isKit ? [collection.id, kits.id] : [packs.id],
+        collectionIds: isKit ? [collection.id, kits.id, all.id] : [packs.id],
         images: listingPhotoIds(spec, letter, l.code).map(driveImageUrl),
         attributes: { Tipo: isKit ? "Kit" : "Mayoristas", Estilo: style.name, Colección: spec.name },
       });
       product = { id: (id as { id?: string })?.id ?? (await prisma.product.findFirstOrThrow({ where: { brandId, externalId }, select: { id: true } })).id };
       created++;
+    }
+    // Los kits van también en «Todas las postales» (arriba, antes de las postales).
+    if (l.code === "KIT") {
+      await prisma.productBrandCollection.createMany({ data: [{ productId: product.id, collectionId: all.id, position: 0 }], skipDuplicates: true });
+    }
+    // Fotos que llegaron después de crear el listado (por ejemplo la pared y
+    // las portadas): se agregan al final, sin tocar las que ya están.
+    const wanted = listingPhotoIds(spec, letter, l.code);
+    const have = await prisma.productImage.count({ where: { productId: product.id } });
+    if (have > 0 && wanted.length > have) {
+      await prisma.productImage.createMany({ data: wanted.slice(have).map((id, i) => ({ productId: product!.id, url: driveImageUrl(id), position: have + i })) });
     }
     if ((await prisma.productBundleItem.count({ where: { bundleProductId: product.id } })) === 0 && postalIds.length > 0) {
       await prisma.productBundleItem.createMany({
@@ -213,17 +226,20 @@ export async function orderCollection(brandId: string, slug: string) {
   if (!collection) return;
   const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: collection.id }, select: { productId: true, product: { select: { externalId: true } } } });
   const letters = STYLES.map((s) => s.letter as string);
+  // Orden de las colecciones (el del plan); las demás, al final.
+  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ"];
+  const planIndex = (prefix: string) => (PLAN.includes(prefix) ? PLAN.indexOf(prefix) : PLAN.length);
   const rank = (externalId: string | null): number[] => {
-    const kit = /^lpv-(?:[A-Z]{2,4}-)?([ABC])-KIT$/.exec(externalId ?? "");
-    if (kit) return [0, letters.indexOf(kit[1]), 0];
-    const postal = /^lpv-(?:[A-Z]{2,4}-)?([ABC])([1-6])$/.exec(externalId ?? "");
-    if (postal) return [1, letters.indexOf(postal[1]), Number(postal[2])];
-    return [2, 0, 0];
+    const kit = /^lpv-([A-Z]{2,4})-([ABC])-KIT$/.exec(externalId ?? "");
+    if (kit) return [0, planIndex(kit[1]), letters.indexOf(kit[2]), 0];
+    const postal = /^lpv-(?:([A-Z]{2,4})-)?([ABC])([1-6])$/.exec(externalId ?? "");
+    if (postal) return [1, planIndex(postal[1] ?? "SMC"), letters.indexOf(postal[2]), Number(postal[3])];
+    return [2, 0, 0, 0];
   };
   const sorted = [...rows].sort((a, b) => {
     const ra = rank(a.product.externalId);
     const rb = rank(b.product.externalId);
-    return ra[0] - rb[0] || ra[1] - rb[1] || ra[2] - rb[2];
+    return ra[0] - rb[0] || ra[1] - rb[1] || ra[2] - rb[2] || ra[3] - rb[3];
   });
   for (const [position, row] of sorted.entries()) {
     await prisma.productBrandCollection.updateMany({ where: { collectionId: collection.id, productId: row.productId }, data: { position } });

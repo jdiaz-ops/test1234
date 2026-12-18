@@ -133,3 +133,5 @@ pisar lo que la marca editó en su panel.
 - Serigrafía (B) y minimal (C) de la Colección 1: agregar la letra a `STYLES_WITH_LISTINGS` en listings.ts y sus ids en `LISTING_PHOTOS`, en un paso nuevo (009…). Colecciones nuevas: `listingPhotos` en el CollectionSpec («A-KIT», «A-P36»…).
 - El kit y pack viejos (un producto con estilos como variantes: `lpv-kit-6`, `lpv-pack-mayorista`, `lpv-{P}-kit/-pack`) quedan en borrador y `publishLaPalmeraProducts` los ignora.
 - `DataStep.independent`: el paso corre aunque uno anterior haya quedado «later» y no frena a los siguientes. 002, 003 y 008 lo son (una foto que Drive no deja bajar ya no frena todo).
+- Orden en «Santa Marta Clásica» y en «Todas las postales»: primero los kits (por colección y estilo), luego las postales por estilo y número (`orderCollection`). El kit va en la colección, en «Kits de 6» y en «Todas las postales»; los packs solo en «Mayoristas».
+- Cada kit/pack lleva 11 fotos: 4 del listado + pared de postales del estilo + las 6 portadas (`LISTING_PHOTOS`).

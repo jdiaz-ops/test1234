@@ -14,9 +14,9 @@ export const SMC_COLLECTION: ListingCollection = {
 };
 
 /// Los estilos de la Colección 1 que ya tienen sus kits y packs con fotos.
-const STYLES_WITH_LISTINGS = ["A"];
+const STYLES_WITH_LISTINGS = ["A", "B", "C"];
 
-export async function applyPalmeraListings(brandId: string) {
+export async function applyPalmeraListings(brandId: string, options: { wall?: boolean } = {}) {
   let created = 0;
   for (const letter of STYLES_WITH_LISTINGS) created += await publishStyleListings(brandId, SMC_COLLECTION, letter);
 
@@ -29,8 +29,10 @@ export async function applyPalmeraListings(brandId: string) {
 
   await orderCollection(brandId, "santa-marta-clasica");
   await orderCollection(brandId, "kits-de-6");
+  await orderCollection(brandId, "todas-las-postales");
   // La pared de postales de la colección, versión nueva.
-  await prisma.brandCollection.updateMany({ where: { brandId, slug: "santa-marta-clasica" }, data: { imageUrl: driveImageUrl(SMC_WALL_PHOTO) } });
+  // (solo una vez: después de copiada a Marcolini no se vuelve a enlazar a Drive)
+  if (options.wall) await prisma.brandCollection.updateMany({ where: { brandId, slug: "santa-marta-clasica" }, data: { imageUrl: driveImageUrl(SMC_WALL_PHOTO) } });
   return created;
 }
 
