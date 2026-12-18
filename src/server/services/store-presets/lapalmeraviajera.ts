@@ -1,7 +1,9 @@
+import { isDeepStrictEqual } from "node:util";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { deepMergeThemeConfig, parseThemeConfig } from "@/lib/brand-theme";
 import { REST_OF_COUNTRY } from "@/lib/colombia-regions";
+import { DEFAULT_SECTION_CONFIG } from "@/lib/storefront-sections";
 import { createManualProduct, type ManualProductInput } from "@/server/services/brand-store-product-service";
 import { createBrandCollection } from "@/server/services/brand-collection-service";
 import { createShippingZone } from "@/server/services/shipping-zone-service";
@@ -210,7 +212,14 @@ export async function applyLaPalmeraViajeraPreset(brandId: string): Promise<Step
   }
 
   // Página de inicio.
-  if ((await prisma.storefrontSection.count({ where: { brandId } })) === 0) {
+  // Solo si la página de inicio está vacía o son las secciones en blanco que
+  // deja copiar otra tienda: nunca pisa lo que la marca ya editó.
+  const existingSections = await prisma.storefrontSection.findMany({ where: { brandId } });
+  const untouched = existingSections.every(
+    (sec) => isDeepStrictEqual(sec.config, DEFAULT_SECTION_CONFIG[sec.type as keyof typeof DEFAULT_SECTION_CONFIG]),
+  );
+  if (untouched) {
+    await prisma.storefrontSection.deleteMany({ where: { brandId } });
     await prisma.storefrontSection.createMany({
       data: [
         { type: "TEXT", config: { heading: "Postales del Caribe colombiano", body: "Ilustraciones de afiche turístico vintage, para guardar, enmarcar o regalar. Verticales, de 10 × 15 cm." } },

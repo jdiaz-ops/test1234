@@ -54,6 +54,26 @@ describe.skipIf(!hasDb)("tienda de La Palmera Viajera", () => {
     expect(await prisma.storefrontSection.count({ where: { brandId } })).toBe(3);
   });
 
+  it("reemplaza las secciones en blanco que deja copiar otra tienda, pero no las editadas", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const source = await createBrand();
+    await prisma.storefrontSection.createMany({
+      data: [{ brandId: source.id, type: "BANNER", position: 0, config: { title: "Hola H", slides: [] } }],
+    });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG, copyFromBrandId: source.id });
+    const brandId = user.brandProfile!.id;
+    expect(await prisma.storefrontSection.count({ where: { brandId } })).toBe(1);
+
+    await applyLaPalmeraViajeraPreset(brandId);
+    expect((await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } })).map((x) => x.type)).toEqual(["TEXT", "FEATURED_COLLECTION", "TEXT"]);
+
+    // Si la marca edita una, repetir la plantilla no la pisa.
+    const first = await prisma.storefrontSection.findFirstOrThrow({ where: { brandId }, orderBy: { position: "asc" } });
+    await prisma.storefrontSection.update({ where: { id: first.id }, data: { config: { heading: "Mi título", body: "" } } });
+    await applyLaPalmeraViajeraPreset(brandId);
+    expect((await prisma.storefrontSection.findUniqueOrThrow({ where: { id: first.id } })).config).toEqual({ heading: "Mi título", body: "" });
+  });
+
   it("no se aplica a otra tienda", async () => {
     const other = await createBrand();
     await expect(applyLaPalmeraViajeraPreset(other.id)).rejects.toThrow(/solo para la tienda/);
