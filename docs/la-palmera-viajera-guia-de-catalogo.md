@@ -164,15 +164,12 @@ Con eso se publican solas, en una sola pasada: las 18 postales (en borrador
 hasta tener fotos), los kits y packs por estilo (ver abajo), su lugar en el
 menú, sus fotos desde Drive y salen a la venta.
 
-### Kits y packs: un listado por estilo, con sus 4 fotos
+### Kits y packs
 
-Cada kit y cada pack es **un producto propio por estilo**, con código
-`{PREFIJO}-{ESTILO}-{TIPO}`: `SMC-A-KIT`, `SMC-A-P36` (Starter), `SMC-A-P72`
-(Tienda), `SMC-A-P144` (Mayorista); igual con B y C. Cada uno lleva 4 fotos, en
-este orden (el número va en el nombre del archivo): 1 Portada, 2 Qué incluye,
-3 Frente y reverso, 4 Escritorio. El kit va en la colección y en «Kits de 6»;
-los packs solo en «Mayoristas». Los listados de un estilo que no trae fotos
-quedan en borrador hasta que lleguen.
+- **Kit de 6:** un producto por estilo, código `{PREFIJO}-{ESTILO}-KIT` (SMC-A-KIT). Va en la colección, en «Kits de 6» y en «Todas las postales».
+- **Packs:** un solo producto por estilo (`SMC-A-PACK`, «Pack mayorista · Colección · Estilo») con 3 opciones: Starter `-P36`, Tienda `-P72` y Mayorista `-P144`. Se ve «desde $90.000» y el precio cambia al escoger. Va solo en «Mayoristas».
+- **Fotos:** cada kit y cada pack trae 4 (portada, qué incluye, frente y reverso, escritorio), más la pared de postales del estilo y las 6 portadas individuales. En el producto de packs, la portada cambia con la opción y la galería lleva las 3 «qué incluye».
+- Lo que no trae fotos queda en borrador hasta que lleguen.
 
 ## 6. Inventario (importante)
 

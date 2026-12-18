@@ -29,6 +29,7 @@ export async function applyPalmeraListings(brandId: string, options: { wall?: bo
 
   await orderCollection(brandId, "santa-marta-clasica");
   await orderCollection(brandId, "kits-de-6");
+  await orderCollection(brandId, "mayoristas");
   await orderCollection(brandId, "todas-las-postales");
   // La pared de postales de la colección, versión nueva.
   // (solo una vez: después de copiada a Marcolini no se vuelve a enlazar a Drive)

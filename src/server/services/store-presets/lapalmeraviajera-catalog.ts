@@ -174,48 +174,111 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
   ).map((p) => p.id);
 
   let created = 0;
-  for (const l of LISTINGS) {
-    const externalId = listingExternalId(spec.prefix, letter, l.code);
+  const kit = LISTINGS[0];
+  {
+    const externalId = listingExternalId(spec.prefix, letter, kit.code);
     let product = await prisma.product.findFirst({ where: { brandId, externalId }, select: { id: true } });
     if (!product) {
-      const isKit = l.code === "KIT";
-      const name = isKit ? `Kit de 6 postales · ${spec.name} · ${style.name}` : `Pack ${l.label} · ${l.perDesign * 6} postales · ${spec.name} · ${style.name}`;
-      const description = isKit
-        ? `<p>Los seis diseños de ${spec.name} en estilo ${style.name}, en un solo kit: una postal de cada diseño, sueltas y sin fajilla. Postales verticales de 10 × 15 cm, para guardar, enmarcar o regalar.</p>`
-        : `<p>Para hoteles boutique, hostales y tiendas de souvenirs. ${l.perDesign * 6} postales de ${spec.name} en estilo ${style.name}: ${l.perDesign} de cada uno de los 6 diseños, a ${cop(l.price / (l.perDesign * 6))} c/u.</p><p>Compra uno o varios packs, y de varias colecciones a la vez.</p>`;
-      const id = await createManualProduct(brandId, {
+      const name = `Kit de 6 postales · ${spec.name} · ${style.name}`;
+      await createManualProduct(brandId, {
         externalId,
         name,
         slug: slugify(name),
-        description,
-        price: l.price,
-        sku: `${spec.prefix}-${letter}-${l.code}`,
+        description: `<p>Los seis diseños de ${spec.name} en estilo ${style.name}, en un solo kit: una postal de cada diseño, sueltas y sin fajilla. Postales verticales de 10 × 15 cm, para guardar, enmarcar o regalar.</p>`,
+        price: kit.price,
+        sku: `${spec.prefix}-${letter}-${kit.code}`,
         status: "DRAFT",
-        collectionIds: isKit ? [collection.id, kits.id, all.id] : [packs.id],
-        images: listingPhotoIds(spec, letter, l.code).map(driveImageUrl),
-        attributes: { Tipo: isKit ? "Kit" : "Mayoristas", Estilo: style.name, Colección: spec.name },
+        collectionIds: [collection.id, kits.id, all.id],
+        images: listingPhotoIds(spec, letter, kit.code).map(driveImageUrl),
+        attributes: { Tipo: "Kit", Estilo: style.name, Colección: spec.name },
       });
-      product = { id: (id as { id?: string })?.id ?? (await prisma.product.findFirstOrThrow({ where: { brandId, externalId }, select: { id: true } })).id };
+      product = await prisma.product.findFirstOrThrow({ where: { brandId, externalId }, select: { id: true } });
       created++;
     }
     // Los kits van también en «Todas las postales» (arriba, antes de las postales).
-    if (l.code === "KIT") {
-      await prisma.productBrandCollection.createMany({ data: [{ productId: product.id, collectionId: all.id, position: 0 }], skipDuplicates: true });
-    }
-    // Fotos que llegaron después de crear el listado (por ejemplo la pared y
-    // las portadas): se agregan al final, sin tocar las que ya están.
-    const wanted = listingPhotoIds(spec, letter, l.code);
+    await prisma.productBrandCollection.createMany({ data: [{ productId: product.id, collectionId: all.id, position: 0 }], skipDuplicates: true });
+    // Fotos que llegaron después de crear el listado: se agregan al final.
+    const wanted = listingPhotoIds(spec, letter, kit.code);
     const have = await prisma.productImage.count({ where: { productId: product.id } });
     if (have > 0 && wanted.length > have) {
       await prisma.productImage.createMany({ data: wanted.slice(have).map((id, i) => ({ productId: product!.id, url: driveImageUrl(id), position: have + i })) });
     }
     if ((await prisma.productBundleItem.count({ where: { bundleProductId: product.id } })) === 0 && postalIds.length > 0) {
       await prisma.productBundleItem.createMany({
-        data: postalIds.map((componentProductId) => ({ bundleProductId: product!.id, bundleVariantId: null, componentProductId, componentVariantId: null, quantity: l.perDesign })),
+        data: postalIds.map((componentProductId) => ({ bundleProductId: product!.id, bundleVariantId: null, componentProductId, componentVariantId: null, quantity: kit.perDesign })),
       });
     }
   }
+  created += await publishStylePack(brandId, spec, letter, packs.id, postalIds);
   await syncBundleStock(prisma);
+  return created;
+}
+
+const PACK_TIERS = LISTINGS.filter((l) => l.code !== "KIT");
+export const packExternalId = (prefix: string, letter: string) => `lpv-${prefix}-${letter}-PACK`;
+
+/// Un solo producto de packs por estilo (SMC-A-PACK) con 3 opciones: Starter
+/// (SMC-A-P36), Tienda (P72) y Mayorista (P144), «desde $90.000». Al escoger
+/// una opción cambia el precio y la portada. La galería lleva las fotos
+/// comunes y las tres «Qué incluye», una por pack.
+async function publishStylePack(brandId: string, spec: ListingCollection, letter: string, packsCollectionId: string, postalIds: string[]): Promise<number> {
+  const style = STYLES.find((s) => s.letter === letter)!;
+  const externalId = packExternalId(spec.prefix, letter);
+
+  // El sistema anterior: un producto por pack. Se borra si nadie lo compró; si tiene pedidos, queda oculto.
+  for (const tier of PACK_TIERS) {
+    const old = await prisma.product.findFirst({ where: { brandId, externalId: listingExternalId(spec.prefix, letter, tier.code) }, select: { id: true, sku: true } });
+    if (!old) continue;
+    if ((await prisma.storeOrderItem.count({ where: { productId: old.id } })) === 0) await prisma.product.delete({ where: { id: old.id } });
+    else await prisma.product.update({ where: { id: old.id }, data: { status: "DRAFT", available: false, sku: `${old.sku}-v1` } });
+  }
+
+  let product = await prisma.product.findFirst({ where: { brandId, externalId }, select: { id: true } });
+  let created = 0;
+  if (!product) {
+    const [starter, tienda, mayorista] = PACK_TIERS.map((t) => listingPhotoIds(spec, letter, t.code));
+    // Portada del Starter, los tres «Qué incluye», frente y reverso, escritorio, la pared y las 6 portadas.
+    const gallery = [starter[0], starter[1], tienda[1], mayorista[1], starter[2], starter[3], ...starter.slice(4)].filter(Boolean);
+    const name = `Pack mayorista · ${spec.name} · ${style.name}`;
+    await createManualProduct(brandId, {
+      externalId,
+      name,
+      slug: slugify(name),
+      description: `<p>Para hoteles boutique, hostales y tiendas de souvenirs. Los 6 diseños de ${spec.name} en estilo ${style.name}, en cantidades iguales. Escoge el tamaño del pack:</p><ul>${PACK_TIERS.map((t) => `<li><strong>${t.label}</strong>: ${t.perDesign * 6} postales (${t.perDesign} de cada diseño), a ${cop(t.price / (t.perDesign * 6))} c/u.</li>`).join("")}</ul><p>Compra uno o varios packs, y de varias colecciones a la vez.</p>`,
+      price: PACK_TIERS[0].price,
+      sku: `${spec.prefix}-${letter}-PACK`,
+      status: "DRAFT",
+      collectionIds: [packsCollectionId],
+      images: gallery.map(driveImageUrl),
+      hasVariants: true,
+      optionNames: ["Pack"],
+      variants: PACK_TIERS.map((t) => {
+        const portada = listingPhotoIds(spec, letter, t.code)[0];
+        return {
+          option1Value: `${t.label} · ${t.perDesign * 6} postales`,
+          option2Value: null,
+          option3Value: null,
+          price: t.price,
+          sku: `${spec.prefix}-${letter}-${t.code}`,
+          stock: 0,
+          imageUrl: portada ? driveImageUrl(portada) : null,
+        };
+      }),
+      attributes: { Tipo: "Mayoristas", Estilo: style.name, Colección: spec.name },
+    });
+    product = await prisma.product.findFirstOrThrow({ where: { brandId, externalId }, select: { id: true } });
+    created++;
+  }
+  if ((await prisma.productBundleItem.count({ where: { bundleProductId: product.id } })) === 0 && postalIds.length > 0) {
+    const variants = await prisma.productVariant.findMany({ where: { productId: product.id }, select: { id: true, sku: true } });
+    for (const tier of PACK_TIERS) {
+      const variant = variants.find((v) => v.sku === `${spec.prefix}-${letter}-${tier.code}`);
+      if (!variant) continue;
+      await prisma.productBundleItem.createMany({
+        data: postalIds.map((componentProductId) => ({ bundleProductId: product!.id, bundleVariantId: variant.id, componentProductId, componentVariantId: null, quantity: tier.perDesign })),
+      });
+    }
+  }
   return created;
 }
 
@@ -232,6 +295,8 @@ export async function orderCollection(brandId: string, slug: string) {
   const rank = (externalId: string | null): number[] => {
     const kit = /^lpv-([A-Z]{2,4})-([ABC])-KIT$/.exec(externalId ?? "");
     if (kit) return [0, planIndex(kit[1]), letters.indexOf(kit[2]), 0];
+    const pack = /^lpv-([A-Z]{2,4})-([ABC])-PACK$/.exec(externalId ?? "");
+    if (pack) return [0, planIndex(pack[1]), letters.indexOf(pack[2]), 0];
     const postal = /^lpv-(?:([A-Z]{2,4})-)?([ABC])([1-6])$/.exec(externalId ?? "");
     if (postal) return [1, planIndex(postal[1] ?? "SMC"), letters.indexOf(postal[2]), Number(postal[3])];
     return [2, 0, 0, 0];

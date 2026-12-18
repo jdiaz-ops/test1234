@@ -115,7 +115,7 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     await applyPalmeraAjustes(brandId);
 
     const first = await publishCollectionSpec(brandId, TAYRONA);
-    expect(first.products).toBe(30); // 18 postales + 3 estilos × (kit + 3 packs)
+    expect(first.products).toBe(24); // 18 postales + 3 estilos × (kit + producto de packs)
     expect((await publishCollectionSpec(brandId, TAYRONA)).products).toBe(0);
 
     const postales = (await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-TYE-" }, sku: { startsWith: "TYE-" }, hasVariants: false } })).filter((p) => /^lpv-TYE-[ABC][1-6]$/.test(p.externalId ?? ""));
@@ -127,20 +127,21 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
 
     // Un kit y tres packs por estilo, con sus códigos y su inventario compartido:
     // 40 de cada postal → 40 kits; Starter (6 de cada una): 6; Tienda (12): 3; Mayorista (24): 1.
-    const listing = (letter: string, code: string) => prisma.product.findFirstOrThrow({ where: { brandId, externalId: `lpv-TYE-${letter}-${code}` } });
+    const listing = (letter: string, code: string) => prisma.product.findFirstOrThrow({ where: { brandId, externalId: `lpv-TYE-${letter}-${code}` }, include: { variants: { orderBy: { position: "asc" } } } });
     const kit = await listing("A", "KIT");
     expect(kit).toMatchObject({ sku: "TYE-A-KIT", name: "Kit de 6 postales · Tayrona Esencial · Óleo", status: "DRAFT", hasVariants: false });
     expect(Number(kit.price)).toBe(30000);
-    const stocks = await Promise.all(["KIT", "P36", "P72", "P144"].map(async (code) => (await listing("A", code)).stock));
-    expect(stocks).toEqual([40, 6, 3, 1]);
-    expect((await listing("B", "P36")).sku).toBe("TYE-B-P36");
-    expect(Number((await listing("A", "P36")).price)).toBe(90000);
-    expect(Number((await listing("A", "P72")).price)).toBe(165600);
-    expect(Number((await listing("A", "P144")).price)).toBe(302400);
-    // El kit va en la colección y en Kits de 6; los packs solo en Mayoristas.
-    const slugsOf = async (code: string) => (await prisma.productBrandCollection.findMany({ where: { productId: (await listing("A", code)).id }, include: { collection: true } })).map((r) => r.collection.slug).sort();
-    expect(await slugsOf("KIT")).toEqual(["kits-de-6", "tayrona-esencial", "todas-las-postales"]);
-    expect(await slugsOf("P72")).toEqual(["mayoristas"]);
+    expect(kit.stock).toBe(40);
+    // Un solo producto de packs por estilo, con 3 opciones: Starter, Tienda y Mayorista.
+    const pack = await listing("A", "PACK");
+    expect(pack).toMatchObject({ name: "Pack mayorista · Tayrona Esencial · Óleo", hasVariants: true });
+    expect(pack.variants.map((v) => [v.sku, Number(v.price), v.stock])).toEqual([["TYE-A-P36", 90000, 6], ["TYE-A-P72", 165600, 3], ["TYE-A-P144", 302400, 1]]);
+    expect((await listing("B", "PACK")).variants[0].sku).toBe("TYE-B-P36");
+    expect(await prisma.product.count({ where: { brandId, externalId: { in: ["lpv-TYE-A-P36", "lpv-TYE-A-P72"] } } })).toBe(0);
+    // El kit va en la colección, en Kits de 6 y en Todas; los packs solo en Mayoristas.
+    const slugsOf = async (letter: string, code: string) => (await prisma.productBrandCollection.findMany({ where: { productId: (await listing(letter, code)).id }, include: { collection: true } })).map((r) => r.collection.slug).sort();
+    expect(await slugsOf("A", "KIT")).toEqual(["kits-de-6", "tayrona-esencial", "todas-las-postales"]);
+    expect(await slugsOf("A", "PACK")).toEqual(["mayoristas"]);
 
     // El menú: Destinos → Tayrona → Tayrona Esencial.
     const tree = await listStorefrontMenuTree(brandId);
@@ -163,31 +164,30 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
 });
 
 describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
-  it("el óleo trae SMC-A-KIT, P36, P72 y P144 con sus 4 fotos, el kit viejo pasa a borrador y el kit va primero", async () => {
+  it("los 3 estilos traen su kit y un producto de packs con 3 opciones, el kit viejo pasa a borrador y los kits van primero", async () => {
     const brandId = await freshBrand();
     await applyLaPalmeraViajeraPreset(brandId);
     await applyPalmeraAjustes(brandId);
     await applyPalmeraOrden(brandId);
     await applyPalmeraInventarioYTextos(brandId);
 
-    expect(await applyPalmeraListings(brandId)).toBe(12);
+    // Un kit y un producto de packs por estilo (3 opciones), no un producto por pack.
+    expect(await applyPalmeraListings(brandId)).toBe(6);
     expect(await applyPalmeraListings(brandId)).toBe(0);
-    const skus = (await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-SMC-" } }, orderBy: { sku: "asc" } })).map((p) => p.sku);
-    expect(skus).toHaveLength(12);
-    expect(skus).toEqual(expect.arrayContaining(["SMC-A-KIT", "SMC-B-KIT", "SMC-C-KIT", "SMC-C-P144", "SMC-B-P36", "SMC-A-P72"]));
-    const p36 = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A-P36" }, include: { images: { orderBy: { position: "asc" } } } });
-    expect(p36.images).toHaveLength(11); // 4 + pared de postales + 6 portadas
-    expect(p36.images[4].url).toContain("166Bf3_h80wAytLt2PM0imDwFDr_B34PR");
-    expect(p36.images[5].url).toContain("1Ecyrhp7zl_HLS-qbxEExTaR76Ze53inh");
-    // Un listado que ya tenía solo 4 fotos recibe las demás al final.
-    const kitA = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A-KIT" } });
+    const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-SMC-" } }, orderBy: { externalId: "asc" } });
+    expect(products.map((p) => p.externalId)).toEqual(["lpv-SMC-A-KIT", "lpv-SMC-A-PACK", "lpv-SMC-B-KIT", "lpv-SMC-B-PACK", "lpv-SMC-C-KIT", "lpv-SMC-C-PACK"]);
+    const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-A-PACK" }, include: { images: { orderBy: { position: "asc" } }, variants: { orderBy: { position: "asc" } } } });
+    expect(pack.variants.map((v) => [v.sku, Number(v.price), v.stock])).toEqual([["SMC-A-P36", 90000, 16], ["SMC-A-P72", 165600, 8], ["SMC-A-P144", 302400, 4]]);
+    expect(pack.variants[2].imageUrl).toContain("1Sn9YkjnwaeymAVvzrJs_81SRH_0tHE85"); // portada del pack Mayorista
+    expect(pack.images).toHaveLength(13); // portada, 3 «qué incluye», frente y reverso, escritorio, pared y 6 portadas
+    expect(pack.images[0].url).toContain("1OUdfa4CksgcyLC9ZxzwWaWi2aRvMek1F");
+    expect(pack.images[6].url).toContain("166Bf3_h80wAytLt2PM0imDwFDr_B34PR");
+    expect(Number(pack.price)).toBe(90000);
+    // El kit que ya tenía solo 4 fotos recibe las demás al final.
+    const kitA = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-A-KIT" } });
     await prisma.productImage.deleteMany({ where: { productId: kitA.id, position: { gte: 4 } } });
     await applyPalmeraListings(brandId);
     expect(await prisma.productImage.count({ where: { productId: kitA.id } })).toBe(11);
-    expect(p36.images[0].url).toContain("1OUdfa4CksgcyLC9ZxzwWaWi2aRvMek1F");
-    expect(Number(p36.price)).toBe(90000);
-    expect(p36.stock).toBe(16); // 100 de cada postal ÷ 6
-    expect((await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A-P144" } })).stock).toBe(4);
     expect((await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-kit-6" } })).status).toBe("DRAFT");
 
     await prisma.product.updateMany({ where: { brandId }, data: { status: "ACTIVE", available: true } });
@@ -196,7 +196,7 @@ describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
     const names = clasica!.products.map((p) => p.product.name);
     expect(names.slice(0, 3)).toEqual(["Kit de 6 postales · Santa Marta Clásica · Óleo", "Kit de 6 postales · Santa Marta Clásica · Serigrafía", "Kit de 6 postales · Santa Marta Clásica · Minimal de línea"]);
     expect(names).toHaveLength(21); // 3 kits + 18 postales
-    expect((await getPublicBrandCollection(brandId, "mayoristas", { showSoldOut: true }))!.products.map((p) => p.product.name)).toHaveLength(9);
+    expect((await getPublicBrandCollection(brandId, "mayoristas", { showSoldOut: true }))!.products.map((p) => p.product.name)).toHaveLength(3);
     // «Todas las postales»: arriba los 3 kits, luego las 18 postales por estilo.
     const todas = (await getPublicBrandCollection(brandId, "todas-las-postales", { showSoldOut: true }))!.products.map((p) => p.product.name);
     expect(todas).toHaveLength(21);
