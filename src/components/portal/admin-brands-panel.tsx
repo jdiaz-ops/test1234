@@ -332,26 +332,66 @@ export function AdminBrandsPanel({
     router.refresh();
   }
 
-  // Plantilla de La Palmera Viajera (ver store-presets/lapalmeraviajera.ts).
+  // Plantilla de La Palmera Viajera (ver store-presets/lapalmeraviajera.ts):
+  // arma la tienda y luego sube las fotos y el logo desde Drive, unas pocas
+  // por vez, hasta que no quede ninguna.
   const [presetNotice, setPresetNotice] = useState<{ brandId: string; text: string } | null>(null);
   async function applyPreset(brandId: string) {
     setLoadingId(brandId);
-    setPresetNotice(null);
-    const res = await fetch("/api/admin/marcas/plantilla", {
+    const say = (text: string) => setPresetNotice({ brandId, text });
+    try {
+      say("Armando la tienda…");
+      const res = await fetch("/api/admin/marcas/plantilla", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brandId }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) return say(body?.error ?? "No se pudo armar la tienda.");
+      const steps: string[] = body.steps;
+
+      const skip: string[] = [];
+      let saved = 0;
+      for (let round = 0; round < 80; round++) {
+        say(`Subiendo las fotos desde Drive… ${saved} listas`);
+        const photos = await fetch("/api/admin/marcas/plantilla/fotos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ brandId, skip }),
+        });
+        const result = await photos.json().catch(() => null);
+        if (!photos.ok) return say(`${steps.length ? `Listo: ${steps.join(" · ")}. ` : ""}Fotos: ${result?.error ?? "no se pudieron subir."}`);
+        saved += result.saved;
+        skip.push(...result.failed);
+        if (result.remaining === 0) {
+          return say(
+            `Listo: ${steps.join(" · ") || "la tienda ya estaba armada"}. Fotos y logo subidos (${saved})` +
+              (skip.length ? `; ${skip.length} no se pudieron bajar de Drive (revisa que las carpetas estén compartidas por link).` : "."),
+          );
+        }
+        if (result.saved === 0 && result.failed.length === 0) break;
+      }
+      say(`Se subieron ${saved} fotos; faltan algunas. Dale otra vez «Armar la tienda».`);
+    } finally {
+      setLoadingId(null);
+      router.refresh();
+    }
+  }
+
+  async function publishPreset(brandId: string) {
+    const answer = window.prompt("¿Cuántas unidades hay de cada diseño? Se pone esa cantidad en cada postal, kit y pack, y salen a la venta.");
+    if (answer == null) return;
+    const stock = Number(answer.trim());
+    if (!Number.isInteger(stock) || stock < 0) return setPresetNotice({ brandId, text: "Escribe un número entero." });
+    setLoadingId(brandId);
+    const res = await fetch("/api/admin/marcas/plantilla/publicar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ brandId }),
+      body: JSON.stringify({ brandId, stock }),
     });
     const body = await res.json().catch(() => null);
     setLoadingId(null);
-    setPresetNotice({
-      brandId,
-      text: res.ok
-        ? body.steps.length > 0
-          ? `Listo: ${body.steps.join(" · ")}.`
-          : "Ya estaba todo armado."
-        : (body?.error ?? "No se pudo armar la tienda."),
-    });
+    setPresetNotice({ brandId, text: res.ok ? `Listo: ${body.published} productos a la venta con ${stock} unidades cada uno.` : (body?.error ?? "No se pudo publicar.") });
     router.refresh();
   }
 
@@ -754,9 +794,19 @@ export function AdminBrandsPanel({
                         onClick={() => applyPreset(b.id)}
                         disabled={loadingId === b.id}
                         className="text-xs text-brand-accent hover:underline disabled:opacity-50"
-                        title="Arma la tienda: diseño, envío, colección, productos en borrador, menú y página de inicio. Se puede repetir sin duplicar nada."
+                        title="Arma la tienda (diseño, envío, colección, productos, menú, inicio) y sube las fotos y el logo desde Drive. Se puede repetir sin duplicar nada."
                       >
                         Armar la tienda
+                      </button>
+                    )}
+                    {isOwner && b.storefrontSlug === "lapalmeraviajera" && (
+                      <button
+                        onClick={() => publishPreset(b.id)}
+                        disabled={loadingId === b.id}
+                        className="text-xs text-brand-accent hover:underline disabled:opacity-50"
+                        title="Pone a la venta las postales, el kit y los packs con las unidades que escribas. Hazlo después de «Armar la tienda»."
+                      >
+                        Publicar productos
                       </button>
                     )}
                     {presetNotice?.brandId === b.id && <span className="text-xs text-brand-ink-soft">{presetNotice.text}</span>}
