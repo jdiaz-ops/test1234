@@ -151,6 +151,31 @@ export const DATA_STEPS: DataStep[] = [
       return photosDone && waitingForPhotos === 0 ? "done" : "later";
     },
   },
+  {
+    // Packs mayoristas como un producto por estilo con 3 opciones (SMC-A-PACK): reemplaza a los productos por pack del paso 009 (que ya había corrido, por eso es un paso nuevo). Se
+    // crean, se copian todas las fotos que falten desde Drive y se publica
+    // lo que ya tiene sus fotos. Independiente: no espera a los demás.
+    id: "lapalmeraviajera:010-packs-con-opciones",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraListings(brandId);
+      const skip: string[] = [];
+      let photosDone = false;
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip });
+        skip.push(...result.failed);
+        if (result.remaining === 0) {
+          photosDone = skip.length === 0;
+          break;
+        }
+        if (result.saved === 0 && result.failed.length === 0) break;
+      }
+      const { waitingForPhotos } = await publishLaPalmeraProducts(brandId, null);
+      return photosDone && waitingForPhotos === 0 ? "done" : "later";
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.flatMap((spec): DataStep[] => [
