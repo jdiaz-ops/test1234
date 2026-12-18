@@ -3395,3 +3395,13 @@ model AllyLoginToken {
 
   @@index([userId])
 }
+
+/// Cambios de contenido de una tienda que se aplican solos al publicar una
+/// nueva versión de Marcolini (ver src/server/data-steps): cada paso corre
+/// una sola vez y queda anotado acá. Así lo que se acuerda con la marca
+/// ("pon este precio", "arma estos packs") no depende de que alguien toque
+/// un botón del Admin. Ver conversación del 2026-12-18.
+model StoreDataStep {
+  id        String   @id
+  appliedAt DateTime @default(now())
+}

@@ -24,6 +24,8 @@ import { retryFailedInvoices } from "@/server/services/dataico-service";
 import { refreshShippedEnviaOrders } from "@/server/services/envia-service";
 import { reconcilePendingOrders } from "@/server/services/store-order-service";
 import { notifyGatewayReady } from "@/server/services/payment-gateway-request-service";
+import { DATA_STEPS } from "@/server/data-steps";
+import { runDataSteps } from "@/server/data-steps/runner";
 
 /// Punto de entrada para el cron diario real. Soporta dos formas de
 /// autenticarse, según quién lo llame:
@@ -104,6 +106,13 @@ async function runDailyJob() {
     return { checked: 0, shipped: 0, delivered: 0 };
   });
 
+  // Pasos de contenido de tienda que quedaron a medias al publicar (por
+  // ejemplo fotos que Drive no dejó bajar): se reintentan (ver data-steps).
+  const dataSteps = await runDataSteps(DATA_STEPS, { budgetMs: 40_000 }).catch((err) => {
+    console.error("[cron] Falló la revisión de pasos de tienda:", err);
+    return [];
+  });
+
   const chargeResults = today === config.chargeDayOfMonth ? await runBrandCharges() : [];
   const payoutResults = today === config.payoutDayOfMonth ? await runCreatorPayouts() : [];
 
@@ -131,6 +140,7 @@ async function runDailyJob() {
     enviaLabelsChecked: enviaTracking.checked,
     enviaLabelsShipped: enviaTracking.shipped,
     enviaLabelsDelivered: enviaTracking.delivered,
+    dataSteps: dataSteps.map((r) => `${r.id}: ${r.result}`),
     brandCharges: chargeResults.length,
     creatorPayouts: payoutResults.length,
   };
