@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import type { Prisma } from "@prisma/client";
-import { addCollectionToMenu, MENU_ROOTS } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { addCollectionToMenu, LISTINGS, MENU_ROOTS, packOptionLabel, packDescription, kitDescription, PACK_INCLUDES } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { createBrandCollection } from "@/server/services/brand-collection-service";
 import { syncBundleStock } from "@/server/services/bundle-service";
 import { createStorefrontMenuItem } from "@/server/services/store-page-service";
@@ -141,4 +141,35 @@ export async function applyPalmeraInventarioYTextos(brandId: string) {
   const pages = await prisma.storePage.findMany({ where: { brandId, body: { contains: "sin IVA" } }, select: { id: true, body: true } });
   for (const pg of pages) await prisma.storePage.update({ where: { id: pg.id }, data: { body: strip(pg.body) } });
   await syncBundleStock(prisma);
+}
+
+/// 2026-12-18: las opciones del pack dicen cuántas unidades de cada
+/// referencia trae («Starter · 36 postales (6 unidades de cada una de las 6
+/// referencias)»). Cambia solo el texto de la opción; el inventario y los
+/// pedidos siguen atados a la misma variante.
+export async function applyPalmeraNombresDePack(brandId: string) {
+  for (const tier of LISTINGS.filter((l) => l.code !== "KIT")) {
+    await prisma.productVariant.updateMany({
+      where: { sku: { endsWith: `-${tier.code}` }, product: { brandId, externalId: { startsWith: "lpv-" }, hasVariants: true } },
+      data: { option1Value: packOptionLabel(tier) },
+    });
+  }
+}
+
+/// 2026-12-18: descripciones nuevas de los kits y los packs (más precisas y
+/// con ganas de comprar), y el bloque «Qué incluye» de los packs.
+export async function applyPalmeraDescripciones(brandId: string, collections: { prefix: string; name: string; designs?: string[] }[]) {
+  const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { id: true, externalId: true } });
+  for (const p of products) {
+    const m = /^lpv-([A-Z]{2,4})-([ABC])-(KIT|PACK)$/.exec(p.externalId ?? "");
+    if (!m) continue;
+    const spec = collections.find((c) => c.prefix === m[1]);
+    if (!spec) continue;
+    if (m[3] === "KIT") await prisma.product.update({ where: { id: p.id }, data: { description: kitDescription(spec, m[2]), largeDescription: true } });
+    else
+      await prisma.product.update({
+        where: { id: p.id },
+        data: { description: packDescription(spec, m[2]), largeDescription: true, includesTitle: PACK_INCLUDES.title, includesItems: PACK_INCLUDES.items },
+      });
+  }
 }

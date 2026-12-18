@@ -1,5 +1,6 @@
 "use client";
 
+import { codeColor } from "@/lib/variant-colors";
 import { useMemo, useState, useEffect } from "react";
 import { setSelectedVariantImage } from "@/components/storefront/selected-variant-store";
 import { QuantityAddToCart } from "@/components/storefront/quantity-add-to-cart";
@@ -165,7 +166,12 @@ export function VariantPicker({
                     type="button"
                     onClick={() => setSelected((prev) => ({ ...prev, [idx]: value }))}
                     title={soldOut ? `${value} — agotado` : value}
-                    className={`text-sm rounded-full px-4 py-1.5 border ${
+                    style={
+                      codeColor(name, valuesByOption[idx].indexOf(value))
+                        ? { borderColor: codeColor(name, valuesByOption[idx].indexOf(value))!, borderWidth: 2, ...(isSelected ? { backgroundColor: codeColor(name, valuesByOption[idx].indexOf(value))!, color: "#fff" } : {}) }
+                        : undefined
+                    }
+                    className={`text-sm rounded-2xl px-4 py-1.5 border text-left ${
                       isSelected
                         ? "bg-brand-button text-brand-button-text border-brand-button"
                         : "border-brand-line text-brand-ink hover:bg-brand-accent-soft"

@@ -152,7 +152,7 @@ export const postalExternalId = (prefix: string, letter: string, n: number) => (
 export const listingExternalId = (prefix: string, letter: string, code: string) => `lpv-${prefix}-${letter}-${code}`;
 const cop = (n: number) => `$${n.toLocaleString("es-CO")}`;
 
-export type ListingCollection = Pick<CollectionSpec, "prefix" | "name" | "slug" | "listingPhotos" | "wall">;
+export type ListingCollection = Pick<CollectionSpec, "prefix" | "name" | "slug" | "listingPhotos" | "wall"> & { designs?: string[] };
 
 /// Fotos de un listado: las de la colección (4 ids) o, si no hay, la pared de postales.
 export function listingPhotoIds(spec: ListingCollection, letter: string, code: string): string[] {
@@ -184,7 +184,8 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
         externalId,
         name,
         slug: slugify(name),
-        description: `<p>Los seis diseños de ${spec.name} en estilo ${style.name}, en un solo kit: una postal de cada diseño, sueltas y sin fajilla. Postales verticales de 10 × 15 cm, para guardar, enmarcar o regalar.</p>`,
+        description: kitDescription(spec, letter),
+        largeDescription: true,
         price: kit.price,
         sku: `${spec.prefix}-${letter}-${kit.code}`,
         status: "DRAFT",
@@ -214,7 +215,37 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
   return created;
 }
 
+const STYLE_LOOK: Record<string, string> = {
+  A: "pintadas al óleo, con la luz dorada del Caribe",
+  B: "en serigrafía, con colores planos y mucho carácter",
+  C: "en línea fina, limpias y minimalistas",
+};
+
+const names = (designs?: string[]) => (designs && designs.length === 6 ? `${designs.slice(0, 5).join(", ")} y ${designs[5]}` : "los 6 diseños de la colección");
+
+/// Descripción del producto de packs: precisa (cuánto trae cada opción y a cuánto sale cada postal) y pensada para que den ganas de pedir.
+export function packDescription(spec: Pick<ListingCollection, "name" | "designs">, letter: string) {
+  const style = STYLES.find((x) => x.letter === letter)!;
+  return [
+    `<p><strong>Llena tu vitrina con ${spec.name}.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Cada pack trae los 6 diseños en cantidades iguales, para que tu exhibidor luzca completo desde el primer día.</p>`,
+    `<ul>${PACK_TIERS.map((t) => `<li><strong>${t.label} · ${t.perDesign * 6} postales</strong>: ${t.perDesign} unidades de cada una de las 6 referencias, a ${cop(t.price / (t.perDesign * 6))} c/u.${t.label === "Mayorista" ? " El mejor precio por postal." : t.label === "Starter" ? " Ideal para probar." : ""}</li>`).join("")}</ul>`,
+    `<p>Postales de 10 × 15 cm en cartulina opalina mate, listas para exhibir, enmarcar o regalar. Vienen sueltas, sin fajilla ni marco. Estilo ${style.name}. Puedes combinar packs de distintas colecciones y estilos en un mismo pedido.</p>`,
+  ].join("");
+}
+
+export const PACK_INCLUDES = { title: "Qué incluye cada pack", items: ["6 diseños en cantidades iguales", "Postales de 10 × 15 cm en cartulina opalina mate", "Sueltas, sin fajilla ni marco", "Envío gratis en compras superiores a $120.000"] };
+
+export function kitDescription(spec: Pick<ListingCollection, "name" | "designs">, letter: string) {
+  const style = STYLES.find((x) => x.letter === letter)!;
+  return [
+    `<p><strong>La colección ${spec.name} completa, en un solo kit.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Una postal de cada diseño, por $30.000 en vez de $36.000.</p>`,
+    `<p>Postales de 10 × 15 cm en cartulina opalina mate, sueltas y sin fajilla ni marco, para guardar, enmarcar o regalar. Estilo ${style.name}.</p>`,
+  ].join("");
+}
+
 const PACK_TIERS = LISTINGS.filter((l) => l.code !== "KIT");
+/// «Starter · 36 postales (6 unidades de cada una de las 6 referencias)»
+export const packOptionLabel = (t: { label?: string; perDesign: number }) => `${t.label} · ${t.perDesign * 6} postales (${t.perDesign} unidades de cada una de las 6 referencias)`;
 export const packExternalId = (prefix: string, letter: string) => `lpv-${prefix}-${letter}-PACK`;
 
 /// Un solo producto de packs por estilo (SMC-A-PACK) con 3 opciones: Starter
@@ -244,7 +275,10 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
       externalId,
       name,
       slug: slugify(name),
-      description: `<p>Para hoteles boutique, hostales y tiendas de souvenirs. Los 6 diseños de ${spec.name} en estilo ${style.name}, en cantidades iguales. Escoge el tamaño del pack:</p><ul>${PACK_TIERS.map((t) => `<li><strong>${t.label}</strong>: ${t.perDesign * 6} postales (${t.perDesign} de cada diseño), a ${cop(t.price / (t.perDesign * 6))} c/u.</li>`).join("")}</ul><p>Compra uno o varios packs, y de varias colecciones a la vez.</p>`,
+      description: packDescription(spec, letter),
+      includesTitle: PACK_INCLUDES.title,
+      includesItems: PACK_INCLUDES.items,
+      largeDescription: true,
       price: PACK_TIERS[0].price,
       sku: `${spec.prefix}-${letter}-PACK`,
       status: "DRAFT",
@@ -255,7 +289,7 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
       variants: PACK_TIERS.map((t) => {
         const portada = listingPhotoIds(spec, letter, t.code)[0];
         return {
-          option1Value: `${t.label} · ${t.perDesign * 6} postales`,
+          option1Value: packOptionLabel(t),
           option2Value: null,
           option3Value: null,
           price: t.price,

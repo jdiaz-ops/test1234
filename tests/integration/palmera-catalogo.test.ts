@@ -3,13 +3,13 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
 import { getRelatedProducts, searchStorefrontProducts } from "@/server/services/store-order-service";
 import { listStorefrontMenuTree } from "@/server/services/store-page-service";
-import { applyPalmeraListings } from "@/server/services/store-presets/lapalmeraviajera-listings";
+import { applyPalmeraListings, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
 import { hasDb } from "./helpers";
 
 const TAYRONA: CollectionSpec = {
@@ -177,8 +177,19 @@ describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
     const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-SMC-" } }, orderBy: { externalId: "asc" } });
     expect(products.map((p) => p.externalId)).toEqual(["lpv-SMC-A-KIT", "lpv-SMC-A-PACK", "lpv-SMC-B-KIT", "lpv-SMC-B-PACK", "lpv-SMC-C-KIT", "lpv-SMC-C-PACK"]);
     const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-A-PACK" }, include: { images: { orderBy: { position: "asc" } }, variants: { orderBy: { position: "asc" } } } });
+    expect(pack.variants[0].option1Value).toBe("Starter · 36 postales (6 unidades de cada una de las 6 referencias)");
     expect(pack.variants.map((v) => [v.sku, Number(v.price), v.stock])).toEqual([["SMC-A-P36", 90000, 16], ["SMC-A-P72", 165600, 8], ["SMC-A-P144", 302400, 4]]);
     expect(pack.variants[2].imageUrl).toContain("1Sn9YkjnwaeymAVvzrJs_81SRH_0tHE85"); // portada del pack Mayorista
+    // Un pack con el texto anterior de la opción lo recibe nuevo.
+    await prisma.productVariant.update({ where: { id: pack.variants[1].id }, data: { option1Value: "Tienda · 72 postales" } });
+    await applyPalmeraNombresDePack(brandId);
+    expect((await prisma.productVariant.findUniqueOrThrow({ where: { id: pack.variants[1].id } })).option1Value).toBe("Tienda · 72 postales (12 unidades de cada una de las 6 referencias)");
+    // Descripciones nuevas, con las unidades por referencia y el bloque «Qué incluye».
+    await applyPalmeraDescripciones(brandId, [SMC_COLLECTION]);
+    const described = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-A-PACK" } });
+    expect(described.description).toContain("24 unidades de cada una de las 6 referencias, a $2.100 c/u");
+    expect(described.description).toContain("Playa Blanca");
+    expect(described.includesItems).toHaveLength(4);
     expect(pack.images).toHaveLength(13); // portada, 3 «qué incluye», frente y reverso, escritorio, pared y 6 portadas
     expect(pack.images[0].url).toContain("1OUdfa4CksgcyLC9ZxzwWaWi2aRvMek1F");
     expect(pack.images[6].url).toContain("166Bf3_h80wAytLt2PM0imDwFDr_B34PR");

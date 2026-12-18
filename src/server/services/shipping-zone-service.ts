@@ -213,3 +213,15 @@ export function pickShippingRate<
     Number(r.price) < Number(cheapest.price) ? r : cheapest,
   );
 }
+
+/// El pedido mínimo (COP) desde el que alguna tarifa de envío es gratis, para
+/// avisarlo en la página del producto («Envío gratis por compras superiores a
+/// $120.000»). null si la tienda no tiene una tarifa gratis por monto.
+export async function getFreeShippingThreshold(brandId: string): Promise<number | null> {
+  const rate = await prisma.shippingZoneRate.findFirst({
+    where: { price: 0, condition: "MIN_ORDER_AMOUNT", conditionValue: { not: null }, zone: { brandId } },
+    orderBy: { conditionValue: "asc" },
+    select: { conditionValue: true },
+  });
+  return rate?.conditionValue != null ? Number(rate.conditionValue) : null;
+}

@@ -6,6 +6,7 @@ import { useCart } from "@/components/storefront/cart-context";
 import type { CardProduct, CardVariant } from "@/components/storefront/product-card";
 import { ProductPrice } from "@/components/storefront/product-card";
 import { chooseOptionLabel } from "@/lib/variant-choice";
+import { codeColor } from "@/lib/variant-colors";
 
 function labelFor(product: CardProduct, variant: CardVariant) {
   const names = product.optionNames ?? [];
@@ -77,9 +78,10 @@ export function CardVariantPicker({
       <ProductPrice price={price} compareAtPrice={product.compareAtPrice} from={!matched && product.priceFrom} className="text-lg" />
       {singleAxis ? (
         <div className="-mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-1" role="radiogroup" aria-label={optionNames[0]}>
-          {variants.map((v) => {
+          {variants.map((v, vi) => {
             const value = valueOf(v, 0);
             if (!value) return null;
+            const color = codeColor(optionNames[0], vi);
             const isSelected = selected[0] === value;
             const out = v.stock != null && v.stock <= 0;
             return (
@@ -90,6 +92,7 @@ export function CardVariantPicker({
                 aria-checked={isSelected}
                 title={out ? `${value} — agotado` : value}
                 onClick={() => setSelected({ 0: value })}
+                style={color ? { borderColor: color, boxShadow: isSelected ? `0 0 0 2px var(--color-brand-bg, #fff), 0 0 0 4px ${color}` : undefined } : undefined}
                 className={
                   v.imageUrl
                     ? `relative h-9 w-9 shrink-0 overflow-hidden rounded-md border-2 ${isSelected ? "border-brand-ink" : "border-brand-line"} ${out ? "opacity-40" : ""}`
@@ -133,10 +136,18 @@ export function CardVariantPicker({
           })}
         </div>
       )}
-      {selected[0] && singleAxis && (
-        <p className="text-[11px] text-brand-ink-soft truncate">
-          {optionNames[0]}: <span className="text-brand-ink">{selected[0]}</span>
-          {soldOut ? " — agotado" : ""}
+      {singleAxis && (
+        // Siempre ocupa la misma altura (con o sin opción escogida) para que
+        // las tarjetas de una fila no queden desalineadas.
+        <p className="min-h-[2.2em] text-[11px] leading-snug text-brand-ink-soft line-clamp-2">
+          {selected[0] ? (
+            <>
+              {optionNames[0]}: <span className="text-brand-ink">{selected[0]}</span>
+              {soldOut ? " — agotado" : ""}
+            </>
+          ) : (
+            variants.length > 1 && <>Escoge: {variants.map((v) => valueOf(v, 0)?.split(" · ")[0]).filter(Boolean).join(" · ")}</>
+          )}
         </p>
       )}
       <div className="mt-auto pt-1">

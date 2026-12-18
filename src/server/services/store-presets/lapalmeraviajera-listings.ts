@@ -10,6 +10,7 @@ export const SMC_COLLECTION: ListingCollection = {
   name: "Santa Marta Clásica",
   slug: "santa-marta-clasica",
   wall: SMC_WALL_PHOTO,
+  designs: ["El Morro", "Catedral Basílica de Santa Marta", "Centro Histórico de Santa Marta", "Quinta de San Pedro Alejandrino", "Bahía de Taganga", "Playa Blanca"],
   listingPhotos: Object.fromEntries(Object.entries(LISTING_PHOTOS).map(([key, ids]) => [key.replace("SMC-", ""), ids])),
 };
 

@@ -2,9 +2,9 @@ import { prisma } from "@/lib/prisma";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
-import { applyPalmeraListings } from "@/server/services/store-presets/lapalmeraviajera-listings";
+import { applyPalmeraListings, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
 /// La lista de pasos, en orden. Se agregan al final; ninguno se edita
@@ -174,6 +174,26 @@ export const DATA_STEPS: DataStep[] = [
       }
       const { waitingForPhotos } = await publishLaPalmeraProducts(brandId, null);
       return photosDone && waitingForPhotos === 0 ? "done" : "later";
+    },
+  },
+  {
+    id: "lapalmeraviajera:011-nombres-de-pack",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraNombresDePack(brandId);
+      return "done";
+    },
+  },
+  {
+    id: "lapalmeraviajera:012-descripciones-kits-y-packs",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraDescripciones(brandId, [SMC_COLLECTION, ...NEW_COLLECTIONS]);
+      return "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

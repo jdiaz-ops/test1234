@@ -22,6 +22,7 @@ import { sanitizeProductDescription, stripHtml } from "@/lib/sanitize-html";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { getStorefrontTheme } from "@/server/services/brand-theme-service";
 import { getKitOption, getSiblingProducts } from "@/server/services/product-sibling-service";
+import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
 import { KitOnly, SiblingProducts } from "@/components/storefront/sibling-products";
 import { TRUST_ICON_OPTIONS } from "@/lib/brand-theme";
 import { storeCanonical } from "@/lib/store-url";
@@ -88,13 +89,14 @@ export default async function StorefrontProductPage({
   const isDigital = product.type === "DIGITAL";
   const theme = await getStorefrontTheme(brand.id);
   const stock = { showSoldOut: theme.productListing.showSoldOut };
-  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit] = await Promise.all([
+  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom] = await Promise.all([
     getStoreBasePath(slug),
     listStorefrontMenuForShoppers(brand.id),
     getRelatedProducts(brand.id, product.id, 4, stock),
     REVIEWS_ENABLED ? getProductReviews(product.id) : null,
     getSiblingProducts(brand.id, product, stock),
     getKitOption(brand.id, product.id),
+    product.type === "PHYSICAL" ? getFreeShippingThreshold(brand.id) : null,
   ]);
   const { productDetail } = theme;
   const savedAmountPercent =
@@ -300,6 +302,12 @@ export default async function StorefrontProductPage({
                 barra flotante de abajo la observa para saber cuándo
                 aparecer (cuando este punto sale del viewport). */}
             <div id="pdp-cta-sentinel" />
+
+            {freeShippingFrom != null && (
+              <p className="text-sm text-brand-ink-soft">
+                Envío gratis por compras superiores a <span className="font-semibold text-brand-ink">${freeShippingFrom.toLocaleString("es-CO")}</span>
+              </p>
+            )}
 
             {activePurchaseInfo.length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
