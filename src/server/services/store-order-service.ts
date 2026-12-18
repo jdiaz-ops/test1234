@@ -76,9 +76,16 @@ export const getStorefrontBrand = cache(async (slug: string) =>
 /// comprar con el link directo, ver getStorefrontProduct) pero no sale
 /// acá, y DRAFT no se puede ver de ninguna forma. Ver ProductStatus en el
 /// schema y conversación del 2026-09-14.
+/// Los packs mayoristas (los de la colección «mayoristas») no salen en la
+/// parte para el público: ni en el catálogo, ni en el buscador, ni en
+/// «productos similares» ni en las sugerencias del carrito. Solo en su
+/// sección Mayoristas. Pedido el 2026-12-18 (La Palmera Viajera).
+export const WHOLESALE_COLLECTION_SLUG = "mayoristas";
+const NOT_WHOLESALE = { NOT: { brandCollections: { some: { collection: { slug: WHOLESALE_COLLECTION_SLUG } } } } } as const;
+
 export async function listStorefrontProducts(brandId: string, options?: StockOptions) {
   return prisma.product.findMany({
-    where: { brandId, manual: true, status: "ACTIVE", ...stockWhere(options) },
+    where: { brandId, manual: true, status: "ACTIVE", ...NOT_WHOLESALE, ...stockWhere(options) },
     orderBy: { createdAt: "desc" },
     select: cardProductSelect,
   });
@@ -95,6 +102,7 @@ export async function searchStorefrontProducts(brandId: string, query: string, o
       brandId,
       manual: true,
       status: "ACTIVE",
+      ...NOT_WHOLESALE,
       // El filtro de inventario también es un OR: van los dos en un AND
       // para que ninguno pise al otro.
       AND: [
@@ -156,6 +164,7 @@ export async function getRelatedProducts(brandId: string, productId: string, lim
       status: "ACTIVE",
       id: { not: productId },
       brandCollections: { some: { collectionId: { in: collectionIds } } },
+      ...NOT_WHOLESALE,
       ...stockWhere(options),
     },
     select: cardProductSelect,
@@ -186,7 +195,7 @@ export async function getComplementaryProducts(brandId: string, cartProductIds: 
     type: true,
     hasVariants: true,
   } as const;
-  const base = { brandId, manual: true as const, status: "ACTIVE" as const, id: { notIn: cartProductIds }, ...stockWhere(options) };
+  const base = { brandId, manual: true as const, status: "ACTIVE" as const, id: { notIn: cartProductIds }, ...NOT_WHOLESALE, ...stockWhere(options) };
 
   // Los últimos 200 pedidos pagados (no de prueba) con algo del carrito.
   const orders = await prisma.storeOrder.findMany({

@@ -3,9 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
+import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
+import { getRelatedProducts, searchStorefrontProducts } from "@/server/services/store-order-service";
 import { listStorefrontMenuTree } from "@/server/services/store-page-service";
 import { hasDb } from "./helpers";
 
@@ -54,6 +56,40 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     await applyPalmeraAjustes(brandId);
     expect(await prisma.productBrandCollection.count({ where: { collection: { brandId, slug: "todas-las-postales" } } })).toBe(18);
     expect((await listStorefrontMenuTree(brandId)).map((n) => n.label)).toHaveLength(5);
+  });
+
+  it("el orden: kit arriba, luego óleo 1 a 6, serigrafía 1 a 6, minimal 1 a 6, y los packs solo en Mayoristas", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    // Como quedó publicada antes: la colección de packs con el link equivocado.
+    await prisma.brandCollection.updateMany({ where: { brandId, slug: "mayoristas" }, data: { slug: "packs-mayoristas", name: "Packs mayoristas" } });
+    await applyPalmeraOrden(brandId);
+    await prisma.product.updateMany({ where: { brandId }, data: { status: "ACTIVE", available: true, stock: 50 } });
+    await prisma.productVariant.updateMany({ where: { product: { brandId } }, data: { stock: 5 } });
+
+    const clasica = await getPublicBrandCollection(brandId, "santa-marta-clasica", { showSoldOut: true });
+    const names = clasica!.products.map((p) => p.product.name);
+    expect(names[0]).toBe("Kit de 6 postales · Santa Marta Clásica");
+    const styleOf = (name: string) => name.split(" · ").pop();
+    expect(names.slice(1).map(styleOf)).toEqual([
+      ...Array(6).fill("Óleo"),
+      ...Array(6).fill("Serigrafía"),
+      ...Array(6).fill("Minimal de línea"),
+    ]);
+    // Dentro de cada estilo, los diseños van en el mismo orden (1 a 6).
+    const designs = (from: number) => names.slice(from, from + 6).map((n) => n.split(" · ")[0]);
+    expect(designs(7)).toEqual(designs(1));
+    expect(designs(13)).toEqual(designs(1));
+    expect(designs(1)[0]).toBe("El Morro");
+    const mayoristas = await getPublicBrandCollection(brandId, "mayoristas", { showSoldOut: true });
+    expect(mayoristas!.products.map((p) => p.product.name)).toEqual(["Pack mayorista · Santa Marta Clásica"]);
+
+    // Los packs no salen en el buscador ni en «productos similares».
+    expect((await searchStorefrontProducts(brandId, "Pack", { showSoldOut: true })).map((p) => p.name)).toEqual([]);
+    const morro = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A1" } });
+    const related = await getRelatedProducts(brandId, morro.id, 50, { showSoldOut: true });
+    expect(related.some((p) => p.name.startsWith("Pack"))).toBe(false);
   });
 
   it("una colección nueva trae sus 18 postales, su kit, su pack, su inventario compartido y su lugar en el menú", async () => {

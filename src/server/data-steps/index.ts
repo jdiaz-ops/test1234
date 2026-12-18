@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
@@ -75,6 +75,17 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       await applyPalmeraAjustes(brandId);
+      return "done";
+    },
+  },
+  {
+    // Orden de la Colección 1: arriba el kit, luego óleo 1 a 6, serigrafía 1
+    // a 6 y minimal 1 a 6; los packs solo en Mayoristas.
+    id: "lapalmeraviajera:006-orden-y-packs-fuera-del-publico",
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraOrden(brandId);
       return "done";
     },
   },

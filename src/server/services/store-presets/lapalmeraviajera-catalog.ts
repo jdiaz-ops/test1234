@@ -96,7 +96,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
   const collection = await collectionBySlug(brandId, spec.slug, spec.name, spec.description);
   const all = await collectionBySlug(brandId, "todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
   const kits = await collectionBySlug(brandId, "kits-de-6", "Kits de 6", "La colección completa en un solo kit: seis postales del mismo estilo por $30.000.");
-  const packs = await collectionBySlug(brandId, "mayoristas", "Packs mayoristas", "Packs al por mayor para hoteles, hostales y tiendas. Precios sin IVA.");
+  const packs = await collectionBySlug(brandId, "mayoristas", "Mayoristas", "Packs al por mayor para hoteles, hostales y tiendas. Precios sin IVA.");
 
   let created = 0;
   const make = async (externalId: string, collectionIds: string[], data: ManualProductInput) => {
@@ -107,8 +107,21 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
   const placeKey = spec.kind === "destino" ? "Destino" : "Tema";
   const place = spec.group ?? spec.name;
 
-  for (const [i, design] of spec.designs.entries()) {
-    for (const style of STYLES) {
+  await make(`lpv-${spec.prefix}-kit`, [collection.id, kits.id], {
+    name: `Kit de 6 postales · ${spec.name}`,
+    slug: slugify(`kit de 6 postales ${spec.name}`),
+    description: `<p>Los seis diseños de ${spec.name} en un solo kit, en el estilo que escojas. Postales verticales de 10 × 15 cm, para guardar, enmarcar o regalar.</p>`,
+    price: KIT_PRICE,
+    hasVariants: true,
+    optionNames: ["Estilo"],
+    variants: STYLES.map((s) => ({ option1Value: s.name, option2Value: null, option3Value: null, price: null, sku: `${spec.prefix}-KIT-${s.letter}`, stock: spec.initialStock ?? 0 })),
+    attributes: { Tipo: "Kit", Colección: spec.name },
+  });
+
+  // El orden en la colección es el de creación: arriba el kit, luego las
+  // postales por estilo (óleo 1 a 6, serigrafía 1 a 6, minimal 1 a 6).
+  for (const style of STYLES) {
+    for (const [i, design] of spec.designs.entries()) {
       const code = `${style.letter}${i + 1}`;
       await make(`lpv-${spec.prefix}-${code}`, [collection.id, all.id], {
         name: `${design} · ${style.name}`,
@@ -121,17 +134,6 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
       });
     }
   }
-
-  await make(`lpv-${spec.prefix}-kit`, [collection.id, kits.id], {
-    name: `Kit de 6 postales · ${spec.name}`,
-    slug: slugify(`kit de 6 postales ${spec.name}`),
-    description: `<p>Los seis diseños de ${spec.name} en un solo kit, en el estilo que escojas. Postales verticales de 10 × 15 cm, para guardar, enmarcar o regalar.</p>`,
-    price: KIT_PRICE,
-    hasVariants: true,
-    optionNames: ["Estilo"],
-    variants: STYLES.map((s) => ({ option1Value: s.name, option2Value: null, option3Value: null, price: null, sku: `${spec.prefix}-KIT-${s.letter}`, stock: spec.initialStock ?? 0 })),
-    attributes: { Tipo: "Kit", Colección: spec.name },
-  });
 
   await make(`lpv-${spec.prefix}-pack`, [packs.id], {
     name: `Pack mayorista · ${spec.name}`,

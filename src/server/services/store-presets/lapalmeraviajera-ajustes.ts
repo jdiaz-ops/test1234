@@ -47,7 +47,7 @@ export async function applyPalmeraAjustes(brandId: string) {
     (await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug } } })) ?? (await createBrandCollection(brandId, { name, description }));
   const all = await ensure("todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
   const kits = await ensure("kits-de-6", "Kits de 6", "La colección completa en un solo kit: seis postales del mismo estilo por $30.000.");
-  const packs = await ensure("mayoristas", "Packs mayoristas", "Packs al por mayor para hoteles, hostales y tiendas. Precios sin IVA.");
+  const packs = await ensure("mayoristas", "Mayoristas", "Packs al por mayor para hoteles, hostales y tiendas. Precios sin IVA.");
   const place = async (collectionId: string, productIds: string[]) => {
     if (productIds.length === 0) return;
     await prisma.productBrandCollection.createMany({ data: productIds.map((productId, position) => ({ productId, collectionId, position })), skipDuplicates: true });
@@ -79,5 +79,42 @@ export async function applyPalmeraAjustes(brandId: string) {
     await createStorefrontMenuItem(brandId, { label: "Todas las postales", url: "/coleccion/todas-las-postales" });
     await createStorefrontMenuItem(brandId, { label: "Kits de 6", url: "/coleccion/kits-de-6" });
     await createStorefrontMenuItem(brandId, { label: "Mayoristas", url: "/pagina/mayoristas" });
+  }
+}
+
+/// El orden de la Colección 1 en la tienda (pedido del 2026-12-18): arriba el
+/// kit, luego las postales por estilo (óleo 1 a 6, serigrafía 1 a 6, minimal
+/// 1 a 6), y los packs mayoristas solo en Mayoristas, nunca en la parte para
+/// el público.
+export async function applyPalmeraOrden(brandId: string) {
+  // La colección de packs nació con el nombre «Packs mayoristas» (link
+  // packs-mayoristas); el link tiene que ser «mayoristas», que es el que usan
+  // la página Mayoristas y el filtro que esconde los packs del público.
+  const old = await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug: "packs-mayoristas" } } });
+  if (old && !(await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug: "mayoristas" } } }))) {
+    await prisma.brandCollection.update({ where: { id: old.id }, data: { name: "Mayoristas", slug: "mayoristas" } });
+  }
+  const bySlug = async (slug: string) => prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug } }, select: { id: true } });
+  const [clasica, todas] = await Promise.all([bySlug("santa-marta-clasica"), bySlug("todas-las-postales")]);
+  const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { id: true, externalId: true } });
+  const idOf = (externalId: string) => products.find((p) => p.externalId === externalId)?.id;
+
+  const pack = idOf("lpv-pack-mayorista");
+  if (clasica && pack) await prisma.productBrandCollection.deleteMany({ where: { collectionId: clasica.id, productId: pack } });
+
+  const postales = ["A", "B", "C"].flatMap((style) => [1, 2, 3, 4, 5, 6].map((n) => idOf(`lpv-${style}${n}`))).filter((id): id is string => Boolean(id));
+  const kit = idOf("lpv-kit-6");
+  const setPositions = async (collectionId: string, ordered: string[]) => {
+    for (const [position, productId] of ordered.entries()) {
+      await prisma.productBrandCollection.updateMany({ where: { collectionId, productId }, data: { position } });
+    }
+  };
+  if (clasica) {
+    await setPositions(clasica.id, [...(kit ? [kit] : []), ...postales]);
+    await prisma.brandCollection.update({ where: { id: clasica.id }, data: { sortOrder: "MANUAL" } });
+  }
+  if (todas) {
+    await setPositions(todas.id, postales);
+    await prisma.brandCollection.update({ where: { id: todas.id }, data: { sortOrder: "MANUAL" } });
   }
 }
