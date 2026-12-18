@@ -96,7 +96,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
   const collection = await collectionBySlug(brandId, spec.slug, spec.name, spec.description);
   const all = await collectionBySlug(brandId, "todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
   const kits = await collectionBySlug(brandId, "kits-de-6", "Kits de 6", "La colección completa en un solo kit: seis postales del mismo estilo por $30.000.");
-  const packs = await collectionBySlug(brandId, "mayoristas", "Mayoristas", "Packs al por mayor para hoteles, hostales y tiendas. Precios sin IVA.");
+  const packs = await collectionBySlug(brandId, "mayoristas", "Mayoristas", "Packs al por mayor para hoteles, hostales y tiendas.");
 
   let created = 0;
   const make = async (externalId: string, collectionIds: string[], data: ManualProductInput) => {
@@ -114,7 +114,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
     price: KIT_PRICE,
     hasVariants: true,
     optionNames: ["Estilo"],
-    variants: STYLES.map((s) => ({ option1Value: s.name, option2Value: null, option3Value: null, price: null, sku: `${spec.prefix}-KIT-${s.letter}`, stock: spec.initialStock ?? 0 })),
+    variants: STYLES.map((s) => ({ option1Value: s.name, option2Value: null, option3Value: null, price: null, sku: `${spec.prefix}-KIT-${s.letter}`, stock: spec.initialStock ?? 100 })),
     attributes: { Tipo: "Kit", Colección: spec.name },
   });
 
@@ -128,7 +128,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
         slug: slugify(`${design} ${style.name} ${spec.prefix}`),
         description: `<p>Postal ilustrada de ${design}, en estilo ${style.name}. Vertical, de 10 × 15 cm, para guardar, enmarcar o regalar.</p>`,
         price: POSTAL_PRICE,
-        stock: spec.initialStock ?? 0,
+        stock: spec.initialStock ?? 100,
         sku: `${spec.prefix}-${code}`,
         attributes: { Estilo: style.name, [placeKey]: place, Colección: spec.name },
       });
@@ -138,7 +138,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
   await make(`lpv-${spec.prefix}-pack`, [packs.id], {
     name: `Pack mayorista · ${spec.name}`,
     slug: slugify(`pack mayorista ${spec.name}`),
-    description: `<p>Para hoteles boutique, hostales y tiendas de souvenirs. Los 6 diseños de ${spec.name} en cantidades iguales, en el estilo que escojas. Compra uno o varios packs, y de varias colecciones a la vez. Precios sin IVA.</p>`,
+    description: `<p>Para hoteles boutique, hostales y tiendas de souvenirs. Los 6 diseños de ${spec.name} en cantidades iguales, en el estilo que escojas. Compra uno o varios packs, y de varias colecciones a la vez.</p>`,
     price: PACKS[0].price,
     hasVariants: true,
     optionNames: ["Pack", "Estilo"],
@@ -149,7 +149,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
         option3Value: null,
         price: pack.price,
         sku: `${spec.prefix}-MAY-${s.letter}-${pack.label.toUpperCase()}`,
-        stock: spec.initialStock ?? 0,
+        stock: spec.initialStock ?? 100,
       })),
     ),
     attributes: { Tipo: "Mayoristas", Colección: spec.name },

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
@@ -86,6 +86,15 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       await applyPalmeraOrden(brandId);
+      return "done";
+    },
+  },
+  {
+    id: "lapalmeraviajera:007-inventario-100-y-sin-iva",
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraInventarioYTextos(brandId);
       return "done";
     },
   },

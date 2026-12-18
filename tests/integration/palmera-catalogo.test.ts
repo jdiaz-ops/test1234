@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -90,6 +90,22 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     const morro = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A1" } });
     const related = await getRelatedProducts(brandId, morro.id, 50, { showSoldOut: true });
     expect(related.some((p) => p.name.startsWith("Pack"))).toBe(false);
+  });
+
+  it("inventario: 100 por postal, sin la frase «sin IVA», y el pack sale del inventario de las postales", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await prisma.product.updateMany({ where: { brandId, externalId: "lpv-pack-mayorista" }, data: { description: "<p>Hola.</p><p>Precios sin IVA.</p>" } });
+    await applyPalmeraInventarioYTextos(brandId);
+    const postales = await prisma.product.findMany({ where: { brandId, externalId: { in: ["lpv-A1", "lpv-B3", "lpv-C6"] } } });
+    expect(postales.map((p) => p.stock)).toEqual([100, 100, 100]);
+    const all = await prisma.product.findMany({ where: { brandId }, select: { description: true } });
+    expect(all.some((p) => (p.description ?? "").includes("sin IVA"))).toBe(false);
+    const cols = await prisma.brandCollection.findMany({ where: { brandId }, select: { description: true } });
+    expect(cols.some((c) => (c.description ?? "").includes("sin IVA"))).toBe(false);
+    const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-pack-mayorista" }, include: { variants: true } });
+    expect(pack.variants.every((v) => (v.stock ?? 0) > 0)).toBe(true);
   });
 
   it("una colección nueva trae sus 18 postales, su kit, su pack, su inventario compartido y su lugar en el menú", async () => {

@@ -37,7 +37,7 @@ Destino o tema → Colección (6 diseños) → 3 estilos → 18 postales
   - 1 **kit de 6** con variantes por estilo, **$30.000 siempre**, lleva 1 de
     cada postal del estilo.
   - 1 **pack mayorista** con variantes Pack × Estilo (Starter 6 de cada
-    postal = $90.000, Tienda 12 = $165.600, Mayorista 24 = $302.400; sin IVA).
+    postal = $90.000, Tienda 12 = $165.600, Mayorista 24 = $302.400).
     Se compran packs enteros, de una o varias colecciones.
 - **Inventario:** vive en cada postal. Kit y packs **no tienen inventario
   propio**: `ProductBundleItem` define de qué se arman, `syncBundleStock`
@@ -113,10 +113,17 @@ pisar lo que la marca editó en su panel.
   Clásica no coinciden (hoja: «Bahía de Santa Marta al atardecer», «Parque de
   los Novios»; texto y carpetas de Drive: «El Morro», «Centro Histórico»). Se
   usó el texto/Drive.
-- IVA de los packs por confirmar con el contador (los precios van sin IVA).
+- No se cobra IVA por ahora.
 - Wompi: cuenta en revisión; llaves de pruebas en el panel de la marca, de
   producción cuando aprueben.
 - Dominio lapalmeraviajera.com por conectar.
 - Prefijos de temas/destinos nuevos de la guía: propuestos, falta que Juan los
   confirme.
 - Mayoristas hoy sin formulario de cotización: se compra directo con Wompi.
+
+## Decisiones del 2026-12-18
+- Inventario: 100 unidades por cada postal individual (se imprime bajo demanda). `initialStock` por defecto es 100. Kit y packs no tienen inventario propio.
+- No se cobra IVA por ahora; no poner «sin IVA» en textos.
+- Prefijos de temas y destinos confirmados. Mayoristas = compra directa (sin formulario de cotización).
+- Primer «soporte» futuro: marcapáginas (SKU sugerido `{PREFIJO}-{A1}-MRC`); falta definir precio y si es mayorista.
+- Ficha móvil: galería a todo el ancho (3:4) y la opción «Colección completa de 6» va primera en la barra de estilos.

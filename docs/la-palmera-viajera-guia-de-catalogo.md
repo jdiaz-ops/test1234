@@ -16,7 +16,7 @@ Instagram: @la_palmera_viajera. Tono: cálido, breve, español colombiano.
 - **Postal suelta:** $6.000.
 - **Kit de 6** (una colección completa en un estilo): **$30.000 siempre**
   (en vez de $36.000).
-- **Packs mayoristas** (para hoteles, hostales y tiendas; precios sin IVA, el
+- **Packs mayoristas** (para hoteles, hostales y tiendas; el
   IVA está por confirmar con el contador). Cada pack lleva los 6 diseños de
   una colección en cantidades iguales, en el estilo que se escoja:
 

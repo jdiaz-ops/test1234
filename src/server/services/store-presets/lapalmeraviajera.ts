@@ -40,7 +40,7 @@ const STYLES = [
   { letter: "C", name: "Minimal de línea" },
 ] as const;
 
-/// Packs al por mayor: 6 diseños en cantidades iguales, precios sin IVA.
+/// Packs al por mayor: 6 diseños en cantidades iguales.
 const PACKS = [
   { name: "Starter · 36 postales (6 de cada diseño)", price: 90000 },
   { name: "Tienda · 72 postales (12 de cada diseño)", price: 165600 },
@@ -66,7 +66,7 @@ const WHOLESALE_PAGE = [
   `<li><strong>Tienda:</strong> 72 postales (12 de cada diseño) a $2.300 c/u. Total $165.600.</li>`,
   `<li><strong>Mayorista:</strong> 144 postales (24 de cada diseño) a $2.100 c/u. Total $302.400.</li>`,
   "</ul>",
-  p("Cada pack trae los 6 diseños de la colección en cantidades iguales. Tú escoges el estilo: Óleo, Serigrafía o Minimal de línea. Precios sin IVA."),
+  p("Cada pack trae los 6 diseños de la colección en cantidades iguales. Tú escoges el estilo: Óleo, Serigrafía o Minimal de línea."),
   p("Para tu pedido, escógelo en la tienda o escríbenos a @la_palmera_viajera en Instagram."),
 ].join("");
 
@@ -226,7 +226,6 @@ export async function applyLaPalmeraViajeraPreset(brandId: string): Promise<Step
     slug: "pack-mayorista",
     description: [
       p("Para hoteles boutique, hostales y tiendas de souvenirs. Los 6 diseños de la colección en cantidades iguales, en el estilo que escojas."),
-      p("Precios sin IVA."),
     ].join(""),
     price: PACKS[0].price,
     hasVariants: true,

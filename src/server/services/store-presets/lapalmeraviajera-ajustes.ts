@@ -3,6 +3,7 @@ import { parseThemeConfig } from "@/lib/brand-theme";
 import type { Prisma } from "@prisma/client";
 import { addCollectionToMenu, MENU_ROOTS } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { createBrandCollection } from "@/server/services/brand-collection-service";
+import { syncBundleStock } from "@/server/services/bundle-service";
 import { createStorefrontMenuItem } from "@/server/services/store-page-service";
 
 /// Ajustes a la tienda ya publicada (2026-12-18), tras revisarla en el
@@ -47,7 +48,7 @@ export async function applyPalmeraAjustes(brandId: string) {
     (await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug } } })) ?? (await createBrandCollection(brandId, { name, description }));
   const all = await ensure("todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
   const kits = await ensure("kits-de-6", "Kits de 6", "La colección completa en un solo kit: seis postales del mismo estilo por $30.000.");
-  const packs = await ensure("mayoristas", "Mayoristas", "Packs al por mayor para hoteles, hostales y tiendas. Precios sin IVA.");
+  const packs = await ensure("mayoristas", "Mayoristas", "Packs al por mayor para hoteles, hostales y tiendas.");
   const place = async (collectionId: string, productIds: string[]) => {
     if (productIds.length === 0) return;
     await prisma.productBrandCollection.createMany({ data: productIds.map((productId, position) => ({ productId, collectionId, position })), skipDuplicates: true });
@@ -117,4 +118,27 @@ export async function applyPalmeraOrden(brandId: string) {
     await setPositions(todas.id, postales);
     await prisma.brandCollection.update({ where: { id: todas.id }, data: { sortOrder: "MANUAL" } });
   }
+}
+
+/// 2026-12-18: 100 unidades por cada postal individual (se imprime bajo
+/// demanda) y fuera la frase «Precios sin IVA» (por ahora no se cobra IVA).
+/// El kit y los packs no tienen inventario propio: salen de las postales.
+export async function applyPalmeraInventarioYTextos(brandId: string) {
+  const postales = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { id: true, externalId: true, description: true } });
+  const strip = (html: string | null) => (html ?? "").replace(/\s*Precios sin IVA\.?/g, "").replace(/<p>\s*<\/p>/g, "");
+  for (const p of postales) {
+    const isPostal = /^lpv-([A-Z]{2,4}-)?[ABC][1-6]$/.test(p.externalId ?? "");
+    const description = strip(p.description);
+    if (isPostal) {
+      await prisma.product.update({ where: { id: p.id }, data: { stock: 100, ...(description !== p.description ? { description } : {}) } });
+      await prisma.productVariant.updateMany({ where: { productId: p.id }, data: { stock: 100 } });
+    } else if (description !== p.description) {
+      await prisma.product.update({ where: { id: p.id }, data: { description } });
+    }
+  }
+  const cols = await prisma.brandCollection.findMany({ where: { brandId, description: { contains: "sin IVA" } }, select: { id: true, description: true } });
+  for (const c of cols) await prisma.brandCollection.update({ where: { id: c.id }, data: { description: strip(c.description) } });
+  const pages = await prisma.storePage.findMany({ where: { brandId, body: { contains: "sin IVA" } }, select: { id: true, body: true } });
+  for (const pg of pages) await prisma.storePage.update({ where: { id: pg.id }, data: { body: strip(pg.body) } });
+  await syncBundleStock(prisma);
 }

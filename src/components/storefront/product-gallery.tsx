@@ -104,10 +104,10 @@ export function ProductGallery({
   // miniaturas van en columna a la izquierda de la foto, como en la
   // tienda Shopify de referencia. Ver conversación del 2026-09-30.
   return (
-    <div className="min-w-0 flex flex-col sm:flex-row-reverse gap-3">
+    <div className={`min-w-0 flex flex-col sm:flex-row-reverse gap-3 ${portrait ? "-mx-4 sm:mx-0" : ""}`}>
       <div className="flex-1 min-w-0">
         <div
-          className={`relative w-full ${portrait ? "aspect-[4/5] bg-brand-bg" : "aspect-square bg-brand-surface"} touch-pan-y`}
+          className={`relative w-full ${portrait ? "aspect-[3/4] sm:aspect-[4/5] bg-brand-bg" : "aspect-square bg-brand-surface"} touch-pan-y`}
           onTouchStart={(e) => setTouchStart({ x: e.touches[0].clientX, y: e.touches[0].clientY })}
           onTouchEnd={onTouchEnd}
           onClick={() => {
@@ -135,7 +135,7 @@ export function ProductGallery({
         </div>
       </div>
       {images.length > 1 && (
-        <div className="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto sm:max-h-[640px] pb-1 sm:pb-0 sm:pr-1 shrink-0">
+        <div className={`flex sm:flex-col gap-2 ${portrait ? "px-4 sm:px-0" : ""} overflow-x-auto sm:overflow-x-visible sm:overflow-y-auto sm:max-h-[640px] pb-1 sm:pb-0 sm:pr-1 shrink-0`}>
           {images.map((url, idx) => (
             <button
               key={url + idx}
