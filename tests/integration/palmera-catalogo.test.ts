@@ -350,7 +350,7 @@ describe.skipIf(!hasDb)("Frase de marca", () => {
 });
 
 describe.skipIf(!hasDb)("Texto de la frase de marca", () => {
-  it("pone el texto definitivo, cambia el cuarto punto y no se duplica", async () => {
+  it("pone la voz de la palmera, sin dibujar ni esconderse, y no se duplica", async () => {
     const brandId = await freshBrand();
     await applyLaPalmeraViajeraPreset(brandId);
     await applyPalmeraAjustes(brandId);
@@ -360,13 +360,12 @@ describe.skipIf(!hasDb)("Texto de la frase de marca", () => {
     await applyPalmeraFraseDeMarca(brandId);
     const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
     const sec = sections.find((x) => (x.config as { name?: string }).name === "Frase de marca");
-    const config = sec!.config as { title: string; text: string; items: { title: string; icon: string }[] };
-    expect(config.title).toBe("Postales que se quedan contigo");
-    expect(config.text).toContain("Viajo, miro, encuentro");
-    expect(config.text).toContain("Me llaman la Palmera Viajera.");
-    expect(config.text).not.toMatch(/dibuj|ilustr|escond/i);
+    const config = sec!.config as { title: string; text: string; imageUrl: string; items: { title: string; text: string }[] };
+    expect(config.title).toBe("Lo que encontré en el camino");
+    expect(config.text).toBe("Viajo, miro, encuentro. Lo que me hace sentir algo en el camino te lo traigo en postales para decorar, guardar y regalar. Me llaman la Palmera Viajera.");
+    expect(config.imageUrl).toBe("palmera");
     expect(config.items.map((i) => i.title)).toEqual(["Envío gratis", "Pago seguro", "Número de guía", "Colecciones que crecen"]);
-    expect(JSON.stringify(config)).not.toMatch(/creadoras/);
+    expect(JSON.stringify(config)).not.toMatch(/creadoras|dibuj|ilustr|escond|búscame/i);
   });
 });
 

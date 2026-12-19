@@ -728,6 +728,28 @@ function CustomBlockButton({
   );
 }
 
+/// La palmera rosada con sus cocos al lado, chiquita, encima de la frase de marca.
+function PalmeraConCocos() {
+  return (
+    <svg viewBox="0 0 64 64" width="56" height="56" fill="none" role="img" aria-label="La Palmera Viajera" className="mx-auto mb-2">
+      <g stroke="#C0577A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M30 60C31 48 33 36 34 26" strokeWidth="3" />
+        <path d="M34 26C24 18 14 20 8 28" />
+        <path d="M34 26C26 14 18 12 10 14" />
+        <path d="M34 26C44 18 54 20 58 28" />
+        <path d="M34 26C42 14 50 12 56 14" />
+        <path d="M34 26C34 16 34 10 36 6" />
+      </g>
+      <g fill="#6B4A2E">
+        <circle cx="31" cy="29.5" r="2.6" />
+        <circle cx="37" cy="29.5" r="2.6" />
+        <circle cx="44" cy="57.5" r="4" />
+        <circle cx="52" cy="59" r="3.4" />
+      </g>
+    </svg>
+  );
+}
+
 const VALUE_ICON_ORDER = ["envio", "pago", "guia", "hecho"];
 /// Íconos de línea para «Frase de marca» (color = el del texto del bloque).
 function ValueIcon({ name }: { name: string }) {
@@ -771,6 +793,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
         <div className="mx-auto max-w-5xl">
           {(config.title || config.text) && (
             <div className="mx-auto max-w-2xl text-center">
+              {config.imageUrl === "palmera" && <PalmeraConCocos />}
               {config.title && <h2 className="font-display text-xl font-semibold leading-snug sm:text-2xl">{config.title}</h2>}
               {config.text && <p className={`text-sm leading-relaxed opacity-80 sm:text-base ${config.title ? "mt-2" : ""}`}>{config.text}</p>}
             </div>

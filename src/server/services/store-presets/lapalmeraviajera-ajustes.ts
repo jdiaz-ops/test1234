@@ -430,24 +430,31 @@ export async function applyPalmeraValores(brandId: string) {
   ]);
 }
 
-/// 2026-12-19: texto definitivo de la frase de marca (la tienda irá creciendo
-/// también hacia regalos, sin encerrarse en un tema) y el cuarto punto pasa de
-/// «Hecho por creadoras» a «Colecciones que crecen».
+/// 2026-12-19: texto definitivo de la frase de marca, en la voz de la Palmera
+/// Viajera (primera persona). Nunca dice que dibuja ni cómo se hacen las
+/// imágenes, ni menciona la palmera escondida (es un secreto). La tienda irá
+/// creciendo también hacia regalos, sin encerrarse en un tema.
 export async function applyPalmeraFraseDeMarca(brandId: string) {
   const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" }, select: { id: true, config: true } });
   const sec = sections.find((x) => (x.config as { name?: string } | null)?.name === PALMERA_VALORES_NOMBRE);
   if (!sec) return;
-  const config = sec.config as { items?: { icon?: string }[] } & Record<string, unknown>;
-  const items = (config.items ?? []).filter((i) => i.icon !== "hecho" && i.icon !== "crecen");
-  items.push({ imageUrl: "", title: "Colecciones que crecen", text: "Nuevos temas y estilos cada temporada", buttonText: "", link: "", icon: "crecen" } as never);
+  const config = sec.config as Record<string, unknown>;
+  const punto = (icon: string, title: string, text: string) => ({ imageUrl: "", title, text, buttonText: "", link: "", icon });
   await prisma.storefrontSection.update({
     where: { id: sec.id },
     data: {
       config: {
         ...config,
-        title: "Postales que se quedan contigo",
-        text: "Viajo, miro, encuentro. Lo que me emociona en el camino te lo traigo en postales para decorar, guardar y regalar. Me llaman la Palmera Viajera.",
-        items,
+        // «palmera» = la palmerita con cocos que dibuja el propio bloque.
+        imageUrl: "palmera",
+        title: "Lo que encontré en el camino",
+        text: "Viajo, miro, encuentro. Lo que me hace sentir algo en el camino te lo traigo en postales para decorar, guardar y regalar. Me llaman la Palmera Viajera.",
+        items: [
+          punto("envio", "Envío gratis", "Te las llevo gratis desde $120.000"),
+          punto("pago", "Pago seguro", "Paga con tarjeta, PSE o Nequi"),
+          punto("guia", "Número de guía", "Te paso el número de guía para que me sigas hasta tu puerta"),
+          punto("crecen", "Colecciones que crecen", "Siempre vuelvo con algo nuevo"),
+        ],
       } as Prisma.InputJsonValue,
     },
   });
