@@ -22,3 +22,13 @@ export function serieYSurtido(texto: string): string {
     return m[0] === m[0].toUpperCase() ? nuevo[0].toUpperCase() + nuevo.slice(1) : nuevo;
   });
 }
+
+/// Lo mismo para una dirección (slug): kit→serie, kits→series, pack→surtido,
+/// packs→surtidos, solo como palabras completas entre guiones.
+export function slugSerieYSurtido(slug: string): string {
+  const mapa: Record<string, string> = { kit: "serie", kits: "series", pack: "surtido", packs: "surtidos" };
+  return slug
+    .split("-")
+    .map((parte) => mapa[parte] ?? parte)
+    .join("-");
+}

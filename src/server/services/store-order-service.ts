@@ -657,12 +657,12 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
       const reserved = reservedMoves.find((r) => r.productId === move.productId && (r.variantId ?? null) === move.variantId)?.quantity ?? 0;
       const available = availableStock(stock, reserved);
       if (available != null && move.quantity > available) {
-        // Si lo que falta es una postal que solo entra por un pack del carrito, se explica con el pack.
+        // Si lo que falta es una postal que solo entra por una serie o un surtido del carrito, se explica con él.
         const viaPack = !cartIds.includes(move.productId) ? bundleDefs.find((d) => d.componentProductId === move.productId) : null;
         const packName = viaPack ? itemsData.find((i) => i.productId === viaPack.bundleProductId)?.name : null;
         if (packName) {
           throw new StoreOrderError(
-            `No alcanzan las unidades para armar "${packName}": de "${product.name}" ${available === 0 ? "no queda ninguna" : `quedan ${available}`} y el pack lleva ${viaPack!.quantity} por cada uno. Escoge otro estilo o un pack más pequeño.`,
+            `No alcanzan las unidades para armar "${packName}": de "${product.name}" ${available === 0 ? "no queda ninguna" : `quedan ${available}`} y "${packName}" lleva ${viaPack!.quantity} por cada uno. Escoge otro estilo o una opción más pequeña.`,
           );
         }
         throw new StoreOrderError(

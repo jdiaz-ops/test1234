@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { TrackViewContent } from "@/components/storefront/pixel-events";
 import { notFound, permanentRedirect } from "next/navigation";
+import { resolveRedirect } from "@/server/services/storefront-redirect-service";
 import {
   getStorefrontBrand,
   getStorefrontProduct,
@@ -81,6 +82,9 @@ export default async function StorefrontProductPage({
     if (byHandle?.slug && byHandle.slug !== productSlug) {
       permanentRedirect(`${await getStoreBasePath(slug)}/${byHandle.slug}`);
     }
+    // Slug que se renombró (p. ej. kit-de-6… → serie-de-6…): redirección permanente.
+    const renamed = await resolveRedirect(brand.id, `/${productSlug}`);
+    if (renamed && renamed !== `/${productSlug}`) permanentRedirect(`${await getStoreBasePath(slug)}${renamed}`);
     notFound();
   }
   if (!product.available) notFound();

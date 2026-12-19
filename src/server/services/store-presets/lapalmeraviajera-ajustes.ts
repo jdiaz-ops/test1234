@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { serieYSurtido } from "@/lib/palmera-vocabulario";
+import { serieYSurtido, slugSerieYSurtido } from "@/lib/palmera-vocabulario";
+import { saveRedirects } from "@/server/services/storefront-redirect-service";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import type { Prisma } from "@prisma/client";
 import { addCollectionToMenu, KIT_COMPARE_PRICE, LISTINGS, MENU_ROOTS, packOptionLabel, packDescription, kitDescription } from "@/server/services/store-presets/lapalmeraviajera-catalog";
@@ -520,4 +521,125 @@ export async function applyPalmeraSerieYSurtido(brandId: string) {
 /// (en ninguna). El texto se quita; el nombre y los productos quedan igual.
 export async function applyPalmeraSinTextoEnColecciones(brandId: string) {
   await prisma.brandCollection.updateMany({ where: { brandId, description: { not: null } }, data: { description: null } });
+}
+
+/// 2026-12-19 (segunda parte del vocabulario): también las direcciones. Las
+/// colecciones y los productos con «kit» o «pack» en el slug pasan a «serie» y
+/// «surtido», y la dirección vieja sigue funcionando con una redirección
+/// permanente (StorefrontRedirect). Los textos de páginas también cambian.
+export async function applyPalmeraSlugsYPaginas(brandId: string) {
+  const redirects: { fromPath: string; toPath: string }[] = [];
+
+  const collections = await prisma.brandCollection.findMany({ where: { brandId }, select: { id: true, slug: true } });
+  const takenCollections = new Set(collections.map((c) => c.slug));
+  const renamedCollections: [string, string][] = [];
+  for (const c of collections) {
+    const slug = slugSerieYSurtido(c.slug);
+    if (slug === c.slug || takenCollections.has(slug)) continue;
+    await prisma.brandCollection.update({ where: { id: c.id }, data: { slug } });
+    takenCollections.add(slug);
+    renamedCollections.push([c.slug, slug]);
+    redirects.push({ fromPath: `/collections/${c.slug}`, toPath: `/coleccion/${slug}` });
+  }
+
+  const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { id: true, slug: true, url: true } });
+  const takenProducts = new Set((await prisma.product.findMany({ where: { brandId }, select: { slug: true } })).map((p) => p.slug));
+  for (const p of products) {
+    if (!p.slug) continue;
+    const slug = slugSerieYSurtido(p.slug);
+    if (slug === p.slug || takenProducts.has(slug)) continue;
+    const url = p.url && p.url.endsWith(`/${p.slug}`) ? `${p.url.slice(0, -p.slug.length)}${slug}` : p.url;
+    await prisma.product.update({ where: { id: p.id }, data: { slug, url } });
+    takenProducts.add(slug);
+    redirects.push({ fromPath: `/${p.slug}`, toPath: `/${slug}` });
+  }
+  if (redirects.length > 0) await saveRedirects(brandId, redirects);
+
+  // Enlaces a las colecciones renombradas: menú y bloques de la portada.
+  const swap = (text: string) => renamedCollections.reduce((acc, [from, to]) => acc.split(`/coleccion/${from}`).join(`/coleccion/${to}`), text);
+  const menu = await prisma.storefrontMenuItem.findMany({ where: { brandId }, select: { id: true, url: true } });
+  for (const m of menu) {
+    const url = swap(m.url);
+    if (url !== m.url) await prisma.storefrontMenuItem.update({ where: { id: m.id }, data: { url } });
+  }
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, select: { id: true, config: true } });
+  for (const sec of sections) {
+    const before = JSON.stringify(sec.config);
+    const after = swap(before);
+    if (after !== before) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: JSON.parse(after) as Prisma.InputJsonValue } });
+  }
+
+  // Páginas de la tienda (preguntas, envíos…): solo texto.
+  const pages = await prisma.storePage.findMany({ where: { brandId }, select: { id: true, title: true, body: true } });
+  for (const pg of pages) {
+    const title = serieYSurtido(pg.title);
+    const body = serieYSurtido(pg.body);
+    if (title !== pg.title || body !== pg.body) await prisma.storePage.update({ where: { id: pg.id }, data: { title, body } });
+  }
+}
+
+/// 2026-12-19: imágenes nuevas con «serie» y «surtido» dentro (rama
+/// fotos-vir-canva, carpeta imagenes-vocabulario/). Se reemplazan por posición
+/// (las anteriores ya están copiadas a Marcolini con otro nombre) y después se
+/// copian a Marcolini en WebP (importLaPalmeraPhotos).
+const VOC_RAW = "https://raw.githubusercontent.com/jdiaz-ops/test1234/fotos-vir-canva/imagenes-vocabulario";
+const SMC_TIERS = [
+  { code: "P36", file: "starter" },
+  { code: "P72", file: "tienda" },
+  { code: "P144", file: "mayorista" },
+] as const;
+export const vocUrl = (path: string) => `${VOC_RAW}/${path.split("/").map(encodeURIComponent).join("/")}`;
+
+export async function applyPalmeraImagenesVocabulario(brandId: string) {
+  // Banner 3 de la portada (el tercero del carrusel).
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" }, select: { id: true, config: true } });
+  const hero = sections.find((x) => (x.config as { layout?: string } | null)?.layout === "hero");
+  if (hero) {
+    const config = hero.config as { items?: Record<string, unknown>[] } & Record<string, unknown>;
+    const items = [...(config.items ?? [])];
+    if (items[2]) {
+      items[2] = { ...items[2], imageUrl: vocUrl("banner-3-series.jpg"), title: "Series de 6 postales", text: "", buttonText: "", link: "/coleccion/series-de-6" };
+      await prisma.storefrontSection.update({ where: { id: hero.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
+    }
+  }
+
+  const setGallery = async (productId: string, position: number, url: string) => {
+    const image = await prisma.productImage.findFirst({ where: { productId, position }, select: { id: true } });
+    if (!image) return;
+    await prisma.productImage.update({ where: { id: image.id }, data: { url } });
+    if (position === 0) await prisma.product.update({ where: { id: productId }, data: { imageUrl: url } });
+  };
+  const setVariant = async (variantId: string, index: number, url: string) => {
+    const variant = await prisma.productVariant.findUnique({ where: { id: variantId }, select: { images: true } });
+    if (!variant || variant.images.length <= index) return;
+    const images = [...variant.images];
+    images[index] = url;
+    await prisma.productVariant.update({ where: { id: variantId }, data: { images, ...(index === 0 ? { imageUrl: url } : {}) } });
+  };
+
+  // Vírgenes de Colombia: 5 fotos «Qué incluye» de las series y 15 de los surtidos.
+  for (const letter of ["A", "B", "C", "D", "E"]) {
+    const kit = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-VIR-${letter}-KIT` }, select: { id: true } });
+    if (kit) await setGallery(kit.id, 1, vocUrl(`vir/VIR-${letter}-KIT-2.png`));
+    const pack = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-VIR-${letter}-PACK` }, select: { id: true, variants: { select: { id: true, sku: true } } } });
+    if (!pack) continue;
+    for (const tier of SMC_TIERS) {
+      const url = vocUrl(`vir/VIR-${letter}-${tier.code}.png`);
+      const variant = pack.variants.find((v) => v.sku === `VIR-${letter}-${tier.code}`);
+      if (variant) await setVariant(variant.id, 0, url);
+      if (tier.code === "P36") await setGallery(pack.id, 0, url);
+    }
+  }
+
+  // Santa Marta Clásica: la foto 2 «Qué incluye» de cada surtido, estilos A, B y C.
+  for (const letter of ["A", "B", "C"]) {
+    const pack = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-SMC-${letter}-PACK` }, select: { id: true, variants: { select: { id: true, sku: true } } } });
+    if (!pack) continue;
+    for (const tier of SMC_TIERS) {
+      const url = vocUrl(`smc/La Palmera Viajera - SMC-${letter} pack ${tier.file} foto 2 Qué incluye.jpg`);
+      const variant = pack.variants.find((v) => v.sku === `SMC-${letter}-${tier.code}`);
+      if (variant) await setVariant(variant.id, 1, url);
+      if (tier.code === "P36") await setGallery(pack.id, 1, url);
+    }
+  }
 }

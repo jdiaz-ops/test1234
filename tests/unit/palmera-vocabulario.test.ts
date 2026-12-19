@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { serieYSurtido } from "@/lib/palmera-vocabulario";
+import { serieYSurtido, slugSerieYSurtido } from "@/lib/palmera-vocabulario";
 
 describe("vocabulario de la palmera", () => {
   it("kit pasa a serie y pack a surtido, con género y mayúsculas", () => {
@@ -15,5 +15,11 @@ describe("vocabulario de la palmera", () => {
     expect(serieYSurtido('<a href="/coleccion/kits-de-6">ver</a>')).toBe('<a href="/coleccion/kits-de-6">ver</a>');
     expect(serieYSurtido("SMC-A-KIT y SMC-A-PACK")).toBe("SMC-A-KIT y SMC-A-PACK");
     expect(serieYSurtido("Backpack, packaging y kitsch")).toBe("Backpack, packaging y kitsch");
+  });
+  it("los slugs cambian solo palabras completas", () => {
+    expect(slugSerieYSurtido("kit-de-6-postales-santa-marta-clasica-oleo")).toBe("serie-de-6-postales-santa-marta-clasica-oleo");
+    expect(slugSerieYSurtido("pack-mayorista-de-postales-vir-oleo")).toBe("surtido-mayorista-de-postales-vir-oleo");
+    expect(slugSerieYSurtido("kits-de-6")).toBe("series-de-6");
+    expect(slugSerieYSurtido("backpack-kitchen")).toBe("backpack-kitchen");
   });
 });

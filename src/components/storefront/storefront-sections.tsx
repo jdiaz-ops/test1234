@@ -174,7 +174,7 @@ async function FeaturedCollectionSection({
   const products = sortCollectionProducts(collection.products, collection.sortOrder)
     .map((p) => p.product)
     .filter((p) => p.status === "ACTIVE" && p.available && (showSoldOut || !isSoldOut(p)))
-    .filter((p) => !config.hideKits || (p.attributes as Record<string, unknown> | null)?.Tipo !== "Kit")
+    .filter((p) => !config.hideKits || !["Kit", "Serie"].includes(String((p.attributes as Record<string, unknown> | null)?.Tipo ?? "")))
     .slice(0, 12);
   if (products.length === 0) return null;
   // Franja de color: las tarjetas toman el texto y el botón de la franja.

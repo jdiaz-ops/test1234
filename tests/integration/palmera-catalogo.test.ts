@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -11,6 +11,7 @@ import { getRelatedProducts, searchStorefrontProducts } from "@/server/services/
 import { listStorefrontMenuTree } from "@/server/services/store-page-service";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
+import { resolveRedirect } from "@/server/services/storefront-redirect-service";
 import { hasDb } from "./helpers";
 
 const TAYRONA: CollectionSpec = {
@@ -406,6 +407,79 @@ describe.skipIf(!hasDb)("Colecciones sin texto bajo el título", () => {
     const cols = await prisma.brandCollection.findMany({ where: { brandId } });
     expect(cols.length).toBeGreaterThan(0);
     expect(cols.every((c) => c.description === null)).toBe(true);
+  });
+});
+
+describe.skipIf(!hasDb)("Direcciones y páginas con serie y surtido", () => {
+  it("renombra slugs de productos y colecciones con redirección, actualiza enlaces y páginas, y no se repite", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await applyPalmeraPortada(brandId);
+    await applyPalmeraBanners(brandId);
+    await prisma.storePage.create({ data: { brandId, title: "Preguntas del pack", slug: "preguntas", body: "<p>El kit de 6 y el pack mayorista.</p>" } });
+    const antes = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { slug: true } });
+    expect(antes.some((p) => /kit|pack/.test(p.slug ?? ""))).toBe(true);
+    await applyPalmeraSlugsYPaginas(brandId);
+    await applyPalmeraSlugsYPaginas(brandId);
+    const productos = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { slug: true } });
+    expect(productos.some((p) => /(^|-)(kits?|packs?)(-|$)/.test(p.slug ?? ""))).toBe(false);
+    const coleccion = await prisma.brandCollection.findFirst({ where: { brandId, slug: "series-de-6" } });
+    expect(coleccion).not.toBeNull();
+    expect(await prisma.brandCollection.findFirst({ where: { brandId, slug: "kits-de-6" } })).toBeNull();
+    expect(await resolveRedirect(brandId, "/collections/kits-de-6")).toBe("/coleccion/series-de-6");
+    const vieja = antes.find((p) => p.slug === "kit-de-6-postales-santa-marta-clasica");
+    if (vieja) expect(await resolveRedirect(brandId, "/kit-de-6-postales-santa-marta-clasica")).toBe("/serie-de-6-postales-santa-marta-clasica");
+    const menu = await prisma.storefrontMenuItem.findMany({ where: { brandId } });
+    expect(menu.some((m) => m.url === "/coleccion/series-de-6")).toBe(true);
+    expect(menu.some((m) => m.url.includes("kits-de-6"))).toBe(false);
+    const secciones = JSON.stringify((await prisma.storefrontSection.findMany({ where: { brandId } })).map((x) => x.config));
+    expect(secciones).toContain("/coleccion/series-de-6");
+    expect(secciones).not.toContain("kits-de-6");
+    const pagina = await prisma.storePage.findFirstOrThrow({ where: { brandId, slug: "preguntas" } });
+    expect(pagina.title).toBe("Preguntas del surtido");
+    expect(pagina.body).toBe("<p>La serie de 6 y el surtido mayorista.</p>");
+  });
+});
+
+describe.skipIf(!hasDb)("Imágenes nuevas del vocabulario", () => {
+  it("reemplaza por posición el banner 3, las fotos de VIR y las de SMC, y no se repite", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await applyPalmeraPortada(brandId);
+    await applyPalmeraBanners(brandId);
+    const vir = NEW_COLLECTIONS.find((c) => c.prefix === "VIR")!;
+    await publishCollectionSpec(brandId, vir);
+    await applyPalmeraListings(brandId);
+    await applyPalmeraPackFotos(brandId);
+    await applyPalmeraImagenesVocabulario(brandId);
+    await applyPalmeraImagenesVocabulario(brandId);
+
+    const hero = (await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { layout?: string }).layout === "hero")!;
+    const items = (hero.config as { items: { imageUrl: string; title: string; link: string; text: string; buttonText: string }[] }).items;
+    expect(items).toHaveLength(3);
+    expect(items[2]).toMatchObject({ imageUrl: "https://raw.githubusercontent.com/jdiaz-ops/test1234/fotos-vir-canva/imagenes-vocabulario/banner-3-series.jpg", title: "Series de 6 postales", link: "/coleccion/series-de-6", text: "", buttonText: "" });
+    expect(items[0].imageUrl).toContain("banner-1");
+
+    const kit = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-C-KIT" }, include: { images: { orderBy: { position: "asc" } } } });
+    expect(kit.images).toHaveLength(4);
+    expect(kit.images[1].url).toContain("imagenes-vocabulario/vir/VIR-C-KIT-2.png");
+    expect(kit.images[0].url).toContain("fotos-vir/VIR-C-KIT-1.png");
+    const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-E-PACK" }, include: { variants: { orderBy: { position: "asc" } }, images: { orderBy: { position: "asc" } } } });
+    expect(pack.variants.map((v) => v.images)).toEqual(["P36", "P72", "P144"].map((t) => [expect.stringContaining(`imagenes-vocabulario/vir/VIR-E-${t}.png`)]));
+    expect(pack.images[0].url).toContain("VIR-E-P36.png");
+    expect(pack.imageUrl).toContain("imagenes-vocabulario/vir/VIR-E-P36.png");
+
+    const smc = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-B-PACK" }, include: { variants: { orderBy: { position: "asc" } }, images: { orderBy: { position: "asc" } } } });
+    expect(smc.variants).toHaveLength(3);
+    const quienes = ["starter", "tienda", "mayorista"];
+    smc.variants.forEach((v, i) => {
+      expect(v.images[1]).toContain(`imagenes-vocabulario/smc/${encodeURIComponent(`La Palmera Viajera - SMC-B pack ${quienes[i]} foto 2 Qué incluye.jpg`)}`);
+      expect(v.images).toHaveLength(11);
+      expect(v.images[0]).not.toContain("imagenes-vocabulario");
+    });
+    expect(smc.images[1].url).toContain("pack%20starter%20foto%202");
   });
 });
 
