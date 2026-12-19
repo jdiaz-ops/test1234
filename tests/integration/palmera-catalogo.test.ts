@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -294,5 +294,21 @@ describe.skipIf(!hasDb)("Colección 12: Vírgenes de Colombia (5 estilos)", () =
     expect(names.slice(0, 5).every((n) => n.startsWith("Kit de 6"))).toBe(true);
     expect(names[5]).toBe("Postal Virgen de Chiquinquirá · Óleo");
     expect(names[34]).toBe("Postal Virgen del Milagro · Retablo popular");
+  });
+});
+
+describe.skipIf(!hasDb)("WhatsApp de la tienda", () => {
+  it("activa el botón flotante y agrega el mensaje a la barra de arriba, sin repetirlo", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraWhatsapp(brandId);
+    await applyPalmeraWhatsapp(brandId);
+    const theme = await prisma.brandTheme.findUniqueOrThrow({ where: { brandId } });
+    for (const key of ["draftConfig", "publishedConfig"] as const) {
+      const config = parseThemeConfig(theme[key]);
+      expect(config.whatsapp).toMatchObject({ enabled: true, number: "573134058607" });
+      expect(config.announcementBar.messages.filter((m) => m.link?.includes("wa.me/573134058607"))).toHaveLength(1);
+      expect(config.announcementBar.messages.length).toBeLessThanOrEqual(4);
+    }
   });
 });

@@ -428,6 +428,15 @@ const popupSchema = withDefaults({
   link: z.string().max(300).nullable().default(null),
 });
 
+/// Botón flotante de WhatsApp en la tienda (pedido del 2026-12-19). `number`
+/// va con indicativo y solo dígitos (573134058607); `message` es el texto con
+/// el que abre la conversación.
+const whatsappSchema = withDefaults({
+  enabled: z.boolean().default(false),
+  number: z.string().regex(/^\d{8,15}$/).nullable().default(null),
+  message: z.string().max(200).default(""),
+});
+
 // ----------------------------------------------------------------------------
 // Config completa
 // ----------------------------------------------------------------------------
@@ -444,6 +453,7 @@ export const themeConfigSchema = z.object({
   cart: cartSchema,
   mobileNav: mobileNavSchema,
   popup: popupSchema,
+  whatsapp: whatsappSchema,
   /// CSS libre "para diseñadores web" — se sanea (sin @import, sin
   /// expression(), tope de tamaño) antes de inyectarse en la vitrina. Ver
   /// sanitizeCustomCss.

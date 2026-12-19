@@ -218,3 +218,26 @@ export async function applyPalmeraFotoCompleta(brandId: string) {
     await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
   }
 }
+
+/// 2026-12-19: WhatsApp de la tienda (+57 313 405 8607): botón flotante y un
+/// mensaje en la barra de arriba, que se desliza con los otros.
+export const PALMERA_WHATSAPP = "573134058607";
+export async function applyPalmeraWhatsapp(brandId: string) {
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return;
+  const link = `https://wa.me/${PALMERA_WHATSAPP}`;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const messages = parsed.announcementBar.messages;
+    const withWhatsapp = messages.some((m) => m.link?.includes("wa.me"))
+      ? messages
+      : [...messages, { text: "Escríbenos por WhatsApp: +57 313 405 8607", link }].slice(0, 4);
+    const config = {
+      ...parsed,
+      whatsapp: { enabled: true, number: PALMERA_WHATSAPP, message: "Hola, quiero información sobre las postales de La Palmera Viajera." },
+      announcementBar: { ...parsed.announcementBar, enabled: true, messages: withWhatsapp },
+    } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
+}
