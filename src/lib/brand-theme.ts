@@ -426,6 +426,15 @@ const popupSchema = withDefaults({
   imageUrl: z.string().nullable().default(null),
   phrase: z.string().max(160).default(""),
   link: z.string().max(300).nullable().default(null),
+  /// Ventana de bienvenida con correo (pedido del 2026-12-19): pide el
+  /// correo a cambio de un código de descuento y lo guarda como cliente
+  /// suscrito (Clientes → Suscritos). En celular y en computador.
+  emailCapture: z.boolean().default(false),
+  title: z.string().max(120).default(""),
+  subtitle: z.string().max(200).default(""),
+  buttonText: z.string().max(40).default(""),
+  /// El código que se muestra al dejar el correo (se crea en Descuentos).
+  discountCode: z.string().max(40).default(""),
 });
 
 /// Botón flotante de WhatsApp en la tienda (pedido del 2026-12-19). `number`

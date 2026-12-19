@@ -241,3 +241,92 @@ export async function applyPalmeraWhatsapp(brandId: string) {
     await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
   }
 }
+
+/// 2026-12-19: rediseño de la portada (mockup «Portada La Palmera Viajera»,
+/// inspirado en Astral Ancestral). Las imágenes llegaron por GitHub (rama
+/// fotos-vir-canva, carpeta imagenes-home/) y se copian a Marcolini en WebP.
+const HOME_RAW = "https://raw.githubusercontent.com/jdiaz-ops/test1234/fotos-vir-canva/imagenes-home";
+export const PALMERA_PRIMERA_COMPRA = "PRIMERA10";
+
+export async function applyPalmeraPortada(brandId: string) {
+  // Idempotente: si la portada nueva ya está armada no se vuelve a tocar (las
+  // fotos ya copiadas a Marcolini no deben volver a enlazarse a GitHub).
+  const existing = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" }, select: { config: true } });
+  if (existing.some((sec) => (sec.config as { name?: string } | null)?.name === "Carrusel de portada")) return;
+  const bySlug = async (slug: string) => (await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug } }, select: { id: true } }))?.id ?? null;
+  const [kits, todas] = await Promise.all([bySlug("kits-de-6"), bySlug("todas-las-postales")]);
+
+  const blank = { name: "", title: "", text: "", buttonText: "", buttonLink: "", imageUrl: "", imagePosition: "left", columns: 3, align: "center", background: "", textColor: "", items: [] as unknown[] };
+  const sections: { type: "CUSTOM_BLOCK" | "FEATURED_COLLECTION"; config: Record<string, unknown> }[] = [
+    {
+      type: "CUSTOM_BLOCK",
+      config: {
+        ...blank,
+        name: "Carrusel de portada",
+        layout: "hero",
+        background: "#F5EDDA",
+        textColor: "#4D5A1F",
+        items: [
+          { imageUrl: `${HOME_RAW}/portada-1-virgenes.jpg`, title: "Vírgenes de Colombia", text: "Seis advocaciones, cinco estilos. Postales de 10 × 15 cm para guardar, enmarcar o regalar.", buttonText: "Ver la colección", link: "/coleccion/virgenes-de-colombia" },
+          { imageUrl: `${HOME_RAW}/portada-2-santa-marta.jpg`, title: "Santa Marta Clásica", text: "Seis rincones de Santa Marta en postales ilustradas.", buttonText: "Ver la colección", link: "/coleccion/santa-marta-clasica" },
+          { imageUrl: `${HOME_RAW}/portada-3-kits.jpg`, title: "Kits de 6 postales", text: "Una de cada diseño por $30.000, en vez de $36.000.", buttonText: "Ver los kits", link: "/coleccion/kits-de-6" },
+        ],
+      },
+    },
+    ...(kits ? [{ type: "FEATURED_COLLECTION" as const, config: { collectionId: kits, title: "Kits de 6 postales", subtitle: "Una postal de cada diseño, por $30.000 en vez de $36.000.", background: "#4D5A1F", textColor: "#F5EDDA", hideKits: false } }] : []),
+    ...(todas ? [{ type: "FEATURED_COLLECTION" as const, config: { collectionId: todas, title: "Postales sueltas", subtitle: "$6.000 cada una. Escoge tu estilo.", background: "", textColor: "", hideKits: true } }] : []),
+    {
+      type: "CUSTOM_BLOCK",
+      config: {
+        ...blank,
+        name: "Bloques de colección",
+        layout: "tiles",
+        items: [
+          { imageUrl: `${HOME_RAW}/bloque-santa-marta-clasica.jpg`, title: "Santa Marta Clásica", text: "Colección", buttonText: "", link: "/coleccion/santa-marta-clasica" },
+          { imageUrl: `${HOME_RAW}/bloque-virgenes-de-colombia.jpg`, title: "Vírgenes de Colombia", text: "Colección", buttonText: "", link: "/coleccion/virgenes-de-colombia" },
+        ],
+      },
+    },
+    {
+      type: "CUSTOM_BLOCK",
+      config: { ...blank, name: "Mayoristas", layout: "text", title: "¿Tienes un hotel o una tienda?", text: "Llena tu vitrina de postales con nuestros packs al por mayor.", buttonText: "Ver la colección Mayoristas", buttonLink: "/coleccion/mayoristas", background: "#EBC9CE", textColor: "#4D5A1F", align: "center" },
+    },
+  ];
+  await prisma.storefrontSection.deleteMany({ where: { brandId } });
+  await prisma.storefrontSection.createMany({ data: sections.map((s, position) => ({ brandId, position, enabled: true, type: s.type, config: s.config as Prisma.InputJsonValue })) });
+
+  // Código de bienvenida: 10% (sin tope de usos; el descuento no distingue «primera compra»).
+  await prisma.storeDiscount.upsert({
+    where: { brandId_code: { brandId, code: PALMERA_PRIMERA_COMPRA } },
+    create: { brandId, code: PALMERA_PRIMERA_COMPRA, kind: "PERCENT", percent: 10, active: true },
+    update: {},
+  });
+
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const messages = [
+      { text: "Envíos a todo el país", link: "" },
+      { text: "Escríbenos por WhatsApp: +57 313 405 8607", link: `https://wa.me/${PALMERA_WHATSAPP}` },
+      { text: "Envío gratis desde $120.000", link: "" },
+    ];
+    const config = {
+      ...parsed,
+      header: { ...parsed.header, desktop: { ...parsed.header.desktop, logoPosition: "center" }, mobile: { ...parsed.header.mobile, logoPosition: "center" } },
+      announcementBar: { ...parsed.announcementBar, enabled: true, messages, bgColor: "#4D5A1F", textColor: "#F5EDDA" },
+      popup: {
+        ...parsed.popup,
+        enabled: true,
+        imageUrl: `${HOME_RAW}/bienvenida.jpg`,
+        emailCapture: true,
+        title: "10% de descuento en tu primera compra",
+        subtitle: "Déjanos tu correo y te llega el código.",
+        buttonText: "Quiero mi 10%",
+        discountCode: PALMERA_PRIMERA_COMPRA,
+      },
+    } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
+}

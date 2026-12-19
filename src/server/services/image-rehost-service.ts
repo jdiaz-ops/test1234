@@ -63,7 +63,7 @@ export function imageUrlsInHtml(html: string): string[] {
 /// URLs externas distintas, de más antigua a más nueva, sin las que ya se
 /// intentaron y fallaron en esta pasada.
 async function findExternalImages(brandId: string, exclude: Set<string>) {
-  const [images, products, variants, variantGalleries, collections, sections, pages, descriptions] = await Promise.all([
+  const [images, products, variants, variantGalleries, collections, sections, pages, descriptions, theme] = await Promise.all([
     prisma.productImage.findMany({
       where: { product: { brandId }, url: { startsWith: "http" } },
       select: { url: true },
@@ -97,6 +97,8 @@ async function findExternalImages(brandId: string, exclude: Set<string>) {
       select: { description: true },
       take: MAX_SCAN,
     }),
+    // Imágenes del tema (p. ej. la de la ventana de bienvenida).
+    prisma.brandTheme.findUnique({ where: { brandId }, select: { draftConfig: true, publishedConfig: true } }),
   ]);
   const urls: string[] = [];
   const seen = new Set<string>();
@@ -115,6 +117,7 @@ async function findExternalImages(brandId: string, exclude: Set<string>) {
     add(c.bannerMobileUrl);
   }
   for (const s of sections) for (const url of imageUrlsInConfig(s.config)) add(url);
+  for (const config of [theme?.draftConfig, theme?.publishedConfig]) for (const url of imageUrlsInConfig(config)) add(url);
   for (const p of pages) for (const url of imageUrlsInHtml(p.body)) add(url);
   for (const d of descriptions) for (const url of imageUrlsInHtml(d.description ?? "")) add(url);
   return urls;
@@ -123,6 +126,15 @@ async function findExternalImages(brandId: string, exclude: Set<string>) {
 /// Reemplaza la URL vieja por la nueva en las secciones de la home y en
 /// el cuerpo de las páginas que la usen (JSON y HTML, respectivamente).
 async function replaceInSectionsAndPages(brandId: string, url: string, newUrl: string) {
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId }, select: { draftConfig: true, publishedConfig: true } });
+  if (theme) {
+    for (const key of ["draftConfig", "publishedConfig"] as const) {
+      const json = JSON.stringify(theme[key]);
+      if (theme[key] && json.includes(url)) {
+        await prisma.brandTheme.update({ where: { brandId }, data: { [key]: JSON.parse(json.split(url).join(newUrl)) as Prisma.InputJsonValue } });
+      }
+    }
+  }
   const sections = await prisma.storefrontSection.findMany({ where: { brandId }, select: { id: true, config: true } });
   for (const section of sections) {
     const json = JSON.stringify(section.config);

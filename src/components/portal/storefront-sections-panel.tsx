@@ -638,6 +638,8 @@ const ITEM_LABELS: Record<CustomBlockLayout, { item: string; title: string; text
   cards: { item: "Tarjeta", title: "Título", text: "Texto", image: true, button: true },
   accordion: { item: "Pregunta", title: "Pregunta", text: "Respuesta", image: false, button: true },
   quotes: { item: "Testimonio", title: "Nombre de quien lo dice", text: "Testimonio", image: true, button: false },
+  hero: { item: "Imagen de portada", title: "Título", text: "Texto corto", image: true, button: true },
+  tiles: { item: "Bloque", title: "Nombre de la colección", text: "Palabra de arriba (ej. Colección)", image: true, button: true },
 };
 
 const EMPTY_ITEM: CustomBlockItem = { imageUrl: "", title: "", text: "", buttonText: "", link: "" };

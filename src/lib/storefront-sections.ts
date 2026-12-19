@@ -108,6 +108,13 @@ export function normalizeBannerConfig(raw: unknown): BannerConfig {
 const featuredCollectionConfigSchema = z.object({
   collectionId: z.string().nullable().default(null),
   title: z.string().max(120).default(""),
+  /// Una línea bajo el título (opcional).
+  subtitle: z.string().max(200).default(""),
+  /// Franja de color: fondo y texto propios (vacío = los de la tienda).
+  background: z.union([z.literal(""), z.string().regex(/^#[0-9a-fA-F]{6}$/)]).default(""),
+  textColor: z.union([z.literal(""), z.string().regex(/^#[0-9a-fA-F]{6}$/)]).default(""),
+  /// Sin los kits: solo lo que no es un kit (para una franja de postales sueltas).
+  hideKits: z.boolean().default(false),
 });
 export type FeaturedCollectionConfig = z.infer<typeof featuredCollectionConfigSchema>;
 
@@ -264,7 +271,7 @@ export type ProductCatalogConfig = z.infer<typeof productCatalogConfigSchema>;
 /// marca lo edita como cualquier otra sección, o lo agrega a mano. Pedido
 /// del 2026-10-19: "si la sección o bloque no existe, que lo cree la IA y
 /// lo agregue al editor. Todo debe ser personalizable."
-export const CUSTOM_BLOCK_LAYOUTS = ["text", "image-text", "cards", "accordion", "quotes"] as const;
+export const CUSTOM_BLOCK_LAYOUTS = ["text", "image-text", "cards", "accordion", "quotes", "hero", "tiles"] as const;
 export type CustomBlockLayout = (typeof CUSTOM_BLOCK_LAYOUTS)[number];
 export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   text: "Texto con botón",
@@ -272,6 +279,8 @@ export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   cards: "Tarjetas o columnas",
   accordion: "Preguntas frecuentes (desplegables)",
   quotes: "Testimonios",
+  hero: "Carrusel de portada (foto vertical con texto abajo)",
+  tiles: "Bloques grandes de colección (foto cuadrada con nombre)",
 };
 
 /// Vacío = el color del tema.

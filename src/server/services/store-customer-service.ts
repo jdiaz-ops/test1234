@@ -325,15 +325,16 @@ export async function ensureStoreCustomerExists(
   // createMany + skipDuplicates para saber si es nuevo (true) sin carrera
   // entre dos pedidos simultáneos del mismo comprador.
   const result = await prisma.storeCustomer.createMany({
-    data: [{ brandId, email: normalized, name: data.name, phone: data.phone, emailSubscribed: data.emailSubscribed ?? false }],
+    data: [{ brandId, email: normalized, name: data.name, phone: data.phone, emailSubscribed: data.emailSubscribed ?? false, ...(data.emailSubscribed ? { subscribedAt: new Date(), subscribeSource: "checkout" } : {}) }],
     skipDuplicates: true,
   });
   // Si ya existía y esta vez pidió novedades, se suscribe (nunca se
   // desuscribe por no marcar la casilla en otra compra).
   if (result.count === 0 && data.emailSubscribed) {
-    await prisma.storeCustomer.update({
-      where: { brandId_email: { brandId, email: normalized } },
-      data: { emailSubscribed: true },
+    // Solo si todavía no estaba suscrito: así no se pisa de dónde llegó.
+    await prisma.storeCustomer.updateMany({
+      where: { brandId, email: normalized, emailSubscribed: false },
+      data: { emailSubscribed: true, subscribedAt: new Date(), subscribeSource: "checkout" },
     });
   }
   return result.count > 0;

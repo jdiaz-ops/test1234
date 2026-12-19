@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -310,5 +310,37 @@ describe.skipIf(!hasDb)("WhatsApp de la tienda", () => {
       expect(config.announcementBar.messages.filter((m) => m.link?.includes("wa.me/573134058607"))).toHaveLength(1);
       expect(config.announcementBar.messages.length).toBeLessThanOrEqual(4);
     }
+  });
+});
+
+describe.skipIf(!hasDb)("Portada nueva", () => {
+  it("arma el carrusel, las franjas, los bloques y mayoristas, la ventana de bienvenida con código y no se repite", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await publishCollectionSpec(brandId, NEW_COLLECTIONS.find((c) => c.prefix === "VIR")!);
+    await applyPalmeraPortada(brandId);
+
+    const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+    const summary = sections.map((s) => [s.type, (s.config as { layout?: string; title?: string }).layout ?? (s.config as { title?: string }).title]);
+    expect(summary).toEqual([["CUSTOM_BLOCK", "hero"], ["FEATURED_COLLECTION", "Kits de 6 postales"], ["FEATURED_COLLECTION", "Postales sueltas"], ["CUSTOM_BLOCK", "tiles"], ["CUSTOM_BLOCK", "text"]]);
+    const hero = sections[0].config as { items: { imageUrl: string; link: string }[] };
+    expect(hero.items).toHaveLength(3);
+    expect(hero.items.map((i) => i.link)).toEqual(["/coleccion/virgenes-de-colombia", "/coleccion/santa-marta-clasica", "/coleccion/kits-de-6"]);
+    expect((sections[2].config as { hideKits: boolean }).hideKits).toBe(true);
+    const mayoristas = sections[4].config as { buttonLink: string; buttonText: string };
+    expect([mayoristas.buttonText, mayoristas.buttonLink]).toEqual(["Ver la colección Mayoristas", "/coleccion/mayoristas"]);
+
+    const theme = parseThemeConfig((await prisma.brandTheme.findUniqueOrThrow({ where: { brandId } })).publishedConfig);
+    expect(theme.popup).toMatchObject({ enabled: true, emailCapture: true, discountCode: "PRIMERA10" });
+    expect(theme.header.desktop.logoPosition).toBe("center");
+    expect(theme.announcementBar.messages.map((m) => m.text)).toContain("Envíos a todo el país");
+    const code = await prisma.storeDiscount.findUniqueOrThrow({ where: { brandId_code: { brandId, code: "PRIMERA10" } } });
+    expect([code.kind, Number(code.percent), code.active]).toEqual(["PERCENT", 10, true]);
+
+    // Con las fotos ya copiadas a Marcolini, repetir el paso no las vuelve a enlazar a GitHub.
+    await prisma.storefrontSection.updateMany({ where: { brandId, type: "CUSTOM_BLOCK" }, data: { config: { ...(sections[0].config as object), items: [{ imageUrl: "https://blob.test/a.webp", title: "x", text: "", buttonText: "", link: "" }] } } });
+    await applyPalmeraPortada(brandId);
+    expect(JSON.stringify((await prisma.storefrontSection.findMany({ where: { brandId } })).map((s) => s.config))).not.toContain("raw.githubusercontent");
   });
 });

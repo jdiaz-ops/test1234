@@ -1,5 +1,6 @@
 import { cardProductSelect } from "@/lib/card-product-select";
 import Link from "@/components/storefront/store-link";
+import { HeroSlides } from "@/components/storefront/hero-slides";
 import { StoreImage } from "@/components/storefront/store-image";
 import type {
   BannerConfig,
@@ -172,15 +173,34 @@ async function FeaturedCollectionSection({
   const products = sortCollectionProducts(collection.products, collection.sortOrder)
     .map((p) => p.product)
     .filter((p) => p.status === "ACTIVE" && p.available && (showSoldOut || !isSoldOut(p)))
+    .filter((p) => !config.hideKits || (p.attributes as Record<string, unknown> | null)?.Tipo !== "Kit")
     .slice(0, 12);
   if (products.length === 0) return null;
+  // Franja de color: las tarjetas toman el texto y el botón de la franja.
+  const colored = Boolean(config.background && config.textColor);
+  const stripStyle = colored
+    ? ({
+        backgroundColor: config.background,
+        color: config.textColor,
+        "--brand-ink": config.textColor,
+        "--brand-ink-soft": `color-mix(in srgb, ${config.textColor} 75%, ${config.background})`,
+        "--brand-accent": config.textColor,
+        "--brand-button": config.textColor,
+        "--brand-button-text": config.background,
+        "--brand-line": `color-mix(in srgb, ${config.textColor} 30%, transparent)`,
+      } as React.CSSProperties)
+    : undefined;
 
   return (
-    <div className={`max-w-[1600px] mx-auto px-4 sm:px-8 ${SECTION_PAD}`}>
+    <div style={stripStyle}>
+    <div className={`max-w-[1600px] mx-auto px-4 sm:px-8 ${colored ? "py-9" : SECTION_PAD}`}>
       <div className="flex items-end justify-between gap-4 mb-4">
-        <h2 className="font-display text-xl font-semibold text-brand-ink">
+        <div>
+        <h2 className={`font-display font-semibold text-brand-ink ${colored ? "text-2xl" : "text-xl"}`}>
           {config.title || collection.name}
         </h2>
+        {config.subtitle && <p className="mt-1 text-sm text-brand-ink-soft">{config.subtitle}</p>}
+        </div>
         <Link
           href={`${basePath}/coleccion/${collection.slug}`}
           className="text-xs font-medium text-brand-accent hover:underline shrink-0 whitespace-nowrap"
@@ -204,6 +224,7 @@ async function FeaturedCollectionSection({
           />
         ))}
       </div>
+    </div>
     </div>
   );
 }
@@ -712,6 +733,47 @@ function CustomBlockButton({
 function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; basePath: string }) {
   const items: CustomBlockItem[] = (config.items ?? []).filter((i) => i.imageUrl || i.title || i.text);
   const layout = config.layout ?? "cards";
+  // Carrusel de portada: foto vertical con el texto y el botón abajo, en HTML.
+  if (layout === "hero") {
+    return (
+      <HeroSlides
+        background={config.background || "#F5EDDA"}
+        textColor={config.textColor || "#4D5A1F"}
+        slides={items
+          .filter((i) => i.imageUrl)
+          .map((i) => ({ imageUrl: i.imageUrl, title: i.title, text: i.text, buttonText: i.buttonText, href: resolveLink(i.link, basePath) }))}
+      />
+    );
+  }
+  // Bloques grandes de colección: foto cuadrada con «Colección / Nombre» en
+  // blanco sobre el cuarto de abajo, que la foto deja libre.
+  if (layout === "tiles") {
+    const tiles = items.filter((i) => i.imageUrl);
+    if (tiles.length === 0) return null;
+    return (
+      <section className={`mx-auto grid max-w-[1600px] gap-0 ${tiles.length > 1 ? "sm:grid-cols-2" : ""}`}>
+        {tiles.map((tile, i) => {
+          const href = resolveLink(tile.link, basePath);
+          const body = (
+            <div className="relative aspect-square w-full overflow-hidden bg-brand-accent-soft">
+              <StoreImage src={tile.imageUrl} alt={tile.title} className="object-cover" sizes="(min-width: 640px) 50vw, 100vw" />
+              <div className="absolute inset-x-0 bottom-0 px-6 pb-5 pt-10 text-white" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0))" }}>
+                {tile.text && <p className="text-sm sm:text-base [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">{tile.text}</p>}
+                <p className="font-display text-3xl font-semibold leading-tight sm:text-4xl [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]">{tile.title}</p>
+              </div>
+            </div>
+          );
+          return href ? (
+            <Link key={i} href={href} className="block hover:opacity-95" aria-label={`${tile.text ? `${tile.text} ` : ""}${tile.title}`}>
+              {body}
+            </Link>
+          ) : (
+            <div key={i}>{body}</div>
+          );
+        })}
+      </section>
+    );
+  }
   const image = config.imageUrl || "";
   const hasHeader = Boolean(config.title || config.text || (config.buttonText && config.buttonLink));
   if (!hasHeader && items.length === 0 && !(layout === "image-text" && image)) return null;

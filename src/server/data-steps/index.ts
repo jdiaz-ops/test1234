@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -302,6 +302,30 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       await applyPalmeraWhatsapp(brandId);
       return "done";
+    },
+  },
+  {
+    // Portada nueva (carrusel, franjas de color, bloques de colección,
+    // mayoristas, barra verde y ventana de bienvenida con correo) y las
+    // imágenes que llegaron por GitHub, copiadas a Marcolini en WebP.
+    id: "lapalmeraviajera:019-portada-nueva",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraPortada(brandId);
+      const skip: string[] = [];
+      let done = false;
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip });
+        skip.push(...result.failed);
+        if (result.remaining === 0) {
+          done = skip.length === 0;
+          break;
+        }
+        if (result.saved === 0 && result.failed.length === 0) break;
+      }
+      return done ? "done" : "later";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

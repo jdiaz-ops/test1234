@@ -50,6 +50,12 @@ export default async function TiendaClientesPage({
 
   return (
     <div>
+      <div className="mb-4 flex gap-1.5 text-sm">
+        <span className="rounded-full bg-brand-ink px-4 py-1.5 text-white">Clientes</span>
+        <Link href="/marca/tienda/clientes/suscritos" className="rounded-full border border-brand-line px-4 py-1.5 text-brand-ink-soft hover:text-brand-ink">
+          Suscritos
+        </Link>
+      </div>
       <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
         <h1 className="font-display text-2xl font-semibold text-brand-ink">Clientes</h1>
       </div>

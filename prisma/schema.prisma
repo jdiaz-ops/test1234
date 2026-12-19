@@ -1558,6 +1558,11 @@ model StoreCustomer {
   shopifyCustomerId  String?
   /// Cuándo llegó por importación (null = nació de una compra o a mano).
   importedAt         DateTime?
+  /// Suscritos a correos (ver store-subscriber-service.ts): desde cuándo y
+  /// por dónde llegó («ventana-de-bienvenida», «checkout», «importado»,
+  /// «manual»).
+  subscribedAt       DateTime?
+  subscribeSource    String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
