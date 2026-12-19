@@ -438,7 +438,7 @@ export async function applyPalmeraFraseDeMarca(brandId: string) {
   const sec = sections.find((x) => (x.config as { name?: string } | null)?.name === PALMERA_VALORES_NOMBRE);
   if (!sec) return;
   const config = sec.config as { items?: { icon?: string }[] } & Record<string, unknown>;
-  const items = (config.items ?? []).filter((i) => i.icon !== "hecho");
+  const items = (config.items ?? []).filter((i) => i.icon !== "hecho" && i.icon !== "crecen");
   items.push({ imageUrl: "", title: "Colecciones que crecen", text: "Nuevos temas y estilos cada temporada", buttonText: "", link: "", icon: "crecen" } as never);
   await prisma.storefrontSection.update({
     where: { id: sec.id },
