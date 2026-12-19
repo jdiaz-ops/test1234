@@ -309,7 +309,6 @@ export async function applyPalmeraPortada(brandId: string) {
     const parsed = parseThemeConfig(theme[key]);
     const messages = [
       { text: "Envíos a todo el país", link: "" },
-      { text: "Escríbenos por WhatsApp: +57 313 405 8607", link: `https://wa.me/${PALMERA_WHATSAPP}` },
       { text: "Envío gratis desde $120.000", link: "" },
     ];
     const config = {
@@ -339,6 +338,17 @@ export async function applyPalmeraCodigoPrimeraCompra(brandId: string) {
 /// 2026-12-19 (ajustes tras ver la portada en el celular): la franja de
 /// postales se llama «Postales» (sin «sueltas») y las fotos de las tarjetas
 /// se ajustan solas: las postales 2:3 completas, las demás como siempre.
+export async function applyPalmeraNombreEnEncabezado(brandId: string) {
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const config = { ...parsed, header: { ...parsed.header, showNameBesideLogo: true } } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
+}
+
 export async function applyPalmeraAjustesPortada(brandId: string) {
   const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "FEATURED_COLLECTION" }, select: { id: true, config: true } });
   for (const sec of sections) {
@@ -353,6 +363,25 @@ export async function applyPalmeraAjustesPortada(brandId: string) {
     if (!theme[key]) continue;
     const parsed = parseThemeConfig(theme[key]);
     const config = { ...parsed, productListing: { ...parsed.productListing, imageFit: "auto" } } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
+}
+
+/// 2026-12-19: por ahora no se muestra WhatsApp en la tienda. Se apaga el botón
+/// flotante y se quita el mensaje de la barra de arriba. El número queda
+/// guardado en la configuración para volver a encenderlo cuando se quiera.
+export async function applyPalmeraOcultarWhatsapp(brandId: string) {
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const messages = parsed.announcementBar.messages.filter((m) => !m.link?.includes("wa.me") && !/whatsapp/i.test(m.text));
+    const config = {
+      ...parsed,
+      whatsapp: { ...parsed.whatsapp, enabled: false },
+      announcementBar: { ...parsed.announcementBar, messages },
+    } as unknown as Prisma.InputJsonValue;
     await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
   }
 }

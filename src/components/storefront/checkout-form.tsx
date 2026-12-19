@@ -714,7 +714,7 @@ export function CheckoutForm({
                 </div>
               </>
             )}
-            <Field label="Celular con WhatsApp" type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={setPhone} />
+            <Field label="Celular" type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={setPhone} />
 
             {isServiceOrder && (
               <div className="space-y-1">

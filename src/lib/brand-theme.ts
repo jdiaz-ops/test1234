@@ -184,6 +184,9 @@ const headerSchema = withDefaults({
   /// cambiar. Ver conversación del 2026-10-02.
   checkoutBgColor: hexColor().nullable().default(null),
   sticky: z.boolean().default(true),
+  /// El nombre de la marca en texto al lado del logo («La Palmera / VIAJERA»).
+  /// Apagado por defecto: con logo va solo el logo.
+  showNameBesideLogo: z.boolean().default(false),
   /// "custom" = el ancho exacto de logoWidth, como "Ancho del logo" en
   /// Shopify. Pedido del 2026-10-19 ("el logo casi no se ve"): un logo
   /// ancho y delgado se veía diminuto con las tres alturas fijas.

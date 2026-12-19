@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -313,6 +313,22 @@ describe.skipIf(!hasDb)("WhatsApp de la tienda", () => {
   });
 });
 
+describe.skipIf(!hasDb)("Ocultar WhatsApp", () => {
+  it("apaga el botón y quita el mensaje de la barra, guardando el número", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraWhatsapp(brandId);
+    await applyPalmeraOcultarWhatsapp(brandId);
+    await applyPalmeraOcultarWhatsapp(brandId);
+    const theme = await prisma.brandTheme.findUniqueOrThrow({ where: { brandId } });
+    for (const key of ["draftConfig", "publishedConfig"] as const) {
+      const config = parseThemeConfig(theme[key]);
+      expect(config.whatsapp).toMatchObject({ enabled: false, number: "573134058607" });
+      expect(config.announcementBar.messages.some((m) => /whatsapp|wa\.me/i.test(`${m.text} ${m.link ?? ""}`))).toBe(false);
+    }
+  });
+});
+
 describe.skipIf(!hasDb)("Portada nueva", () => {
   it("arma el carrusel, las franjas, los bloques y mayoristas, la ventana de bienvenida con código y no se repite", async () => {
     const brandId = await freshBrand();
@@ -343,6 +359,9 @@ describe.skipIf(!hasDb)("Portada nueva", () => {
     await applyPalmeraAjustesPortada(brandId);
     expect(((await prisma.storefrontSection.findUniqueOrThrow({ where: { id: sections[2].id } })).config as { title: string }).title).toBe("Postales");
     expect(parseThemeConfig((await prisma.brandTheme.findUniqueOrThrow({ where: { brandId } })).publishedConfig).productListing.imageFit).toBe("auto");
+
+    await applyPalmeraNombreEnEncabezado(brandId);
+    expect(parseThemeConfig((await prisma.brandTheme.findUniqueOrThrow({ where: { brandId } })).publishedConfig).header.showNameBesideLogo).toBe(true);
 
     // Con las fotos ya copiadas a Marcolini, repetir el paso no las vuelve a enlazar a GitHub.
     await prisma.storefrontSection.updateMany({ where: { brandId, type: "CUSTOM_BLOCK" }, data: { config: { ...(sections[0].config as object), items: [{ imageUrl: "https://blob.test/a.webp", title: "x", text: "", buttonText: "", link: "" }] } } });

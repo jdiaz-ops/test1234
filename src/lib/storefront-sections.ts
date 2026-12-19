@@ -279,7 +279,7 @@ export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   cards: "Tarjetas o columnas",
   accordion: "Preguntas frecuentes (desplegables)",
   quotes: "Testimonios",
-  hero: "Carrusel de portada (foto vertical con texto abajo)",
+  hero: "Carrusel de portada (foto vertical con texto abajo, o banner horizontal 16:9 si no hay texto)",
   tiles: "Bloques grandes de colección (foto cuadrada con nombre)",
 };
 

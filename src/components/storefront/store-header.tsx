@@ -8,6 +8,7 @@ import { useCart } from "@/components/storefront/cart-context";
 import { useStorefrontTheme } from "@/components/storefront/storefront-theme-context";
 import { resolveColorRef } from "@/lib/brand-theme";
 import { storefrontLogoSrc } from "@/lib/logo-src";
+import { splitBrandName } from "@/lib/brand-wordmark";
 import { CartIcon } from "@/components/storefront/mobile-nav-icons";
 
 export type StoreHeaderMenuItem = { id: string; label: string; url: string; children?: StoreHeaderMenuItem[] };
@@ -238,7 +239,7 @@ export function StoreHeader({
         // eslint-disable-next-line @next/next/no-img-element -- logo subido por la marca
         <img
           src={storefrontLogoSrc(brandSlug, logoUrl) ?? logoUrl}
-          alt={brandName}
+          alt={header.showNameBesideLogo ? "" : brandName}
           className={
             header.logoSize === "custom"
               ? `${LOGO_HEIGHT_CLASS.custom} object-contain`
@@ -255,6 +256,16 @@ export function StoreHeader({
           </div>
           <span className="font-display font-semibold text-brand-ink">{brandName}</span>
         </>
+      )}
+      {logoUrl && header.showNameBesideLogo && (
+        // El nombre en texto al lado del logo, en dos líneas («La Palmera» /
+        // «VIAJERA»). Opcional: Diseño → Encabezado (theme.header.showNameBesideLogo).
+        <span className="flex flex-col leading-none text-brand-ink">
+          <span className="font-display text-lg font-semibold tracking-wide sm:text-xl">{splitBrandName(brandName).top}</span>
+          {splitBrandName(brandName).bottom && (
+            <span className="mt-1 text-[11px] font-medium uppercase tracking-[0.32em] text-brand-accent sm:text-xs">{splitBrandName(brandName).bottom}</span>
+          )}
+        </span>
       )}
     </Link>
   );

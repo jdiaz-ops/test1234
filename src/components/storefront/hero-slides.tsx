@@ -13,6 +13,12 @@ export type HeroSlide = {
   href: string | null;
 };
 
+/// Banner: una diapositiva sin título, texto ni botón es una imagen horizontal
+/// 16:9 con el texto y el botón ya dentro de la imagen; toda la imagen es el link.
+export function isBannerSlide(slide: HeroSlide): boolean {
+  return !slide.title.trim() && !slide.text.trim() && !slide.buttonText.trim();
+}
+
 /// Carrusel de portada: imágenes verticales 4:5 que dejan libre el 30% de
 /// abajo; ahí va, sobre el fondo de la tienda, el título, el texto y el botón
 /// (en HTML, no dentro de la foto). Se desliza con el dedo (scroll-snap), pasa
@@ -42,8 +48,9 @@ export function HeroSlides({ slides, background, textColor }: { slides: HeroSlid
   }, [slides.length]);
 
   if (slides.length === 0) return null;
+  const wide = slides.every(isBannerSlide);
   return (
-    <section aria-roledescription="carrusel" aria-label="Portada" className="mx-auto w-full max-w-[640px]">
+    <section aria-roledescription="carrusel" aria-label="Portada" className={`mx-auto w-full ${wide ? "max-w-[1440px]" : "max-w-[640px]"}`}>
       <div className="relative">
         <div
           ref={scroller}
@@ -52,7 +59,18 @@ export function HeroSlides({ slides, background, textColor }: { slides: HeroSlid
           onPointerUp={() => setTimeout(() => (paused.current = false), 4000)}
           className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {slides.map((slide, i) => (
+          {slides.map((slide, i) =>
+            isBannerSlide(slide) ? (
+              <div key={i} className="relative aspect-[16/9] w-full shrink-0 snap-center" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${slides.length}`}>
+                {slide.href ? (
+                  <Link href={slide.href} className="absolute inset-0 block">
+                    <StoreImage src={slide.imageUrl} alt={`Banner ${i + 1}`} className="object-cover" sizes="(min-width: 1440px) 1440px, 100vw" priority={i === 0} />
+                  </Link>
+                ) : (
+                  <StoreImage src={slide.imageUrl} alt={`Banner ${i + 1}`} className="object-cover" sizes="(min-width: 1440px) 1440px, 100vw" priority={i === 0} />
+                )}
+              </div>
+            ) : (
             <div key={i} className="relative aspect-[4/5] w-full shrink-0 snap-center" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${slides.length}`}>
               <StoreImage src={slide.imageUrl} alt={slide.title} className="object-cover" sizes="(min-width: 640px) 640px, 100vw" priority={i === 0} />
               <div className="absolute inset-x-0 bottom-0 flex h-[30%] flex-col justify-center px-5 py-2 text-left" style={{ backgroundColor: `color-mix(in srgb, ${background} 94%, transparent)`, color: textColor }}>
@@ -65,7 +83,8 @@ export function HeroSlides({ slides, background, textColor }: { slides: HeroSlid
                 )}
               </div>
             </div>
-          ))}
+            ),
+          )}
         </div>
         {slides.length > 1 && (
           <span className="pointer-events-none absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-bold tabular-nums" style={{ backgroundColor: `color-mix(in srgb, ${background} 90%, transparent)`, color: textColor }}>
