@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { serieYSurtido } from "@/lib/palmera-vocabulario";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import type { Prisma } from "@prisma/client";
 import { addCollectionToMenu, KIT_COMPARE_PRICE, LISTINGS, MENU_ROOTS, packOptionLabel, packDescription, kitDescription } from "@/server/services/store-presets/lapalmeraviajera-catalog";
@@ -458,4 +459,59 @@ export async function applyPalmeraFraseDeMarca(brandId: string) {
       } as Prisma.InputJsonValue,
     },
   });
+}
+
+/// 2026-12-19: vocabulario nuevo. Para el público «serie» (antes «kit») y para
+/// mayoristas «surtido» (antes «pack»), en nombres, descripciones, colecciones,
+/// menú, portada y el nombre de la opción. Los enlaces (/coleccion/kits-de-6) y
+/// los SKUs no cambian, para no romper nada que ya se compartió.
+export async function applyPalmeraSerieYSurtido(brandId: string) {
+  const cambia = (t: string | null | undefined) => (t == null ? t : serieYSurtido(t));
+
+  const products = await prisma.product.findMany({
+    where: { brandId, externalId: { startsWith: "lpv-" } },
+    select: { id: true, name: true, description: true, includesTitle: true, includesItems: true, optionNames: true, attributes: true },
+  });
+  for (const p of products) {
+    const attributes = { ...((p.attributes as Record<string, unknown>) ?? {}) };
+    if (typeof attributes.Tipo === "string") attributes.Tipo = serieYSurtido(attributes.Tipo);
+    const data = {
+      name: serieYSurtido(p.name),
+      description: cambia(p.description),
+      includesTitle: cambia(p.includesTitle),
+      includesItems: p.includesItems.map(serieYSurtido),
+      optionNames: p.optionNames.map(serieYSurtido),
+      attributes: attributes as Prisma.InputJsonValue,
+    };
+    const igual = data.name === p.name && data.description === p.description && data.includesTitle === p.includesTitle
+      && data.optionNames.join("|") === p.optionNames.join("|") && data.includesItems.join("|") === p.includesItems.join("|")
+      && JSON.stringify(attributes) === JSON.stringify(p.attributes);
+    if (!igual) await prisma.product.update({ where: { id: p.id }, data });
+  }
+
+  const collections = await prisma.brandCollection.findMany({ where: { brandId }, select: { id: true, name: true, description: true } });
+  for (const c of collections) {
+    const name = serieYSurtido(c.name);
+    const description = cambia(c.description);
+    if (name !== c.name || description !== c.description) await prisma.brandCollection.update({ where: { id: c.id }, data: { name, description } });
+  }
+
+  const menu = await prisma.storefrontMenuItem.findMany({ where: { brandId }, select: { id: true, label: true } });
+  for (const m of menu) {
+    const label = serieYSurtido(m.label);
+    if (label !== m.label) await prisma.storefrontMenuItem.update({ where: { id: m.id }, data: { label } });
+  }
+
+  const TEXTOS = new Set(["title", "subtitle", "text", "buttonText", "name"]);
+  const recorre = (valor: unknown, clave?: string): unknown => {
+    if (typeof valor === "string") return clave && TEXTOS.has(clave) ? serieYSurtido(valor) : valor;
+    if (Array.isArray(valor)) return valor.map((v) => recorre(v, clave));
+    if (valor && typeof valor === "object") return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, recorre(v, k)]));
+    return valor;
+  };
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, select: { id: true, config: true } });
+  for (const sec of sections) {
+    const nuevo = recorre(sec.config);
+    if (JSON.stringify(nuevo) !== JSON.stringify(sec.config)) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: nuevo as Prisma.InputJsonValue } });
+  }
 }

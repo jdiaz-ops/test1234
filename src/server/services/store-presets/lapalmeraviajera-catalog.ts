@@ -175,8 +175,8 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
   const style = STYLES.find((s) => s.letter === letter);
   if (!style) throw new Error(`Estilo inválido: ${letter}`);
   const collection = await collectionBySlug(brandId, spec.slug, spec.name, "");
-  const kits = await collectionBySlug(brandId, "kits-de-6", "Kits de 6", "La colección completa en un solo kit: seis postales del mismo estilo por $30.000.");
-  const packs = await collectionBySlug(brandId, "mayoristas", "Mayoristas", "Packs al por mayor para hoteles, hostales y tiendas.");
+  const kits = await collectionBySlug(brandId, "kits-de-6", "Series de 6", "La colección completa en una sola serie: seis postales del mismo estilo por $30.000.");
+  const packs = await collectionBySlug(brandId, "mayoristas", "Mayoristas", "Surtidos al por mayor para hoteles, hostales y tiendas.");
   const all = await collectionBySlug(brandId, "todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
   const postalIds = (
     await prisma.product.findMany({
@@ -191,7 +191,7 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
     const externalId = listingExternalId(spec.prefix, letter, kit.code);
     let product = await prisma.product.findFirst({ where: { brandId, externalId }, select: { id: true } });
     if (!product) {
-      const name = `Kit de 6 postales · ${spec.name} · ${style.name}`;
+      const name = `Serie de 6 postales · ${spec.name} · ${style.name}`;
       await createManualProduct(brandId, {
         externalId,
         name,
@@ -204,7 +204,7 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
         status: "DRAFT",
         collectionIds: [collection.id, kits.id, all.id],
         images: listingPhotoIds(spec, letter, kit.code).map(driveImageUrl),
-        attributes: { Tipo: "Kit", Estilo: style.name, Colección: spec.name },
+        attributes: { Tipo: "Serie", Estilo: style.name, Colección: spec.name },
       });
       product = await prisma.product.findFirstOrThrow({ where: { brandId, externalId }, select: { id: true } });
       created++;
@@ -243,16 +243,16 @@ const names = (designs?: string[]) => (designs && designs.length === 6 ? `${desi
 export function packDescription(spec: Pick<ListingCollection, "name" | "designs">, letter: string) {
   const style = STYLES.find((x) => x.letter === letter)!;
   return [
-    `<p><strong>Llena tu vitrina con ${spec.name}.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Cada pack trae los 6 diseños en cantidades iguales, para que tu exhibidor luzca completo desde el primer día.</p>`,
+    `<p><strong>Llena tu vitrina con ${spec.name}.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Cada surtido trae los 6 diseños en cantidades iguales, para que tu exhibidor luzca completo desde el primer día.</p>`,
     `<ul>${PACK_TIERS.map((t) => `<li><strong>${t.label} · ${t.perDesign * 6} postales</strong>: ${t.perDesign} unidades de cada una de las 6 referencias, a ${cop(t.price / (t.perDesign * 6))} c/u.${t.label === "Mayorista" ? " El mejor precio por postal." : t.label === "Starter" ? " Ideal para probar." : ""}</li>`).join("")}</ul>`,
-    `<p>Postales de 10 × 15 cm en cartulina opalina mate, listas para exhibir, enmarcar o regalar. Vienen sueltas, sin fajilla ni marco. Estilo ${style.name}. Puedes combinar packs de distintas colecciones y estilos en un mismo pedido.</p>`,
+    `<p>Postales de 10 × 15 cm en cartulina opalina mate, listas para exhibir, enmarcar o regalar. Vienen sueltas, sin fajilla ni marco. Estilo ${style.name}. Puedes combinar surtidos de distintas colecciones y estilos en un mismo pedido.</p>`,
   ].join("");
 }
 
 export function kitDescription(spec: Pick<ListingCollection, "name" | "designs">, letter: string) {
   const style = STYLES.find((x) => x.letter === letter)!;
   return [
-    `<p><strong>La colección ${spec.name} completa, en un solo kit.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Una postal de cada diseño, por $30.000 en vez de $36.000.</p>`,
+    `<p><strong>La colección ${spec.name} completa, en una sola serie.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Una postal de cada diseño, por $30.000 en vez de $36.000.</p>`,
     `<p>Postales de 10 × 15 cm en cartulina opalina mate, sueltas y sin fajilla ni marco, para guardar, enmarcar o regalar. Estilo ${style.name}.</p>`,
   ].join("");
 }
@@ -325,7 +325,7 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
   if (!product) {
     // La galería del producto es la del Starter (la opción que abre escogida); cada opción trae sus fotos exactas.
     const gallery = listingPhotoIds(spec, letter, PACK_TIERS[0].code);
-    const name = `Pack mayorista de postales · ${spec.name} · ${style.name}`;
+    const name = `Surtido mayorista de postales · ${spec.name} · ${style.name}`;
     await createManualProduct(brandId, {
       externalId,
       name,
@@ -338,7 +338,7 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
       collectionIds: [packsCollectionId],
       images: gallery.map(driveImageUrl),
       hasVariants: true,
-      optionNames: ["Pack"],
+      optionNames: ["Surtido"],
       variants: PACK_TIERS.map((t) => {
         const portada = listingPhotoIds(spec, letter, t.code)[0];
         return {
