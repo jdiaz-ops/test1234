@@ -55,11 +55,11 @@ export function HeroSlides({ slides, background, textColor }: { slides: HeroSlid
           {slides.map((slide, i) => (
             <div key={i} className="relative aspect-[4/5] w-full shrink-0 snap-center" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${slides.length}`}>
               <StoreImage src={slide.imageUrl} alt={slide.title} className="object-cover" sizes="(min-width: 640px) 640px, 100vw" priority={i === 0} />
-              <div className="absolute inset-x-0 bottom-0 px-6 pb-7 pt-6 text-left" style={{ backgroundColor: `color-mix(in srgb, ${background} 94%, transparent)`, color: textColor }}>
-                <h2 className="font-display text-3xl font-semibold leading-tight">{slide.title}</h2>
-                {slide.text && <p className="mt-2 text-base leading-snug opacity-90">{slide.text}</p>}
+              <div className="absolute inset-x-0 bottom-0 flex h-[30%] flex-col justify-center px-5 py-2 text-left" style={{ backgroundColor: `color-mix(in srgb, ${background} 94%, transparent)`, color: textColor }}>
+                <h2 className="font-display text-2xl font-semibold leading-tight sm:text-3xl">{slide.title}</h2>
+                {slide.text && <p className="mt-1 line-clamp-2 text-sm leading-snug opacity-90 sm:text-base">{slide.text}</p>}
                 {slide.buttonText && slide.href && (
-                  <Link href={slide.href} className="mt-4 inline-block rounded-full bg-brand-button px-7 py-3 text-sm font-bold tracking-wide text-brand-button-text hover:opacity-90">
+                  <Link href={slide.href} className="mt-2.5 inline-block self-start rounded-full bg-brand-button px-6 py-2 text-sm font-bold tracking-wide text-brand-button-text hover:opacity-90">
                     {slide.buttonText}
                   </Link>
                 )}

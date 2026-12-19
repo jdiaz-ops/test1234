@@ -274,7 +274,7 @@ export async function applyPalmeraPortada(brandId: string) {
       },
     },
     ...(kits ? [{ type: "FEATURED_COLLECTION" as const, config: { collectionId: kits, title: "Kits de 6 postales", subtitle: "Una postal de cada diseño, por $30.000 en vez de $36.000.", background: "#4D5A1F", textColor: "#F5EDDA", hideKits: false } }] : []),
-    ...(todas ? [{ type: "FEATURED_COLLECTION" as const, config: { collectionId: todas, title: "Postales sueltas", subtitle: "$6.000 cada una. Escoge tu estilo.", background: "", textColor: "", hideKits: true } }] : []),
+    ...(todas ? [{ type: "FEATURED_COLLECTION" as const, config: { collectionId: todas, title: "Postales", subtitle: "$6.000 cada una. Escoge tu estilo.", background: "", textColor: "", hideKits: true } }] : []),
     {
       type: "CUSTOM_BLOCK",
       config: {
@@ -334,4 +334,25 @@ export async function applyPalmeraPortada(brandId: string) {
 /// 2026-12-19: PRIMERA10 solo sirve en la primera compra de cada correo.
 export async function applyPalmeraCodigoPrimeraCompra(brandId: string) {
   await prisma.storeDiscount.updateMany({ where: { brandId, code: PALMERA_PRIMERA_COMPRA }, data: { firstPurchaseOnly: true } });
+}
+
+/// 2026-12-19 (ajustes tras ver la portada en el celular): la franja de
+/// postales se llama «Postales» (sin «sueltas») y las fotos de las tarjetas
+/// se ajustan solas: las postales 2:3 completas, las demás como siempre.
+export async function applyPalmeraAjustesPortada(brandId: string) {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "FEATURED_COLLECTION" }, select: { id: true, config: true } });
+  for (const sec of sections) {
+    const config = sec.config as { title?: string };
+    if (config.title === "Postales sueltas") {
+      await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, title: "Postales" } as Prisma.InputJsonValue } });
+    }
+  }
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const config = { ...parsed, productListing: { ...parsed.productListing, imageFit: "auto" } } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
 }

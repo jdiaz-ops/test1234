@@ -307,7 +307,9 @@ const productListingSchema = withDefaults({
   /// recorta lo que sobre; "contain" muestra la foto completa, sin cortar ni
   /// estirar (con el fondo de la tienda en lo que sobre). Para fotos con
   /// texto abajo, como las postales de La Palmera Viajera (2:3 en marcos 4:5).
-  imageFit: z.enum(["cover", "contain"]).default("cover"),
+  /// "auto": completa solo si la foto es mucho más alta que el marco (como
+  /// las postales 2:3), y recortada parejo en las demás.
+  imageFit: z.enum(["cover", "contain", "auto"]).default("cover"),
   /// La burbuja de descuento sobre la foto: "20% OFF" (como Beauty
   /// Solution en Shopify), "-20%" o ninguna. Ver DiscountPill.
   discountBadge: z.enum(["percent-off", "minus", "hidden"]).default("percent-off"),

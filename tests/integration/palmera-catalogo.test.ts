@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -323,7 +323,7 @@ describe.skipIf(!hasDb)("Portada nueva", () => {
 
     const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
     const summary = sections.map((s) => [s.type, (s.config as { layout?: string; title?: string }).layout ?? (s.config as { title?: string }).title]);
-    expect(summary).toEqual([["CUSTOM_BLOCK", "hero"], ["FEATURED_COLLECTION", "Kits de 6 postales"], ["FEATURED_COLLECTION", "Postales sueltas"], ["CUSTOM_BLOCK", "tiles"], ["CUSTOM_BLOCK", "text"]]);
+    expect(summary).toEqual([["CUSTOM_BLOCK", "hero"], ["FEATURED_COLLECTION", "Kits de 6 postales"], ["FEATURED_COLLECTION", "Postales"], ["CUSTOM_BLOCK", "tiles"], ["CUSTOM_BLOCK", "text"]]);
     const hero = sections[0].config as { items: { imageUrl: string; link: string }[] };
     expect(hero.items).toHaveLength(3);
     expect(hero.items.map((i) => i.link)).toEqual(["/coleccion/virgenes-de-colombia", "/coleccion/santa-marta-clasica", "/coleccion/kits-de-6"]);
@@ -337,6 +337,12 @@ describe.skipIf(!hasDb)("Portada nueva", () => {
     expect(theme.announcementBar.messages.map((m) => m.text)).toContain("Envíos a todo el país");
     const code = await prisma.storeDiscount.findUniqueOrThrow({ where: { brandId_code: { brandId, code: "PRIMERA10" } } });
     expect([code.kind, Number(code.percent), code.active, code.firstPurchaseOnly]).toEqual(["PERCENT", 10, true, true]);
+
+    // Ajustes tras verla en el celular: título «Postales» (sin «sueltas») y fotos automáticas.
+    await prisma.storefrontSection.update({ where: { id: sections[2].id }, data: { config: { ...(sections[2].config as object), title: "Postales sueltas" } } });
+    await applyPalmeraAjustesPortada(brandId);
+    expect(((await prisma.storefrontSection.findUniqueOrThrow({ where: { id: sections[2].id } })).config as { title: string }).title).toBe("Postales");
+    expect(parseThemeConfig((await prisma.brandTheme.findUniqueOrThrow({ where: { brandId } })).publishedConfig).productListing.imageFit).toBe("auto");
 
     // Con las fotos ya copiadas a Marcolini, repetir el paso no las vuelve a enlazar a GitHub.
     await prisma.storefrontSection.updateMany({ where: { brandId, type: "CUSTOM_BLOCK" }, data: { config: { ...(sections[0].config as object), items: [{ imageUrl: "https://blob.test/a.webp", title: "x", text: "", buttonText: "", link: "" }] } } });
