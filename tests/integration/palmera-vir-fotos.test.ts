@@ -73,7 +73,7 @@ describe("fotos de la Colección 12 (VIR)", () => {
       expect(k.imageUrl).toBe(k.images[0].url);
     }
     // Packs: cada opción con su foto (la del Starter es también la del producto).
-    const packs = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-VIR-", endsWith: "-PACK" } }, include: { images: true, variants: { orderBy: { position: "asc" } } } });
+    const packs = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-VIR-", endsWith: "-PACK" } }, include: { images: { orderBy: { position: "asc" } }, variants: { orderBy: { position: "asc" } } } });
     expect(packs).toHaveLength(5);
     for (const pack of packs) {
       expect(pack.variants).toHaveLength(3);
