@@ -172,36 +172,59 @@ export type RehostResult = {
 
 export async function rehostImages(
   brandId: string,
-  options: { limit?: number; skip?: string[] } = {},
+  options: { limit?: number; skip?: string[]; /// Cuántas fotos se descargan y suben a la vez (por defecto 1).
+    concurrency?: number } = {},
   fetchImpl?: FetchLike,
 ): Promise<RehostResult> {
   const limit = Math.max(1, Math.min(10, options.limit ?? 6));
+  const concurrency = Math.max(1, Math.min(6, options.concurrency ?? 1));
   const exclude = new Set(options.skip ?? []);
   const pending = await findExternalImages(brandId, exclude);
   const saved: RehostResult["saved"] = [];
   const failed: RehostResult["failed"] = [];
+  const fail = (url: string, err: unknown) => {
+    const error = err instanceof Error ? err.message : "No se pudo copiar esta foto.";
+    console.error(`[fotos] ${url}:`, error);
+    failed.push({ url, error });
+    exclude.add(url);
+  };
 
-  for (const url of pending.slice(0, limit)) {
-    try {
-      const file = await downloadImage(url, "foto", fetchImpl, MAX_DOWNLOAD_BYTES);
-      const optimized = await optimizeImageUpload(file);
-      const newUrl = await uploadFile(optimized, `marcas/${brandId}/fotos`);
-      await prisma.$transaction([
-        prisma.productImage.updateMany({ where: { url, product: { brandId } }, data: { url: newUrl } }),
-        prisma.product.updateMany({ where: { brandId, imageUrl: url }, data: { imageUrl: newUrl } }),
-        prisma.productVariant.updateMany({ where: { imageUrl: url, product: { brandId } }, data: { imageUrl: newUrl } }),
-        prisma.$executeRaw`UPDATE "ProductVariant" SET "images" = array_replace("images", ${url}, ${newUrl}) WHERE ${url} = ANY("images") AND "productId" IN (SELECT "id" FROM "Product" WHERE "brandId" = ${brandId})`,
-        prisma.brandCollection.updateMany({ where: { brandId, imageUrl: url }, data: { imageUrl: newUrl } }),
-        prisma.brandCollection.updateMany({ where: { brandId, bannerUrl: url }, data: { bannerUrl: newUrl } }),
-        prisma.brandCollection.updateMany({ where: { brandId, bannerMobileUrl: url }, data: { bannerMobileUrl: newUrl } }),
-      ]);
-      await replaceInSectionsAndPages(brandId, url, newUrl);
-      saved.push({ url, newUrl });
-    } catch (err) {
-      const error = err instanceof Error ? err.message : "No se pudo copiar esta foto.";
-      console.error(`[fotos] ${url}:`, error);
-      failed.push({ url, error });
-      exclude.add(url);
+  const batch = pending.slice(0, limit);
+  for (let start = 0; start < batch.length; start += concurrency) {
+    // Lo lento (descargar, optimizar, subir) va en paralelo; los cambios en la
+    // base se aplican de a uno para no pisarse (las secciones comparten JSON).
+    const uploads = await Promise.all(
+      batch.slice(start, start + concurrency).map(async (url) => {
+        try {
+          const file = await downloadImage(url, "foto", fetchImpl, MAX_DOWNLOAD_BYTES);
+          const optimized = await optimizeImageUpload(file);
+          return { url, newUrl: await uploadFile(optimized, `marcas/${brandId}/fotos`) };
+        } catch (err) {
+          return { url, err };
+        }
+      }),
+    );
+    for (const up of uploads) {
+      if ("err" in up) {
+        fail(up.url, up.err);
+        continue;
+      }
+      const { url, newUrl } = up;
+      try {
+        await prisma.$transaction([
+          prisma.productImage.updateMany({ where: { url, product: { brandId } }, data: { url: newUrl } }),
+          prisma.product.updateMany({ where: { brandId, imageUrl: url }, data: { imageUrl: newUrl } }),
+          prisma.productVariant.updateMany({ where: { imageUrl: url, product: { brandId } }, data: { imageUrl: newUrl } }),
+          prisma.$executeRaw`UPDATE "ProductVariant" SET "images" = array_replace("images", ${url}, ${newUrl}) WHERE ${url} = ANY("images") AND "productId" IN (SELECT "id" FROM "Product" WHERE "brandId" = ${brandId})`,
+          prisma.brandCollection.updateMany({ where: { brandId, imageUrl: url }, data: { imageUrl: newUrl } }),
+          prisma.brandCollection.updateMany({ where: { brandId, bannerUrl: url }, data: { bannerUrl: newUrl } }),
+          prisma.brandCollection.updateMany({ where: { brandId, bannerMobileUrl: url }, data: { bannerMobileUrl: newUrl } }),
+        ]);
+        await replaceInSectionsAndPages(brandId, url, newUrl);
+        saved.push({ url, newUrl });
+      } catch (err) {
+        fail(url, err);
+      }
     }
   }
 

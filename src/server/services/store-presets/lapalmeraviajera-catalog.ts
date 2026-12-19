@@ -26,7 +26,17 @@ export const STYLES = [
 /// Los estilos que lleva una colección: por defecto los tres primeros (óleo,
 /// serigrafía y minimal); una colección puede traer más (`styles`).
 const DEFAULT_STYLES = ["A", "B", "C"];
-export const stylesOf = (spec: { styles?: string[] }) => STYLES.filter((s) => (spec.styles ?? DEFAULT_STYLES).includes(s.letter));
+/// Cada colección puede darle otro nombre (y otra descripción corta) a una
+/// letra: en Aves de la Sierra Nevada D es «Lámina de naturalista» y E «Papel
+/// recortado»; en Vírgenes de Colombia siguen Vitral y Retablo popular.
+type StyleOverrides = { styleNames?: Record<string, string>; styleLooks?: Record<string, string> };
+export const styleOf = (spec: StyleOverrides, letter: string): { letter: string; name: string } => {
+  const base = STYLES.find((s) => s.letter === letter);
+  if (!base) throw new Error(`Estilo inválido: ${letter}`);
+  return { letter, name: spec.styleNames?.[letter] ?? base.name };
+};
+export const stylesOf = (spec: { styles?: string[] } & StyleOverrides) =>
+  STYLES.filter((s) => (spec.styles ?? DEFAULT_STYLES).includes(s.letter)).map((s) => styleOf(spec, s.letter));
 
 export const KIT_PRICE = 30000;
 /// Lo que costarían las 6 postales sueltas ($6.000 × 6): va tachado junto al precio del kit.
@@ -42,6 +52,11 @@ export type CollectionSpec = {
   /// Letras de los estilos de la colección (por defecto A, B y C). A Óleo, B
   /// Serigrafía, C Minimal de línea, D Vitral, E Retablo popular.
   styles?: string[];
+  /// Nombre del estilo por letra, si esta colección lo llama distinto
+  /// ({ D: "Lámina de naturalista", E: "Papel recortado" }).
+  styleNames?: Record<string, string>;
+  /// Cómo se describe el estilo por letra en las descripciones (si cambia el nombre).
+  styleLooks?: Record<string, string>;
   /// 2 a 4 letras mayúsculas: SMC, TYE, AVE…
   prefix: string;
   name: string;
@@ -104,6 +119,16 @@ async function collectionBySlug(brandId: string, slug: string, name: string, _de
   );
 }
 
+/// La colección de las series de 6 (antes «kits-de-6»): la dirección nueva es
+/// series-de-6; si todavía no se renombró (paso 029) se usa la anterior.
+export async function seriesCollection(brandId: string) {
+  return (
+    (await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug: "series-de-6" } } })) ??
+    (await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug: "kits-de-6" } } })) ??
+    (await createBrandCollection(brandId, { name: "Series de 6" }))
+  );
+}
+
 /// Publica una colección completa. Se puede repetir sin duplicar nada. Los
 /// productos quedan ACTIVOS solo cuando tienen fotos en Marcolini (ver el
 /// paso de fotos); sin fotos quedan en borrador.
@@ -114,6 +139,8 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
 
   const collection = await collectionBySlug(brandId, spec.slug, spec.name, spec.description);
   const all = await collectionBySlug(brandId, "todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
+  // La pared de postales es la imagen de la colección (si todavía no tiene una).
+  if (spec.wall && !collection.imageUrl) await prisma.brandCollection.update({ where: { id: collection.id }, data: { imageUrl: driveImageUrl(spec.wall) } });
 
   let created = 0;
   const make = async (externalId: string, collectionIds: string[], data: ManualProductInput) => {
@@ -132,7 +159,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
       await make(`lpv-${spec.prefix}-${code}`, [collection.id, all.id], {
         name: `Postal ${design} · ${style.name}`,
         slug: slugify(`${design} ${style.name} ${spec.prefix}`),
-        description: `<p>Postal ilustrada de ${design}, en estilo ${style.name}. Vertical, de 10 × 15 cm, para guardar, enmarcar o regalar.</p>`,
+        description: `<p>Postal de ${design}, en estilo ${style.name}. Vertical, de 10 × 15 cm, para decorar, guardar o regalar.</p>`,
         price: POSTAL_PRICE,
         stock: spec.initialStock ?? 100,
         sku: `${spec.prefix}-${code}`,
@@ -166,7 +193,7 @@ export const postalExternalId = (prefix: string, letter: string, n: number) => (
 export const listingExternalId = (prefix: string, letter: string, code: string) => `lpv-${prefix}-${letter}-${code}`;
 const cop = (n: number) => `$${n.toLocaleString("es-CO")}`;
 
-export type ListingCollection = Pick<CollectionSpec, "prefix" | "name" | "slug" | "listingPhotos" | "wall"> & { designs?: string[] };
+export type ListingCollection = Pick<CollectionSpec, "prefix" | "name" | "slug" | "listingPhotos" | "wall" | "styleNames" | "styleLooks"> & { designs?: string[] };
 
 /// Fotos de un listado: las de la colección (4 ids) o, si no hay, la pared de postales.
 export function listingPhotoIds(spec: ListingCollection, letter: string, code: string): string[] {
@@ -174,10 +201,9 @@ export function listingPhotoIds(spec: ListingCollection, letter: string, code: s
 }
 
 export async function publishStyleListings(brandId: string, spec: ListingCollection, letter: string): Promise<number> {
-  const style = STYLES.find((s) => s.letter === letter);
-  if (!style) throw new Error(`Estilo inválido: ${letter}`);
+  const style = styleOf(spec, letter);
   const collection = await collectionBySlug(brandId, spec.slug, spec.name, "");
-  const kits = await collectionBySlug(brandId, "kits-de-6", "Series de 6", "La colección completa en una sola serie: seis postales del mismo estilo por $30.000.");
+  const kits = await seriesCollection(brandId);
   const packs = await collectionBySlug(brandId, "mayoristas", "Mayoristas", "Surtidos al por mayor para hoteles, hostales y tiendas.");
   const all = await collectionBySlug(brandId, "todas-las-postales", "Todas las postales", "Todas las postales de La Palmera Viajera, en sus tres estilos.");
   const postalIds = (
@@ -242,19 +268,19 @@ const STYLE_LOOK: Record<string, string> = {
 const names = (designs?: string[]) => (designs && designs.length === 6 ? `${designs.slice(0, 5).join(", ")} y ${designs[5]}` : "los 6 diseños de la colección");
 
 /// Descripción del producto de packs: precisa (cuánto trae cada opción y a cuánto sale cada postal) y pensada para que den ganas de pedir.
-export function packDescription(spec: Pick<ListingCollection, "name" | "designs">, letter: string) {
-  const style = STYLES.find((x) => x.letter === letter)!;
+export function packDescription(spec: Pick<ListingCollection, "name" | "designs" | "styleNames" | "styleLooks">, letter: string) {
+  const style = styleOf(spec, letter);
   return [
-    `<p><strong>Llena tu vitrina con ${spec.name}.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Cada surtido trae los 6 diseños en cantidades iguales, para que tu exhibidor luzca completo desde el primer día.</p>`,
+    `<p><strong>Llena tu vitrina con ${spec.name}.</strong> Seis diseños ${spec.styleLooks?.[letter] ?? STYLE_LOOK[letter]}: ${names(spec.designs)}. Cada surtido trae los 6 diseños en cantidades iguales, para que tu exhibidor luzca completo desde el primer día.</p>`,
     `<ul>${PACK_TIERS.map((t) => `<li><strong>Surtido de ${t.perDesign * 6} postales</strong>: ${t.perDesign} de cada diseño, a ${cop(t.price / (t.perDesign * 6))} c/u.${t.label === "Mayorista" ? " El mejor precio por postal." : t.label === "Starter" ? " Ideal para probar." : ""}</li>`).join("")}</ul>`,
     `<p>Postales de 10 × 15 cm en cartulina opalina mate, listas para exhibir, enmarcar o regalar. Vienen sueltas, sin fajilla ni marco. Estilo ${style.name}. Puedes combinar surtidos de distintas colecciones y estilos en un mismo pedido.</p>`,
   ].join("");
 }
 
-export function kitDescription(spec: Pick<ListingCollection, "name" | "designs">, letter: string) {
-  const style = STYLES.find((x) => x.letter === letter)!;
+export function kitDescription(spec: Pick<ListingCollection, "name" | "designs" | "styleNames" | "styleLooks">, letter: string) {
+  const style = styleOf(spec, letter);
   return [
-    `<p><strong>La colección ${spec.name} completa, en una sola serie.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Una postal de cada diseño, por $30.000 en vez de $36.000.</p>`,
+    `<p><strong>La colección ${spec.name} completa, en una sola serie.</strong> Seis diseños ${spec.styleLooks?.[letter] ?? STYLE_LOOK[letter]}: ${names(spec.designs)}. Una postal de cada diseño, por $30.000 en vez de $36.000.</p>`,
     `<p>Postales de 10 × 15 cm en cartulina opalina mate, sueltas y sin fajilla ni marco, para guardar, enmarcar o regalar. Estilo ${style.name}.</p>`,
   ].join("");
 }
@@ -311,7 +337,7 @@ export async function setPackPhotos(brandId: string, spec: ListingCollection, le
 /// una opción cambia el precio y la portada. La galería lleva las fotos
 /// comunes y las tres «Qué incluye», una por pack.
 async function publishStylePack(brandId: string, spec: ListingCollection, letter: string, packsCollectionId: string, postalIds: string[]): Promise<number> {
-  const style = STYLES.find((s) => s.letter === letter)!;
+  const style = styleOf(spec, letter);
   const externalId = packExternalId(spec.prefix, letter);
 
   // El sistema anterior: un producto por pack. Se borra si nadie lo compró; si tiene pedidos, queda oculto.
@@ -331,7 +357,7 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
     await createManualProduct(brandId, {
       externalId,
       name,
-      slug: slugify(name),
+      slug: slugify(`surtido mayorista de postales ${name}`),
       description: packDescription(spec, letter),
       largeDescription: true,
       price: PACK_TIERS[0].price,
@@ -380,7 +406,7 @@ export async function orderCollection(brandId: string, slug: string) {
   const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: collection.id }, select: { productId: true, product: { select: { externalId: true } } } });
   const letters = STYLES.map((s) => s.letter as string);
   // Orden de las colecciones (el del plan); las demás, al final.
-  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ", "VIR"];
+  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ", "VIR", "AVE"];
   const planIndex = (prefix: string) => (PLAN.includes(prefix) ? PLAN.indexOf(prefix) : PLAN.length);
   const rank = (externalId: string | null): number[] => {
     const kit = /^lpv-([A-Z]{2,4})-([A-E])-KIT$/.exec(externalId ?? "");

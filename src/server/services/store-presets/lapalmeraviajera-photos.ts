@@ -58,7 +58,7 @@ function photosFor(externalId: string): string[] {
   return [];
 }
 
-export async function importLaPalmeraPhotos(brandId: string, options: { skip?: string[] } = {}) {
+export async function importLaPalmeraPhotos(brandId: string, options: { skip?: string[]; limit?: number; concurrency?: number } = {}) {
   const brand = await prisma.brandProfile.findUniqueOrThrow({ where: { id: brandId }, select: { storefrontSlug: true } });
   if (brand.storefrontSlug !== SLUG) throw new Error("Esta plantilla es solo para la tienda lapalmeraviajera.");
 
@@ -88,7 +88,7 @@ export async function importLaPalmeraPhotos(brandId: string, options: { skip?: s
   await ownLogo(brandId);
 
   // 4) Copiar unas pocas fotos a Marcolini.
-  const result = await rehostImages(brandId, { limit: 4, skip: options.skip });
+  const result = await rehostImages(brandId, { limit: options.limit ?? 4, skip: options.skip, concurrency: options.concurrency });
   return { saved: result.saved.length, failed: result.failed.map((f) => f.url), remaining: result.remaining };
 }
 

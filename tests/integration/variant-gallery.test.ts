@@ -27,7 +27,7 @@ describe.skipIf(!hasDb)("fotos propias de cada variante", () => {
     expect((await read()).map((v) => v.images.length)).toEqual([2, 1]);
 
     const fakeFetch = async () => new Response(PNG, { status: 200, headers: { "content-type": "image/png" } });
-    const result = await rehostImages(brandId, { limit: 10 }, fakeFetch);
+    const result = await rehostImages(brandId, { limit: 10, concurrency: 3 }, fakeFetch);
     expect(result.saved).toHaveLength(3);
     const after = await read();
     expect(after.flatMap((v) => v.images).every((u) => u.startsWith("/uploads/marcas/"))).toBe(true);

@@ -76,7 +76,7 @@ Formato: **`{PREFIJO}-{ESTILO}{DISEÑO}`**
 
 ### Prefijos propuestos para el «Banco de ideas» (temas)
 
-Familia **Aves:** `AVS` Aves de la Sierra Nevada · `AVC` Aves emblemáticas de
+Familia **Aves:** `AVE` Aves de la Sierra Nevada (colección 21, publicada el 2026-12-19; el AVS de antes era solo una propuesta) · `AVC` Aves emblemáticas de
 Colombia · `CLB` Colibríes.
 Familia **Flores:** `ORQ` Orquídeas de Colombia · `FLX` Flores de exportación y
 silleta · `FLT` Flores tropicales · `ARB` Árbol Macondo y plantas de la Sierra ·

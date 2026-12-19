@@ -496,6 +496,7 @@ export const DATA_STEPS: DataStep[] = [
   ...NEW_COLLECTIONS.flatMap((spec): DataStep[] => [
     {
       id: `lapalmeraviajera:coleccion-${spec.prefix}-armar`,
+      independent: true,
       async run() {
         const brandId = await palmeraBrandId();
         if (!brandId) return "skip";
@@ -505,12 +506,14 @@ export const DATA_STEPS: DataStep[] = [
     },
     {
       id: `lapalmeraviajera:coleccion-${spec.prefix}-fotos`,
+      independent: true,
       async run({ deadline }) {
         const brandId = await palmeraBrandId();
         if (!brandId) return "skip";
         const skip: string[] = [];
         while (Date.now() < deadline) {
-          const result = await importLaPalmeraPhotos(brandId, { skip });
+          // 10 fotos por vuelta, 5 a la vez: una colección trae cientos y el copiado debe terminar en el mismo despliegue.
+          const result = await importLaPalmeraPhotos(brandId, { skip, limit: 10, concurrency: 5 });
           skip.push(...result.failed);
           if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
           if (result.saved === 0 && result.failed.length === 0) return "later";
@@ -520,6 +523,7 @@ export const DATA_STEPS: DataStep[] = [
     },
     {
       id: `lapalmeraviajera:coleccion-${spec.prefix}-publicar`,
+      independent: true,
       async run() {
         const brandId = await palmeraBrandId();
         if (!brandId) return "skip";
