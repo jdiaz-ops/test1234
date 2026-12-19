@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -310,6 +310,24 @@ describe.skipIf(!hasDb)("WhatsApp de la tienda", () => {
       expect(config.announcementBar.messages.filter((m) => m.link?.includes("wa.me/573134058607"))).toHaveLength(1);
       expect(config.announcementBar.messages.length).toBeLessThanOrEqual(4);
     }
+  });
+});
+
+describe.skipIf(!hasDb)("Banners de portada", () => {
+  it("deja 3 banners 16:9 sin texto ni botón, con su link, y no se duplica", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await applyPalmeraPortada(brandId);
+    await applyPalmeraBanners(brandId);
+    await applyPalmeraBanners(brandId);
+    const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
+    const heroes = sections.filter((s) => (s.config as { layout?: string }).layout === "hero");
+    expect(heroes).toHaveLength(1);
+    const items = (heroes[0].config as { items: { imageUrl: string; title: string; text: string; buttonText: string; link: string }[] }).items;
+    expect(items.map((i) => i.link)).toEqual(["/coleccion/virgenes-de-colombia", "/coleccion/santa-marta-clasica", "/coleccion/kits-de-6"]);
+    expect(items.every((i) => i.imageUrl.includes("banner-") && !i.text && !i.buttonText)).toBe(true);
+    expect(items.some((i) => i.imageUrl.includes("portada-"))).toBe(false);
   });
 });
 

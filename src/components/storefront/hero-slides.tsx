@@ -13,10 +13,11 @@ export type HeroSlide = {
   href: string | null;
 };
 
-/// Banner: una diapositiva sin título, texto ni botón es una imagen horizontal
-/// 16:9 con el texto y el botón ya dentro de la imagen; toda la imagen es el link.
+/// Banner: una diapositiva sin texto ni botón es una imagen horizontal 16:9 con
+/// el texto y el botón ya dentro de la imagen; toda la imagen es el link. El
+/// título no se pinta: solo sirve de texto alternativo (alt).
 export function isBannerSlide(slide: HeroSlide): boolean {
-  return !slide.title.trim() && !slide.text.trim() && !slide.buttonText.trim();
+  return !slide.text.trim() && !slide.buttonText.trim();
 }
 
 /// Carrusel de portada: imágenes verticales 4:5 que dejan libre el 30% de
@@ -25,6 +26,7 @@ export function isBannerSlide(slide: HeroSlide): boolean {
 /// solo cada 6 s (salvo con «reducir movimiento») y muestra «1 / 3» y puntos.
 /// Pedido del 2026-12-19, inspirado en Astral Ancestral.
 export function HeroSlides({ slides, background, textColor }: { slides: HeroSlide[]; background: string; textColor: string }) {
+  const wide = slides.length > 0 && slides.every(isBannerSlide);
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const paused = useRef(false);
@@ -43,12 +45,11 @@ export function HeroSlides({ slides, background, textColor }: { slides: HeroSlid
       if (!box || paused.current) return;
       const next = (Math.round(box.scrollLeft / box.clientWidth) + 1) % slides.length;
       box.scrollTo({ left: next * box.clientWidth, behavior: "smooth" });
-    }, 6000);
+    }, wide ? 5500 : 6000);
     return () => clearInterval(id);
-  }, [slides.length]);
+  }, [slides.length, wide]);
 
   if (slides.length === 0) return null;
-  const wide = slides.every(isBannerSlide);
   return (
     <section aria-roledescription="carrusel" aria-label="Portada" className={`mx-auto w-full ${wide ? "max-w-[1440px]" : "max-w-[640px]"}`}>
       <div className="relative">
@@ -64,10 +65,10 @@ export function HeroSlides({ slides, background, textColor }: { slides: HeroSlid
               <div key={i} className="relative aspect-[16/9] w-full shrink-0 snap-center" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${slides.length}`}>
                 {slide.href ? (
                   <Link href={slide.href} className="absolute inset-0 block">
-                    <StoreImage src={slide.imageUrl} alt={`Banner ${i + 1}`} className="object-cover" sizes="(min-width: 1440px) 1440px, 100vw" priority={i === 0} />
+                    <StoreImage src={slide.imageUrl} alt={slide.title || `Banner ${i + 1}`} className="object-cover" sizes="(min-width: 1440px) 1440px, 100vw" priority={i === 0} />
                   </Link>
                 ) : (
-                  <StoreImage src={slide.imageUrl} alt={`Banner ${i + 1}`} className="object-cover" sizes="(min-width: 1440px) 1440px, 100vw" priority={i === 0} />
+                  <StoreImage src={slide.imageUrl} alt={slide.title || `Banner ${i + 1}`} className="object-cover" sizes="(min-width: 1440px) 1440px, 100vw" priority={i === 0} />
                 )}
               </div>
             ) : (
@@ -86,7 +87,13 @@ export function HeroSlides({ slides, background, textColor }: { slides: HeroSlid
             ),
           )}
         </div>
-        {slides.length > 1 && (
+        {wide && slides.length > 1 && (
+          <>
+            <button type="button" onClick={() => goTo((index - 1 + slides.length) % slides.length)} aria-label="Banner anterior" className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-xl text-brand-ink shadow hover:bg-white md:flex">‹</button>
+            <button type="button" onClick={() => goTo((index + 1) % slides.length)} aria-label="Banner siguiente" className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-xl text-brand-ink shadow hover:bg-white md:flex">›</button>
+          </>
+        )}
+        {!wide && slides.length > 1 && (
           <span className="pointer-events-none absolute right-3 top-3 rounded-full px-3 py-1 text-xs font-bold tabular-nums" style={{ backgroundColor: `color-mix(in srgb, ${background} 90%, transparent)`, color: textColor }}>
             {index + 1} / {slides.length}
           </span>

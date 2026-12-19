@@ -20,14 +20,17 @@ describe("carrusel de portada", () => {
   });
   it("una diapositiva sin título, texto ni botón es un banner 16:9 que entero es el link", () => {
     const html = render([
-      { imageUrl: "/a.webp", title: "", text: "", buttonText: "", href: "/coleccion/kits-de-6" },
-      { imageUrl: "/b.webp", title: "", text: "", buttonText: "", href: null },
+      { imageUrl: "/a.webp", title: "Kits de 6 postales", text: "", buttonText: "", href: "/coleccion/kits-de-6" },
+      { imageUrl: "/b.webp", title: "Santa Marta Clásica", text: "", buttonText: "", href: null },
     ]);
     expect(html).toContain("aspect-[16/9]");
     expect(html).not.toContain("aspect-[4/5]");
     expect(html).toContain("max-w-[1440px]");
     expect(html).toContain('href="/coleccion/kits-de-6"');
     expect(html).not.toContain("<h2");
+    expect(html).toContain('alt="Kits de 6 postales"');
+    expect(html).toContain("Banner siguiente");
+    expect(html).not.toContain("1 / 2");
   });
   it("sin imágenes no pinta nada", () => {
     expect(render([])).toBe("");

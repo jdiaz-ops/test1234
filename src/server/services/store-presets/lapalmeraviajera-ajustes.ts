@@ -385,3 +385,20 @@ export async function applyPalmeraOcultarWhatsapp(brandId: string) {
     await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
   }
 }
+
+/// 2026-12-19: el carrusel de portada pasa a 3 banners horizontales 16:9 con el
+/// texto y el botón dentro de la imagen (imagenes-home/banner-*.jpg en la rama
+/// fotos-vir-canva). Sustituye las fotos verticales portada-*.jpg.
+export const PALMERA_BANNERS = [
+  { file: "banner-1-virgenes.jpg", title: "Vírgenes de Colombia", link: "/coleccion/virgenes-de-colombia" },
+  { file: "banner-2-santa-marta.jpg", title: "Santa Marta Clásica", link: "/coleccion/santa-marta-clasica" },
+  { file: "banner-3-kits.jpg", title: "Kits de 6 postales", link: "/coleccion/kits-de-6" },
+] as const;
+export async function applyPalmeraBanners(brandId: string) {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" }, select: { id: true, config: true } });
+  const hero = sections.find((sec) => (sec.config as { layout?: string } | null)?.layout === "hero");
+  if (!hero) return;
+  const config = hero.config as Record<string, unknown>;
+  const items = PALMERA_BANNERS.map((b) => ({ imageUrl: `${HOME_RAW}/${b.file}`, title: b.title, text: "", buttonText: "", link: b.link }));
+  await prisma.storefrontSection.update({ where: { id: hero.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
+}
