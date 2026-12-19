@@ -544,7 +544,10 @@ export const DATA_STEPS: DataStep[] = [
         const brandId = await palmeraBrandId();
         if (!brandId) return "skip";
         const skip: string[] = [];
-        while (Date.now() < deadline) {
+        // Como mucho 4 minutos por colección en cada corrida: así las colecciones que siguen también se crean y
+        // el copiado avanza en todas, en vez de que una sola se coma todo el tiempo.
+        const stopAt = Math.min(deadline, Date.now() + 4 * 60_000);
+        while (Date.now() < stopAt) {
           // 12 fotos por vuelta, 4 a la vez: una colección trae cientos y el copiado debe terminar en el mismo despliegue.
           const result = await importLaPalmeraPhotos(brandId, { skip, limit: 12, concurrency: 4 });
           skip.push(...result.failed);
