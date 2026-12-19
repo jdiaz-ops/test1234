@@ -176,8 +176,8 @@ export async function rehostImages(
     concurrency?: number } = {},
   fetchImpl?: FetchLike,
 ): Promise<RehostResult> {
-  const limit = Math.max(1, Math.min(10, options.limit ?? 6));
-  const concurrency = Math.max(1, Math.min(6, options.concurrency ?? 1));
+  const limit = Math.max(1, Math.min(24, options.limit ?? 6));
+  const concurrency = Math.max(1, Math.min(8, options.concurrency ?? 1));
   const exclude = new Set(options.skip ?? []);
   const pending = await findExternalImages(brandId, exclude);
   const saved: RehostResult["saved"] = [];
