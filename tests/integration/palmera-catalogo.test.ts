@@ -484,11 +484,11 @@ describe.skipIf(!hasDb)("Imágenes nuevas del vocabulario", () => {
     expect(items[0].imageUrl).toContain("banner-1");
 
     const kit = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-C-KIT" }, include: { images: { orderBy: { position: "asc" } } } });
-    expect(kit.images).toHaveLength(4);
+    expect(kit.images).toHaveLength(11);
     expect(kit.images[1].url).toContain("imagenes-vocabulario/vir/VIR-C-KIT-2.png");
     expect(kit.images[0].url).toContain("fotos-vir/VIR-C-KIT-1.png");
     const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-E-PACK" }, include: { variants: { orderBy: { position: "asc" } }, images: { orderBy: { position: "asc" } } } });
-    expect(pack.variants.map((v) => v.images)).toEqual(["P36", "P72", "P144"].map((t) => [expect.stringContaining(`imagenes-vocabulario/vir/VIR-E-${t}.png`)]));
+    expect(pack.variants.map((v) => v.images[0])).toEqual(["P36", "P72", "P144"].map((t) => expect.stringContaining(`imagenes-vocabulario/vir/VIR-E-${t}.png`)));
     expect(pack.images[0].url).toContain("VIR-E-P36.png");
     expect(pack.imageUrl).toContain("imagenes-vocabulario/vir/VIR-E-P36.png");
 

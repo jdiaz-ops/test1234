@@ -665,3 +665,33 @@ export async function applyPalmeraSurtidosPorNumero(brandId: string, collections
   }
   await applyPalmeraDescripciones(brandId, collections);
 }
+
+/// 2026-12-20: las fotos de apoyo de Vírgenes de Colombia (rama fotos-vir-canva,
+/// carpeta fotos-vir/) llegaron después. Se agregan al final de lo que ya hay:
+/// cada postal (de 1 a 6 fotos), cada serie (de 4 a 11) y cada tamaño de surtido
+/// (de 1 a 10, también en la galería del producto). Solo si todavía tienen las
+/// fotos de antes, así que se puede repetir sin duplicar. El copiado a
+/// Marcolini lo hace el paso de fotos.
+export async function applyPalmeraFotosApoyoVirgenes(brandId: string, spec: { photos?: Record<string, string[]>; listingPhotos?: Record<string, string[]> }) {
+  const append = async (productId: string, current: number, urls: string[]) => {
+    if (urls.length === 0) return;
+    await prisma.productImage.createMany({ data: urls.map((url, i) => ({ productId, url, position: current + i })) });
+  };
+  for (const [code, urls] of Object.entries(spec.photos ?? {})) {
+    const p = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-VIR-${code}` }, select: { id: true, _count: { select: { images: true } } } });
+    if (p && p._count.images === 1) await append(p.id, 1, urls.slice(1));
+  }
+  for (const letter of ["A", "B", "C", "D", "E"]) {
+    const kit = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-VIR-${letter}-KIT` }, select: { id: true, _count: { select: { images: true } } } });
+    const kitUrls = spec.listingPhotos?.[`${letter}-KIT`] ?? [];
+    if (kit && kit._count.images === 4) await append(kit.id, 4, kitUrls.slice(4));
+    const pack = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-VIR-${letter}-PACK` }, select: { id: true, _count: { select: { images: true } }, variants: { select: { id: true, sku: true, images: true } } } });
+    if (!pack) continue;
+    for (const tier of ["P36", "P72", "P144"]) {
+      const urls = spec.listingPhotos?.[`${letter}-${tier}`] ?? [];
+      const variant = pack.variants.find((v) => v.sku === `VIR-${letter}-${tier}`);
+      if (variant && variant.images.length === 1) await prisma.productVariant.update({ where: { id: variant.id }, data: { images: [...variant.images, ...urls.slice(1)] } });
+      if (tier === "P36" && pack._count.images === 1) await append(pack.id, 1, urls.slice(1));
+    }
+  }
+}

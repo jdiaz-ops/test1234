@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -489,6 +489,26 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       await applyPalmeraSurtidosPorNumero(brandId, [SMC_COLLECTION, ...NEW_COLLECTIONS]);
       return "done";
+    },
+  },
+  {
+    // Fotos de apoyo de Vírgenes de Colombia (postales 1→6, series 4→11, surtidos 1→10) y su copiado a Marcolini.
+    id: "lapalmeraviajera:033-fotos-de-apoyo-virgenes",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      const spec = NEW_COLLECTIONS.find((c) => c.prefix === "VIR");
+      if (!spec) return "skip";
+      await applyPalmeraFotosApoyoVirgenes(brandId, spec);
+      const skip: string[] = [];
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip, limit: 10, concurrency: 5 });
+        skip.push(...result.failed);
+        if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
+        if (result.saved === 0 && result.failed.length === 0) return "later";
+      }
+      return "later";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

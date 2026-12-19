@@ -130,3 +130,60 @@ describe("colección 22: Aves emblemáticas de Colombia (AVC)", () => {
     expect(visible).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|ilustr|curada|exclusiva|premium|influencer/i);
   });
 });
+
+const animales = ["FAN", "FAG", "FAR"].map((p) => NEW_COLLECTIONS.find((c) => c.prefix === p)!);
+
+describe("colecciones 23, 24 y 25: animales de Colombia (FAN, FAG, FAR)", () => {
+  it("cada una trae 5 estilos, 6 diseños con su frase, y 5 fotos de apoyo por postal (sin «Regalo»)", () => {
+    expect(animales.map((c) => [c.prefix, c.name, c.slug, c.group, c.kind])).toEqual([
+      ["FAN", "Mamíferos de Colombia", "mamiferos-de-colombia", "Animales", "tema"],
+      ["FAG", "Vida de agua dulce y mar de Colombia", "vida-de-agua-dulce-y-mar-de-colombia", "Animales", "tema"],
+      ["FAR", "Reptiles y anfibios de Colombia", "reptiles-y-anfibios-de-colombia", "Animales", "tema"],
+    ]);
+    for (const c of animales) {
+      expect(stylesOf(c).map((s) => s.name)).toEqual(["Óleo", "Serigrafía", "Minimal de línea", "Lámina de naturalista", "Papel recortado"]);
+      expect(c.designs).toHaveLength(6);
+      expect(c.designNotes).toHaveLength(6);
+      expect(Object.keys(c.photos!)).toHaveLength(30);
+      expect(c.photos!.E6).toHaveLength(6); // la postal + 5 fotos
+      expect(c.photos!.E6[0]).toContain(`/fotos-${c.prefix.toLowerCase()}/postales/${c.prefix}-E6.png`);
+      expect(JSON.stringify(c.photos)).not.toMatch(/Regalo/);
+      expect(c.listingPhotos!["C-KIT"]).toHaveLength(11);
+      expect(c.listingPhotos!["C-P72"]).toHaveLength(10);
+      const publico = { n: c.name, d: c.description, ds: c.designs, nt: c.designNotes };
+      expect(JSON.stringify(publico)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer|mini p/i);
+    }
+    expect(animales[0].designs).toEqual(["Oso de anteojos", "Jaguar", "Perezoso", "Tití cabeciblanco", "Danta de montaña", "Tigrillo"]);
+    expect(animales[1].designs).toEqual(["Delfín rosado", "Manatí", "Nutria gigante", "Tortuga carey", "Ballena jorobada", "Tiburón ballena"]);
+    expect(animales[2].designs).toEqual(["Rana dorada venenosa", "Anaconda verde", "Iguana verde", "Caimán aguja", "Tortuga charapa", "Rana de cristal"]);
+  });
+
+  it.skipIf(!hasDb)("publican 3 × (30 postales + 5 series + 5 surtidos) y salen en Temas → Animales", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    for (const c of animales) expect((await publishCollectionSpec(brandId, c)).products).toBe(40);
+    for (const c of animales) {
+      const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: `lpv-${c.prefix}-` } }, include: { variants: { orderBy: { position: "asc" } } } });
+      const postales = products.filter((p) => /^lpv-[A-Z]{3}-[A-E][1-6]$/.test(p.externalId!));
+      expect(postales).toHaveLength(30);
+      expect(postales.every((p) => Number(p.price) === 6000 && p.stock === 100)).toBe(true);
+      expect(postales.find((p) => p.sku === `${c.prefix}-D3`)!.name).toBe(`Postal ${c.designs[2]} · Lámina de naturalista`);
+      expect(postales.find((p) => p.sku === `${c.prefix}-E6`)!.description).toContain(c.designNotes![5]);
+      expect(postales.find((p) => p.sku === `${c.prefix}-A1`)!.attributes).toMatchObject({ Tema: "Animales", Colección: c.name });
+      const series = products.filter((p) => /-KIT$/.test(p.externalId!));
+      expect(series).toHaveLength(5);
+      expect(series.every((p) => Number(p.price) === 30000 && Number(p.compareAtPrice) === 36000 && p.name.startsWith("Serie de 6 postales · "))).toBe(true);
+      const surtidos = products.filter((p) => /-PACK$/.test(p.externalId!));
+      expect(surtidos).toHaveLength(5);
+      expect(surtidos.every((p) => p.variants.map((v) => Number(v.price)).join() === "90000,165600,302400")).toBe(true);
+      const visible = JSON.stringify(products.map((p) => [p.name, p.description, p.optionNames, p.attributes, p.variants.map((v) => v.option1Value), p.slug]));
+      expect(visible).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|ilustr|curada|exclusiva|premium|influencer/i);
+    }
+    const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
+    expect(temas.children.find((n) => n.label === "Animales")!.children.map((n) => n.label)).toEqual(animales.map((c) => c.name));
+    expect(await prisma.product.count({ where: { brandId, externalId: { in: animales.flatMap((c) => [1, 2, 3, 4, 5, 6].map((n) => `lpv-${c.prefix}-A${n}`)) } } })).toBe(18);
+  });
+});

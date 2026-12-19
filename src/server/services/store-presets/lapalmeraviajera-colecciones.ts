@@ -13,15 +13,29 @@ import type { CollectionSpec } from "@/server/services/store-presets/lapalmeravi
 /// rama se borra cuando ya están copiadas, así que no se usa para mostrar nada.
 const VIR_RAW = "https://raw.githubusercontent.com/jdiaz-ops/test1234/fotos-vir-canva/fotos-vir";
 const VIR_STYLES = ["A", "B", "C", "D", "E"];
+const VIR_STYLE_FOLDER: Record<string, string> = { A: "Óleo", B: "Serigrafía", C: "Minimal", D: "Vitral", E: "Retablo popular" };
+const VIR_FOTOS_APOYO = ["Portada", "Frente y reverso", "Medidas", "Escritorio", "Repisa"];
+const virUrl = (path: string) => `${VIR_RAW}/${path.split("/").map(encodeURIComponent).join("/")}`;
+const virPared = virUrl("4 Pared de la coleccion/VIR-A pared de postales.jpg");
+/// Postal: la postal con su etiqueta y 5 fotos de apoyo (1 portada, 2 frente y reverso, 3 medidas, 4 escritorio, 5 repisa).
 const virPhotos = Object.fromEntries(
-  VIR_STYLES.flatMap((s) => [1, 2, 3, 4, 5, 6].map((n) => [`${s}${n}`, [`${VIR_RAW}/postales/VIR-${s}${n}.png`]])),
+  VIR_STYLES.flatMap((s) =>
+    [1, 2, 3, 4, 5, 6].map((n) => [
+      `${s}${n}`,
+      [`${VIR_RAW}/postales/VIR-${s}${n}.png`, ...VIR_FOTOS_APOYO.map((f, i) => virUrl(`1 Postales sueltas/VIR-${s}${n}/VIR-${s}${n} foto ${i + 1} ${f}.jpg`))],
+    ]),
+  ),
 );
-/// Kit: 4 fotos (portada, qué incluye, frente y reverso, escritorio). Pack: 1 foto por tamaño.
+/// Serie: 4 fotos + la pared + las 6 portadas. Surtido: la imagen del tamaño + frente y reverso y escritorio de la serie + la pared + las 6 portadas.
 const virListingPhotos = Object.fromEntries(
-  VIR_STYLES.flatMap((s) => [
-    [`${s}-KIT`, [1, 2, 3, 4].map((n) => `${VIR_RAW}/VIR-${s}-KIT-${n}.png`)],
-    ...["P36", "P72", "P144"].map((t) => [`${s}-${t}`, [`${VIR_RAW}/VIR-${s}-${t}.png`]]),
-  ]),
+  VIR_STYLES.flatMap((s) => {
+    const portadas = [1, 2, 3, 4, 5, 6].map((n) => virUrl(`2 Series de 6/VIR-${s} Serie ${VIR_STYLE_FOLDER[s]}/VIR-${s}${n} portada.jpg`));
+    const kit = [1, 2, 3, 4].map((n) => `${VIR_RAW}/VIR-${s}-KIT-${n}.png`);
+    return [
+      [`${s}-KIT`, [...kit, virPared, ...portadas]],
+      ...["P36", "P72", "P144"].map((t) => [`${s}-${t}`, [`${VIR_RAW}/VIR-${s}-${t}.png`, kit[2], kit[3], virPared, ...portadas]]),
+    ];
+  }),
 );
 
 /// Fotos que viven en el repo (rama fotos-vir-canva) con la estructura de las
@@ -39,12 +53,12 @@ const BIRD_TAMANOS = [
   { code: "P72", file: "S72 Surtido Tienda 72 postales" },
   { code: "P144", file: "S144 Surtido Mayorista 144 postales" },
 ];
-function repoPhotos(prefix: string) {
+function repoPhotos(prefix: string, fotos: string[] = BIRD_FOTOS) {
   const url = (path: string) => `${REPO_RAW}/fotos-${prefix.toLowerCase()}/${path.split("/").map(encodeURIComponent).join("/")}`;
   const pared = url(`4 Pared de la coleccion/${prefix}-A pared de postales.jpg`);
   const photos = Object.fromEntries(
     BIRD_STYLES.flatMap((l) =>
-      [1, 2, 3, 4, 5, 6].map((n) => [`${l}${n}`, [url(`postales/${prefix}-${l}${n}.png`), ...BIRD_FOTOS.map((f, i) => url(`1 Postales sueltas/${prefix}-${l}${n}/${prefix}-${l}${n} foto ${i + 1} ${f}.jpg`))]]),
+      [1, 2, 3, 4, 5, 6].map((n) => [`${l}${n}`, [url(`postales/${prefix}-${l}${n}.png`), ...fotos.map((f, i) => url(`1 Postales sueltas/${prefix}-${l}${n}/${prefix}-${l}${n} foto ${i + 1} ${f}.jpg`))]]),
     ),
   );
   const listingPhotos = Object.fromEntries(
@@ -67,6 +81,29 @@ const BIRD_STYLE_LOOKS = {
 };
 const ave = repoPhotos("AVE");
 const avc = repoPhotos("AVC");
+/// Las colecciones de animales (23 a 25) ya no llevan la foto 6 «Regalo»: 5 fotos por postal.
+const ANIMAL_FOTOS = BIRD_FOTOS.slice(0, 5);
+const fan = repoPhotos("FAN", ANIMAL_FOTOS);
+const fag = repoPhotos("FAG", ANIMAL_FOTOS);
+const far = repoPhotos("FAR", ANIMAL_FOTOS);
+const ANIMAL_STYLE_LOOKS = { A: "pintadas al óleo, con colores profundos y mucha luz", ...BIRD_STYLE_LOOKS };
+const animalCollection = (c: { prefix: string; name: string; slug: string; description: string; designs: string[]; designNotes: string[]; photos: ReturnType<typeof repoPhotos> }): CollectionSpec => ({
+  prefix: c.prefix,
+  name: c.name,
+  slug: c.slug,
+  kind: "tema",
+  group: "Animales",
+  description: c.description,
+  designs: c.designs,
+  designNotes: c.designNotes,
+  styles: BIRD_STYLES,
+  styleNames: BIRD_STYLE_NAMES,
+  styleLooks: ANIMAL_STYLE_LOOKS,
+  photos: c.photos.photos,
+  listingPhotos: c.photos.listingPhotos,
+  wall: c.photos.wall,
+  initialStock: 100,
+});
 
 export const NEW_COLLECTIONS: CollectionSpec[] = [
   {
@@ -82,6 +119,7 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     styles: VIR_STYLES,
     photos: virPhotos,
     listingPhotos: virListingPhotos,
+    wall: virPared,
     initialStock: 100,
   },
   {
@@ -128,4 +166,26 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     wall: avc.wall,
     initialStock: 100,
   },
+  // Colecciones 23, 24 y 25 (pedido del 2026-12-20): animales de Colombia, grupo Animales, mismos 5 estilos que las aves.
+  animalCollection({
+    prefix: "FAN", name: "Mamíferos de Colombia", slug: "mamiferos-de-colombia",
+    description: "Seis mamíferos de Colombia, del oso de anteojos al tigrillo, en cinco estilos.",
+    designs: ["Oso de anteojos", "Jaguar", "Perezoso", "Tití cabeciblanco", "Danta de montaña", "Tigrillo"],
+    designNotes: ["Un oso de anteojos de los Andes.", "Un jaguar de la Amazonía.", "Un perezoso del bosque tropical.", "Un tití cabeciblanco del Caribe colombiano.", "Una danta de montaña del páramo.", "Un tigrillo del bosque húmedo."],
+    photos: fan,
+  }),
+  animalCollection({
+    prefix: "FAG", name: "Vida de agua dulce y mar de Colombia", slug: "vida-de-agua-dulce-y-mar-de-colombia",
+    description: "Seis animales de los ríos y los mares de Colombia, del delfín rosado al tiburón ballena, en cinco estilos.",
+    designs: ["Delfín rosado", "Manatí", "Nutria gigante", "Tortuga carey", "Ballena jorobada", "Tiburón ballena"],
+    designNotes: ["Un delfín rosado de la Amazonía.", "Un manatí del río Magdalena.", "Una nutria gigante de la Orinoquía.", "Una tortuga carey del Caribe.", "Una ballena jorobada del Pacífico.", "Un tiburón ballena del mar Caribe."],
+    photos: fag,
+  }),
+  animalCollection({
+    prefix: "FAR", name: "Reptiles y anfibios de Colombia", slug: "reptiles-y-anfibios-de-colombia",
+    description: "Seis reptiles y anfibios de Colombia, de la rana dorada venenosa a la rana de cristal, en cinco estilos.",
+    designs: ["Rana dorada venenosa", "Anaconda verde", "Iguana verde", "Caimán aguja", "Tortuga charapa", "Rana de cristal"],
+    designNotes: ["Una rana dorada venenosa del Pacífico.", "Una anaconda verde de la Orinoquía.", "Una iguana verde del Caribe.", "Un caimán aguja del río Magdalena.", "Una tortuga charapa de la Amazonía.", "Una rana de cristal del bosque de nubes."],
+    photos: far,
+  }),
 ];

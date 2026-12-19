@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 /// migraciones. Nunca hace fallar el build: lo que no alcance a terminar se
 /// reintenta en el cron diario.
 async function main() {
-  const reports = await runDataSteps(DATA_STEPS, { budgetMs: 8 * 60_000 });
+  const reports = await runDataSteps(DATA_STEPS, { budgetMs: 15 * 60_000 });
   for (const r of reports) console.log(`[data-steps] ${r.id}: ${r.result}${r.error ? ` (${r.error})` : ""}`);
   if (reports.length === 0) console.log("[data-steps] nada pendiente");
 }
