@@ -336,7 +336,7 @@ describe.skipIf(!hasDb)("Portada nueva", () => {
     expect(theme.header.desktop.logoPosition).toBe("center");
     expect(theme.announcementBar.messages.map((m) => m.text)).toContain("Envíos a todo el país");
     const code = await prisma.storeDiscount.findUniqueOrThrow({ where: { brandId_code: { brandId, code: "PRIMERA10" } } });
-    expect([code.kind, Number(code.percent), code.active]).toEqual(["PERCENT", 10, true]);
+    expect([code.kind, Number(code.percent), code.active, code.firstPurchaseOnly]).toEqual(["PERCENT", 10, true, true]);
 
     // Con las fotos ya copiadas a Marcolini, repetir el paso no las vuelve a enlazar a GitHub.
     await prisma.storefrontSection.updateMany({ where: { brandId, type: "CUSTOM_BLOCK" }, data: { config: { ...(sections[0].config as object), items: [{ imageUrl: "https://blob.test/a.webp", title: "x", text: "", buttonText: "", link: "" }] } } });

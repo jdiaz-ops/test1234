@@ -1467,6 +1467,9 @@ model StoreDiscount {
   endsAt   DateTime?
   /// Pausado = false: no sirve aunque esté en fechas.
   active   Boolean   @default(true)
+  /// Solo para quien nunca ha comprado en la tienda (por su correo): sin
+  /// pedidos pagados ni compras importadas. Ver checkFirstPurchase.
+  firstPurchaseOnly Boolean @default(false)
 
   orders    StoreOrder[]
   createdAt DateTime     @default(now())

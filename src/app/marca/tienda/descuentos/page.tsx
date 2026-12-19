@@ -26,6 +26,7 @@ export default async function TiendaDescuentosPage() {
           percent: d.percent != null ? Number(d.percent) : null,
           amount: d.amountCents != null ? d.amountCents / 100 : null,
           maxUses: d.maxUses,
+          firstPurchaseOnly: d.firstPurchaseOnly,
           uses: d.uses,
           startsOn: colombiaDay(d.startsAt),
           endsOn: colombiaDay(d.endsAt),

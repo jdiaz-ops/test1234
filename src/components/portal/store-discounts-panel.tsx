@@ -15,6 +15,7 @@ export type DiscountRow = {
   /// En pesos.
   amount: number | null;
   maxUses: number | null;
+  firstPurchaseOnly: boolean;
   uses: number;
   /// "2026-12-31" (día de Colombia) o null.
   startsOn: string | null;
@@ -72,6 +73,7 @@ type Draft = {
   percent: string;
   amount: string;
   maxUses: string;
+  firstPurchaseOnly: boolean;
   startsOn: string;
   endsOn: string;
   active: boolean;
@@ -83,6 +85,7 @@ const emptyDraft = (): Draft => ({
   percent: "",
   amount: "",
   maxUses: "",
+  firstPurchaseOnly: false,
   startsOn: "",
   endsOn: "",
   active: true,
@@ -94,6 +97,7 @@ const draftOf = (d: DiscountRow): Draft => ({
   percent: d.percent != null ? String(d.percent) : "",
   amount: d.amount != null ? String(d.amount) : "",
   maxUses: d.maxUses != null ? String(d.maxUses) : "",
+  firstPurchaseOnly: d.firstPurchaseOnly,
   startsOn: d.startsOn ?? "",
   endsOn: d.endsOn ?? "",
   active: d.active,
@@ -143,6 +147,7 @@ export function StoreDiscountsPanel({ discounts }: { discounts: DiscountRow[] })
       startsOn: draft.startsOn || null,
       endsOn: draft.endsOn || null,
       active: draft.active,
+      firstPurchaseOnly: draft.firstPurchaseOnly,
     };
     try {
       if (editing === "new") await request("/api/marca/tienda/descuentos", "POST", body);
@@ -308,6 +313,15 @@ export function StoreDiscountsPanel({ discounts }: { discounts: DiscountRow[] })
       <p className="text-xs text-brand-ink-soft -mt-3">
         Sin fechas, sirve desde ya y no vence. «Hasta» incluye todo ese día (hora de Colombia).
       </p>
+      <label className="flex items-start gap-2 text-sm text-brand-ink max-w-2xl">
+        <input type="checkbox" checked={draft.firstPurchaseOnly} onChange={(e) => set("firstPurchaseOnly", e.target.checked)} className="mt-1" />
+        <span>
+          Solo para la primera compra
+          <span className="block text-xs text-brand-ink-soft">
+            Sirve únicamente si ese correo nunca ha comprado en tu tienda (ni tiene compras importadas).
+          </span>
+        </span>
+      </label>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex flex-wrap items-center gap-2">
@@ -369,7 +383,10 @@ export function StoreDiscountsPanel({ discounts }: { discounts: DiscountRow[] })
             <tbody>
               {discounts.map((d) => (
                 <tr key={d.id} className="border-b border-brand-line last:border-0">
-                  <td className="px-4 py-3 font-mono font-medium text-brand-ink">{d.code}</td>
+                  <td className="px-4 py-3 font-mono font-medium text-brand-ink">
+                    {d.code}
+                    {d.firstPurchaseOnly && <span className="ml-2 rounded-md bg-brand-accent-soft px-1.5 py-0.5 font-sans text-[10px] font-medium text-brand-accent">1.ª compra</span>}
+                  </td>
                   <td className="px-3 py-3 text-brand-ink">{discountValueLabel(d)}</td>
                   <td className="px-3 py-3 text-brand-ink tabular-nums">
                     {d.maxUses != null ? `${d.uses} de ${d.maxUses}` : d.uses}

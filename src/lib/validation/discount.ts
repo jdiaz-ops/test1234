@@ -10,4 +10,5 @@ export const discountSchema = z.object({
   startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida").nullable().optional(),
   endsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida").nullable().optional(),
   active: z.boolean(),
+  firstPurchaseOnly: z.boolean().optional(),
 });

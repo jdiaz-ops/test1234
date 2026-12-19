@@ -42,7 +42,7 @@ export async function POST(
   }
 
   try {
-    const result = await previewDiscountCode(brand.id, parsed.data.code);
+    const result = await previewDiscountCode(brand.id, parsed.data.code, parsed.data.email);
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     if (err instanceof StoreOrderError) {

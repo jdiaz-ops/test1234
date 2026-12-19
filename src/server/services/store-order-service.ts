@@ -32,7 +32,7 @@ import {
 } from "@/server/services/shipping-zone-service";
 import { ensureStoreCustomerExists } from "@/server/services/store-customer-service";
 import { createStoreSaleFeeForOrder, reverseStoreSaleFee } from "@/server/services/store-sale-fee-service";
-import { DiscountError, checkDiscountUses, usableStoreDiscount } from "@/server/services/discount-service";
+import { checkFirstPurchase, DiscountError, checkDiscountUses, usableStoreDiscount } from "@/server/services/discount-service";
 import {
   taxIncluded,
   orderTotal,
@@ -305,8 +305,18 @@ async function resolveDiscountCode(brandId: string, rawCode: string) {
 /// Valida un código sin crear nada — se usa para mostrar el descuento en
 /// vivo en el checkout antes de confirmar el pedido. `discountPercent`
 /// (con un %), `discountAmount` (monto fijo, en pesos) o `freeShipping`.
-export async function previewDiscountCode(brandId: string, rawCode: string) {
+export async function previewDiscountCode(brandId: string, rawCode: string, buyerEmail?: string | null) {
   const resolved = await resolveDiscountCode(brandId, rawCode);
+  // Código de primera compra: con el correo a la vista se avisa de una vez; sin
+  // él se valida al crear el pedido.
+  if (resolved.storeDiscount?.firstPurchaseOnly && buyerEmail?.trim()) {
+    try {
+      await checkFirstPurchase(prisma, brandId, resolved.storeDiscount, buyerEmail);
+    } catch (err) {
+      if (err instanceof DiscountError) throw new StoreOrderError(err.message);
+      throw err;
+    }
+  }
   return {
     kind: resolved.kind,
     ...(resolved.kind === "PERCENT" ? { discountPercent: resolved.percent ?? 0 } : {}),
@@ -522,6 +532,14 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
     const resolved = await resolveDiscountCode(brand.id, input.discountCode);
     discountCode = input.discountCode.trim().toUpperCase();
     storeDiscount = resolved.storeDiscount;
+    if (storeDiscount) {
+      try {
+        await checkFirstPurchase(prisma, brand.id, storeDiscount, input.buyerEmail);
+      } catch (err) {
+        if (err instanceof DiscountError) throw new StoreOrderError(err.message);
+        throw err;
+      }
+    }
     if (resolved.kind === "PERCENT") discountCents = Math.round((subtotalCents * (resolved.percent ?? 0)) / 100);
     else if (resolved.kind === "AMOUNT") discountCents = Math.min(resolved.amountCents ?? 0, subtotalCents);
     else freeShipping = true;

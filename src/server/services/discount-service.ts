@@ -30,6 +30,8 @@ export type DiscountInput = {
   startsAt?: Date | null;
   endsAt?: Date | null;
   active: boolean;
+  /// Solo para quien nunca ha comprado en la tienda.
+  firstPurchaseOnly?: boolean;
 };
 
 type Db = Prisma.TransactionClient | typeof prisma;
@@ -98,6 +100,25 @@ export async function checkDiscountUses(db: Db, discount: Pick<StoreDiscount, "i
   }
 }
 
+/// Un código de «primera compra» solo sirve si ese correo nunca ha comprado en
+/// la tienda: sin pedidos pagados (ni devueltos) y sin compras importadas de
+/// otra tienda. Un pedido que se está pagando no cuenta (se puede reintentar).
+export async function checkFirstPurchase(
+  db: Db,
+  brandId: string,
+  discount: Pick<StoreDiscount, "firstPurchaseOnly">,
+  rawEmail: string | null | undefined,
+) {
+  if (!discount.firstPurchaseOnly) return;
+  const email = (rawEmail ?? "").trim().toLowerCase();
+  if (!email) throw new DiscountError("Escribe tu correo para usar este código de primera compra.");
+  const [orders, customer] = await Promise.all([
+    db.storeOrder.count({ where: { brandId, buyerEmail: { equals: email, mode: "insensitive" }, status: { in: ["PAID", "REFUNDED"] } } }),
+    db.storeCustomer.findUnique({ where: { brandId_email: { brandId, email } }, select: { importedOrderCount: true } }),
+  ]);
+  if (orders > 0 || (customer?.importedOrderCount ?? 0) > 0) throw new DiscountError("Este código es solo para tu primera compra.");
+}
+
 /// Lo que descuenta, en centavos, sobre los productos (sin el envío). El
 /// envío gratis no descuenta acá: deja el envío en cero.
 export function discountCentsFor(discount: Pick<StoreDiscount, "kind" | "percent" | "amountCents">, subtotalCents: number) {
@@ -153,6 +174,7 @@ async function validate(brandId: string, input: DiscountInput, exceptId?: string
     startsAt: input.startsAt ?? null,
     endsAt: input.endsAt ?? null,
     active: input.active,
+    firstPurchaseOnly: input.firstPurchaseOnly ?? false,
   };
 }
 

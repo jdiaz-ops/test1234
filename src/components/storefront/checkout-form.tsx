@@ -381,7 +381,7 @@ export function CheckoutForm({
       const res = await fetch(`/api/tienda/${brandSlug}/codigo`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: toApply }),
+        body: JSON.stringify({ code: toApply, email: email.trim() || undefined }),
       });
       const body = await res.json();
       if (!res.ok) {

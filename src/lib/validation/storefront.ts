@@ -15,6 +15,8 @@ export const cartItemSchema = z.object({
 
 export const validateDiscountCodeSchema = z.object({
   code: z.string().min(1, "Escribe un código"),
+  /// Para los códigos de primera compra: el correo de quien compra, si ya lo escribió.
+  email: z.string().max(200).optional(),
 });
 
 /// Cotización de envío en vivo durante el checkout (ver quoteShipping en

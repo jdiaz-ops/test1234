@@ -295,10 +295,10 @@ export async function applyPalmeraPortada(brandId: string) {
   await prisma.storefrontSection.deleteMany({ where: { brandId } });
   await prisma.storefrontSection.createMany({ data: sections.map((s, position) => ({ brandId, position, enabled: true, type: s.type, config: s.config as Prisma.InputJsonValue })) });
 
-  // Código de bienvenida: 10% (sin tope de usos; el descuento no distingue «primera compra»).
+  // Código de bienvenida: 10%, solo para la primera compra.
   await prisma.storeDiscount.upsert({
     where: { brandId_code: { brandId, code: PALMERA_PRIMERA_COMPRA } },
-    create: { brandId, code: PALMERA_PRIMERA_COMPRA, kind: "PERCENT", percent: 10, active: true },
+    create: { brandId, code: PALMERA_PRIMERA_COMPRA, kind: "PERCENT", percent: 10, active: true, firstPurchaseOnly: true },
     update: {},
   });
 
@@ -329,4 +329,9 @@ export async function applyPalmeraPortada(brandId: string) {
     } as unknown as Prisma.InputJsonValue;
     await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
   }
+}
+
+/// 2026-12-19: PRIMERA10 solo sirve en la primera compra de cada correo.
+export async function applyPalmeraCodigoPrimeraCompra(brandId: string) {
+  await prisma.storeDiscount.updateMany({ where: { brandId, code: PALMERA_PRIMERA_COMPRA }, data: { firstPurchaseOnly: true } });
 }
