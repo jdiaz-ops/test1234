@@ -3514,6 +3514,9 @@ model StoreMarketingSetting {
   abandonedCart Boolean @default(true)
   browse        Boolean @default(true)
   postPurchase  Boolean @default(true)
+  repurchase    Boolean @default(true)
+  reviewRequest Boolean @default(true)
+  wholesale     Boolean @default(true)
 
   updatedAt DateTime @updatedAt
 }

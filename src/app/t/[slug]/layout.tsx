@@ -4,6 +4,7 @@ import { AnnouncementBar } from "@/components/storefront/announcement-bar";
 import { StoreFooter } from "@/components/storefront/store-footer";
 import { HideInCheckout } from "@/components/storefront/hide-in-checkout";
 import { PromoPopup } from "@/components/storefront/promo-popup";
+import { InterestTracker } from "@/components/storefront/interest-tracker";
 import { WhatsAppFloat } from "@/components/storefront/whatsapp-float";
 import { MobileBottomNav } from "@/components/storefront/mobile-bottom-nav";
 import { CartProvider } from "@/components/storefront/cart-context";
@@ -161,6 +162,7 @@ export default async function StorefrontLayout({
               />
             </HideInCheckout>
             <PromoPopup config={theme.popup} brandSlug={slug} />
+            <InterestTracker brandSlug={slug} />
             <HideInCheckout>
               <WhatsAppFloat config={theme.whatsapp} aboveBottomNav={theme.mobileNav.enabled} />
             </HideInCheckout>

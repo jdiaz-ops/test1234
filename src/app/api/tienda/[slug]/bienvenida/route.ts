@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { IDENTITY_COOKIE, IDENTITY_MAX_AGE, identityCookieValue } from "@/lib/marketing-identity";
+import { sendWelcome } from "@/server/services/marketing-service";
 import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { SUBSCRIBE_SOURCES, SubscriberError, subscribeEmail } from "@/server/services/store-subscriber-service";
@@ -16,8 +18,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   const popup = parseThemeConfig(theme?.publishedConfig).popup;
   if (!popup.enabled || !popup.emailCapture) return NextResponse.json({ error: "Esta ventana no está activa." }, { status: 404 });
   try {
-    const { isNew } = await subscribeEmail(brand.id, body.email, SUBSCRIBE_SOURCES.welcome);
-    return NextResponse.json({ ok: true, isNew, code: popup.discountCode || null });
+    const { email, isNew } = await subscribeEmail(brand.id, body.email, SUBSCRIBE_SOURCES.welcome);
+    if (isNew) await sendWelcome(brand.id, email, popup.discountCode || null).catch(() => null);
+    const res = NextResponse.json({ ok: true, isNew, code: popup.discountCode || null });
+    // La cookie firmada deja saber qué mira esta persona (correos de «miró y no compró»).
+    res.cookies.set(IDENTITY_COOKIE, identityCookieValue(brand.id, email), { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: IDENTITY_MAX_AGE });
+    return res;
   } catch (err) {
     if (err instanceof SubscriberError) return NextResponse.json({ error: err.message }, { status: 400 });
     throw err;

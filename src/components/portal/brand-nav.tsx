@@ -39,6 +39,7 @@ const storeItems: { href: string; label: string }[] = [
   { href: "/marca/tienda/pedidos", label: "Pedidos" },
   { href: "/marca/tienda/clientes", label: "Clientes" },
   { href: "/marca/tienda/descuentos", label: "Descuentos" },
+  { href: "/marca/tienda/marketing", label: "Marketing" },
 ];
 
 /// "Tienda" abre Productos, Colecciones, Diseño y Páginas con pestañas

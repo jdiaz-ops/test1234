@@ -43,7 +43,7 @@ async function send(
   subject: string,
   html: string,
   /// fromName: el nombre que ve quien lo recibe (el de la marca).
-  options: { fromName?: string } = {},
+  options: { fromName?: string; headers?: Record<string, string> } = {},
 ): Promise<EmailSendResult> {
   if (isPlaceholderEmail(to)) {
     console.log(`[email] Sin dueña todavía: no se manda "${subject}" a ${to}.`);
@@ -61,7 +61,7 @@ async function send(
     // verificar, remitente de prueba, límite…): lo devuelve en `error`.
     // Antes no se leía y esos rechazos pasaban en silencio (2026-10-01).
     const from = options.fromName ? fromWithName(options.fromName) : FROM;
-    const { data, error } = await resend.emails.send({ from, to, subject, html });
+    const { data, error } = await resend.emails.send({ from, to, subject, html, ...(options.headers ? { headers: options.headers } : {}) });
     if (error) {
       console.error(`[email] Resend rechazó el correo a ${to} ("${subject}"): ${error.name} — ${error.message}`);
       return { ok: false, error: `${error.message} (${error.name})` };
@@ -602,4 +602,10 @@ export async function sendNewReviewBrandEmail(
 <p><a href="${escapeHtml(params.reviewsUrl)}">Revisar reseñas</a></p>
 </div>`,
   );
+}
+
+/// Correo de marketing automático (con el nombre de la marca y el encabezado de
+/// baja). Devuelve el resultado en vez de lanzar: el que llama lo registra.
+export async function sendMarketingEmail(to: string, subject: string, html: string, fromName: string, unsubscribeUrl: string): Promise<EmailSendResult> {
+  return send(to, subject, html, { fromName, headers: { "List-Unsubscribe": `<${unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } });
 }

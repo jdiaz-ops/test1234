@@ -26,6 +26,7 @@ import { reconcilePendingOrders } from "@/server/services/store-order-service";
 import { notifyGatewayReady } from "@/server/services/payment-gateway-request-service";
 import { DATA_STEPS } from "@/server/data-steps";
 import { runDataSteps } from "@/server/data-steps/runner";
+import { runMarketingFlows } from "@/server/services/marketing-service";
 
 /// Punto de entrada para el cron diario real. Soporta dos formas de
 /// autenticarse, según quién lo llame:
@@ -113,11 +114,18 @@ async function runDailyJob() {
     return [];
   });
 
+  // Marketing automático de las tiendas que lo tienen prendido (correos de carrito abandonado, etc.).
+  const marketing = await runMarketingFlows().catch((err) => {
+    console.error("[cron] Falló el marketing automático:", err);
+    return {};
+  });
+
   const chargeResults = today === config.chargeDayOfMonth ? await runBrandCharges() : [];
   const payoutResults = today === config.payoutDayOfMonth ? await runCreatorPayouts() : [];
 
   return {
     ok: true,
+    marketing,
     commissionsApproved: approvedCommissions.approvedCount,
     leaderboardsClosed: closedLeaderboards.closedCount,
     rewardsApproved: approvedRewards.approvedCount,

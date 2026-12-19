@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { IDENTITY_COOKIE, IDENTITY_MAX_AGE, identityCookieValue } from "@/lib/marketing-identity";
 import { limitOrReject } from "@/lib/rate-limit";
 import { createStoreOrderSchema } from "@/lib/validation/storefront";
 import { createStoreOrder, StoreOrderError } from "@/server/services/store-order-service";
@@ -54,7 +56,13 @@ export async function POST(
       shippingPostalCode: parsed.data.shippingPostalCode || undefined,
       acceptsMarketing: parsed.data.acceptsMarketing ?? false,
     });
-    return NextResponse.json({ ok: true, orderId: order.id, payment });
+    const res = NextResponse.json({ ok: true, orderId: order.id, payment });
+    // Si aceptó novedades en el pago, se reconoce para saber qué mira después.
+    if (parsed.data.acceptsMarketing) {
+      const brand = await prisma.brandProfile.findUnique({ where: { storefrontSlug: slug }, select: { id: true } });
+      if (brand) res.cookies.set(IDENTITY_COOKIE, identityCookieValue(brand.id, parsed.data.buyerEmail), { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: IDENTITY_MAX_AGE });
+    }
+    return res;
   } catch (err) {
     if (err instanceof StoreOrderError) {
       return NextResponse.json({ error: err.message }, { status: 400 });
