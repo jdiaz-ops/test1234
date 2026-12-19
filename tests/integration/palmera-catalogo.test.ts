@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -346,6 +346,25 @@ describe.skipIf(!hasDb)("Frase de marca", () => {
     expect((sections[1].config as { layout: string; items: unknown[] }).layout).toBe("values");
     expect((sections[1].config as { items: unknown[] }).items).toHaveLength(4);
     expect(new Set(sections.map((s) => s.position)).size).toBe(sections.length);
+  });
+});
+
+describe.skipIf(!hasDb)("Texto de la frase de marca", () => {
+  it("pone el texto definitivo, cambia el cuarto punto y no se duplica", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await applyPalmeraPortada(brandId);
+    await applyPalmeraValores(brandId);
+    await applyPalmeraFraseDeMarca(brandId);
+    await applyPalmeraFraseDeMarca(brandId);
+    const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
+    const sec = sections.find((x) => (x.config as { name?: string }).name === "Frase de marca");
+    const config = sec!.config as { title: string; text: string; items: { title: string; icon: string }[] };
+    expect(config.title).toBe("Postales que se quedan contigo");
+    expect(config.text).toContain("decorar tu casa, guardar lo que amas y regalar algo que se queda");
+    expect(config.items.map((i) => i.title)).toEqual(["Envío gratis", "Pago seguro", "Número de guía", "Colecciones que crecen"]);
+    expect(JSON.stringify(config)).not.toMatch(/creadoras/);
   });
 });
 

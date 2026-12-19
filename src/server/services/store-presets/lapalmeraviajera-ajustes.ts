@@ -429,3 +429,26 @@ export async function applyPalmeraValores(brandId: string) {
     prisma.storefrontSection.create({ data: { brandId, position: at, enabled: true, type: "CUSTOM_BLOCK", config: config as Prisma.InputJsonValue } }),
   ]);
 }
+
+/// 2026-12-19: texto definitivo de la frase de marca (la tienda irá creciendo
+/// también hacia regalos, sin encerrarse en un tema) y el cuarto punto pasa de
+/// «Hecho por creadoras» a «Colecciones que crecen».
+export async function applyPalmeraFraseDeMarca(brandId: string) {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" }, select: { id: true, config: true } });
+  const sec = sections.find((x) => (x.config as { name?: string } | null)?.name === PALMERA_VALORES_NOMBRE);
+  if (!sec) return;
+  const config = sec.config as { items?: { icon?: string }[] } & Record<string, unknown>;
+  const items = (config.items ?? []).filter((i) => i.icon !== "hecho");
+  items.push({ imageUrl: "", title: "Colecciones que crecen", text: "Nuevos temas y estilos cada temporada", buttonText: "", link: "", icon: "crecen" } as never);
+  await prisma.storefrontSection.update({
+    where: { id: sec.id },
+    data: {
+      config: {
+        ...config,
+        title: "Postales que se quedan contigo",
+        text: "Creemos que lo que nos emociona merece un lugar en casa y en las manos de quienes queremos. Por eso hacemos postales ilustradas para decorar tu casa, guardar lo que amas y regalar algo que se queda.",
+        items,
+      } as Prisma.InputJsonValue,
+    },
+  });
+}
