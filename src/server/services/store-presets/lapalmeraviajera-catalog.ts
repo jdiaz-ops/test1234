@@ -19,7 +19,14 @@ export const STYLES = [
   { letter: "A", name: "Óleo" },
   { letter: "B", name: "Serigrafía" },
   { letter: "C", name: "Minimal de línea" },
+  { letter: "D", name: "Vitral" },
+  { letter: "E", name: "Retablo popular" },
 ] as const;
+
+/// Los estilos que lleva una colección: por defecto los tres primeros (óleo,
+/// serigrafía y minimal); una colección puede traer más (`styles`).
+const DEFAULT_STYLES = ["A", "B", "C"];
+export const stylesOf = (spec: { styles?: string[] }) => STYLES.filter((s) => (spec.styles ?? DEFAULT_STYLES).includes(s.letter));
 
 export const KIT_PRICE = 30000;
 /// Lo que costarían las 6 postales sueltas ($6.000 × 6): va tachado junto al precio del kit.
@@ -32,6 +39,9 @@ export const PACKS = [
 ] as const;
 
 export type CollectionSpec = {
+  /// Letras de los estilos de la colección (por defecto A, B y C). A Óleo, B
+  /// Serigrafía, C Minimal de línea, D Vitral, E Retablo popular.
+  styles?: string[];
   /// 2 a 4 letras mayúsculas: SMC, TYE, AVE…
   prefix: string;
   name: string;
@@ -114,7 +124,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
 
   // El orden en la colección es el de creación: arriba el kit, luego las
   // postales por estilo (óleo 1 a 6, serigrafía 1 a 6, minimal 1 a 6).
-  for (const style of STYLES) {
+  for (const style of stylesOf(spec)) {
     for (const [i, design] of spec.designs.entries()) {
       const code = `${style.letter}${i + 1}`;
       await make(`lpv-${spec.prefix}-${code}`, [collection.id, all.id], {
@@ -130,7 +140,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
   }
 
   // Un kit y tres packs por estilo (SMC-A-KIT, SMC-A-P36…), cada uno con sus fotos.
-  for (const style of STYLES) created += await publishStyleListings(brandId, spec, style.letter);
+  for (const style of stylesOf(spec)) created += await publishStyleListings(brandId, spec, style.letter);
   await orderCollection(brandId, spec.slug);
   await orderCollection(brandId, "todas-las-postales");
   await addCollectionToMenu(brandId, spec);
@@ -204,7 +214,7 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
     // Fotos que llegaron después de crear el listado: se agregan al final.
     const wanted = listingPhotoIds(spec, letter, kit.code);
     const have = await prisma.productImage.count({ where: { productId: product.id } });
-    if (have > 0 && wanted.length > have) {
+    if (wanted.length > have) {
       await prisma.productImage.createMany({ data: wanted.slice(have).map((id, i) => ({ productId: product!.id, url: driveImageUrl(id), position: have + i })) });
     }
     if ((await prisma.productBundleItem.count({ where: { bundleProductId: product.id } })) === 0 && postalIds.length > 0) {
@@ -222,6 +232,8 @@ const STYLE_LOOK: Record<string, string> = {
   A: "pintadas al óleo, con la luz dorada del Caribe",
   B: "en serigrafía, con colores planos y mucho carácter",
   C: "en línea fina, limpias y minimalistas",
+  D: "en vitral, con colores que brillan como luz a través del cristal",
+  E: "en retablo popular, con color pleno y mucha devoción",
 };
 
 const names = (designs?: string[]) => (designs && designs.length === 6 ? `${designs.slice(0, 5).join(", ")} y ${designs[5]}` : "los 6 diseños de la colección");
@@ -365,14 +377,14 @@ export async function orderCollection(brandId: string, slug: string) {
   const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: collection.id }, select: { productId: true, product: { select: { externalId: true } } } });
   const letters = STYLES.map((s) => s.letter as string);
   // Orden de las colecciones (el del plan); las demás, al final.
-  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ"];
+  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ", "VIR"];
   const planIndex = (prefix: string) => (PLAN.includes(prefix) ? PLAN.indexOf(prefix) : PLAN.length);
   const rank = (externalId: string | null): number[] => {
-    const kit = /^lpv-([A-Z]{2,4})-([ABC])-KIT$/.exec(externalId ?? "");
+    const kit = /^lpv-([A-Z]{2,4})-([A-E])-KIT$/.exec(externalId ?? "");
     if (kit) return [0, planIndex(kit[1]), letters.indexOf(kit[2]), 0];
-    const pack = /^lpv-([A-Z]{2,4})-([ABC])-PACK$/.exec(externalId ?? "");
+    const pack = /^lpv-([A-Z]{2,4})-([A-E])-PACK$/.exec(externalId ?? "");
     if (pack) return [0, planIndex(pack[1]), letters.indexOf(pack[2]), 0];
-    const postal = /^lpv-(?:([A-Z]{2,4})-)?([ABC])([1-6])$/.exec(externalId ?? "");
+    const postal = /^lpv-(?:([A-Z]{2,4})-)?([A-E])([1-6])$/.exec(externalId ?? "");
     if (postal) return [1, planIndex(postal[1] ?? "SMC"), letters.indexOf(postal[2]), Number(postal[3])];
     return [2, 0, 0, 0];
   };

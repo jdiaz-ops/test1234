@@ -25,7 +25,7 @@ export async function applyPalmeraAjustes(brandId: string) {
   for (const p of products) {
     const description = (p.description ?? "").replace(/<p>Código [^<]*<\/p>/g, "");
     const code = p.externalId.replace("lpv-", "");
-    const sku = /^[ABC][1-6]$/.test(code) && p.sku === code ? `SMC-${code}` : p.sku;
+    const sku = /^[A-E][1-6]$/.test(code) && p.sku === code ? `SMC-${code}` : p.sku;
     const name = p.externalId === "lpv-pack-mayorista" && p.name === "Pack mayorista · 6 diseños" ? "Pack mayorista · Santa Marta Clásica" : p.name;
     if (description !== (p.description ?? "") || sku !== p.sku || name !== p.name) {
       await prisma.product.update({ where: { id: p.id }, data: { description: description || null, sku, name } });
@@ -53,7 +53,7 @@ export async function applyPalmeraAjustes(brandId: string) {
     if (productIds.length === 0) return;
     await prisma.productBrandCollection.createMany({ data: productIds.map((productId, position) => ({ productId, collectionId, position })), skipDuplicates: true });
   };
-  await place(all.id, products.filter((p) => /^lpv-[ABC][1-6]$/.test(p.externalId)).map((p) => p.id));
+  await place(all.id, products.filter((p) => /^lpv-[A-E][1-6]$/.test(p.externalId)).map((p) => p.id));
   await place(kits.id, products.filter((p) => p.externalId === "lpv-kit-6").map((p) => p.id));
   await place(packs.id, products.filter((p) => p.externalId === "lpv-pack-mayorista").map((p) => p.id));
 
@@ -127,7 +127,7 @@ export async function applyPalmeraInventarioYTextos(brandId: string) {
   const postales = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { id: true, externalId: true, description: true } });
   const strip = (html: string | null) => (html ?? "").replace(/\s*Precios sin IVA\.?/g, "").replace(/<p>\s*<\/p>/g, "");
   for (const p of postales) {
-    const isPostal = /^lpv-([A-Z]{2,4}-)?[ABC][1-6]$/.test(p.externalId ?? "");
+    const isPostal = /^lpv-([A-Z]{2,4}-)?[A-E][1-6]$/.test(p.externalId ?? "");
     const description = strip(p.description);
     if (isPostal) {
       await prisma.product.update({ where: { id: p.id }, data: { stock: 100, ...(description !== p.description ? { description } : {}) } });
@@ -161,7 +161,7 @@ export async function applyPalmeraNombresDePack(brandId: string) {
 export async function applyPalmeraDescripciones(brandId: string, collections: { prefix: string; name: string; designs?: string[] }[]) {
   const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, select: { id: true, externalId: true } });
   for (const p of products) {
-    const m = /^lpv-([A-Z]{2,4})-([ABC])-(KIT|PACK)$/.exec(p.externalId ?? "");
+    const m = /^lpv-([A-Z]{2,4})-([A-E])-(KIT|PACK)$/.exec(p.externalId ?? "");
     if (!m) continue;
     const spec = collections.find((c) => c.prefix === m[1]);
     if (!spec) continue;
@@ -191,8 +191,8 @@ export async function applyPalmeraTitulosConPostal(brandId: string) {
   for (const p of products) {
     const id = p.externalId ?? "";
     let name = p.name;
-    if (/^lpv-([A-Z]{2,4}-)?[ABC][1-6]$/.test(id) && !/^postal\b/i.test(name)) name = `Postal ${name}`;
-    else if (/^lpv-[A-Z]{2,4}-[ABC]-PACK$/.test(id) && name.startsWith("Pack mayorista · ")) name = name.replace("Pack mayorista · ", "Pack mayorista de postales · ");
+    if (/^lpv-([A-Z]{2,4}-)?[A-E][1-6]$/.test(id) && !/^postal\b/i.test(name)) name = `Postal ${name}`;
+    else if (/^lpv-[A-Z]{2,4}-[A-E]-PACK$/.test(id) && name.startsWith("Pack mayorista · ")) name = name.replace("Pack mayorista · ", "Pack mayorista de postales · ");
     if (name !== p.name) await prisma.product.update({ where: { id: p.id }, data: { name } });
   }
 }

@@ -40,7 +40,7 @@ async function ownLogo(brandId: string) {
 function photosFor(externalId: string): string[] {
   const code = externalId.replace("lpv-", "");
   if (POSTAL_PHOTOS[code]) return POSTAL_PHOTOS[code];
-  const listing = /^lpv-([A-Z]{2,4})-([ABC])-(KIT|P36|P72|P144)$/.exec(externalId);
+  const listing = /^lpv-([A-Z]{2,4})-([A-E])-(KIT|P36|P72|P144)$/.exec(externalId);
   if (listing) {
     const [, prefix, letter, kind] = listing;
     if (prefix === "SMC") return LISTING_PHOTOS[`SMC-${letter}-${kind}`] ?? [];

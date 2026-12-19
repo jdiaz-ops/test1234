@@ -10,6 +10,7 @@ import { getPublicBrandCollection } from "@/server/services/brand-collection-ser
 import { getRelatedProducts, searchStorefrontProducts } from "@/server/services/store-order-service";
 import { listStorefrontMenuTree } from "@/server/services/store-page-service";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
+import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 import { hasDb } from "./helpers";
 
 const TAYRONA: CollectionSpec = {
@@ -252,5 +253,46 @@ describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
     expect(todas[20].endsWith("Minimal de línea")).toBe(true);
     const a1 = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A1" } });
     expect((await getKitOption(brandId, a1.id))?.name).toBe("Kit de 6 postales · Santa Marta Clásica · Óleo");
+  });
+});
+
+describe.skipIf(!hasDb)("Colección 12: Vírgenes de Colombia (5 estilos)", () => {
+  it("trae 30 postales, 5 kits y 5 productos de packs con 3 opciones, y queda en borrador hasta tener fotos", async () => {
+    const vir = NEW_COLLECTIONS.find((c) => c.prefix === "VIR")!;
+    expect(vir.styles).toEqual(["A", "B", "C", "D", "E"]);
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+
+    expect((await publishCollectionSpec(brandId, vir)).products).toBe(40);
+    expect((await publishCollectionSpec(brandId, vir)).products).toBe(0);
+    const postales = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-VIR-" }, sku: { not: null } }, orderBy: { sku: "asc" } });
+    const skus = postales.map((p) => p.sku!).filter((s) => /^VIR-[A-E][1-6]$/.test(s));
+    expect(skus).toHaveLength(30);
+    expect(skus[0]).toBe("VIR-A1");
+    expect(skus[29]).toBe("VIR-E6");
+    expect(postales.find((p) => p.sku === "VIR-D2")).toMatchObject({ name: "Postal Virgen de Las Lajas · Vitral", status: "DRAFT" });
+    expect(postales.find((p) => p.sku === "VIR-E6")!.attributes).toMatchObject({ Estilo: "Retablo popular", Tema: "Religiosas", Colección: "Vírgenes de Colombia" });
+    expect(postales.find((p) => p.sku === "VIR-A1")!.stock).toBe(100);
+    expect(postales.filter((p) => /^VIR-[A-E]-KIT$/.test(p.sku!)).map((p) => p.sku)).toEqual(["VIR-A-KIT", "VIR-B-KIT", "VIR-C-KIT", "VIR-D-KIT", "VIR-E-KIT"]);
+
+    const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-E-PACK" }, include: { variants: { orderBy: { position: "asc" } } } });
+    expect(pack.name).toBe("Pack mayorista de postales · Vírgenes de Colombia · Retablo popular");
+    expect(pack.variants.map((v) => [v.sku, Number(v.price), v.stock])).toEqual([["VIR-E-P36", 90000, 16], ["VIR-E-P72", 165600, 8], ["VIR-E-P144", 302400, 4]]);
+    const kit = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-D-KIT" } });
+    expect([Number(kit.price), Number(kit.compareAtPrice), kit.stock]).toEqual([30000, 36000, 100]);
+
+    // Menú: Temas → Religiosas → Vírgenes de Colombia.
+    const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
+    expect(temas.children[0].label).toBe("Religiosas");
+    expect(temas.children[0].children.map((n) => n.label)).toEqual(["Vírgenes de Colombia"]);
+
+    // Orden: los 5 kits primero y luego las postales por estilo.
+    await prisma.product.updateMany({ where: { brandId }, data: { status: "ACTIVE", available: true } });
+    const names = (await getPublicBrandCollection(brandId, "virgenes-de-colombia", { showSoldOut: true }))!.products.map((p) => p.product.name);
+    expect(names).toHaveLength(35);
+    expect(names.slice(0, 5).every((n) => n.startsWith("Kit de 6"))).toBe(true);
+    expect(names[5]).toBe("Postal Virgen de Chiquinquirá · Óleo");
+    expect(names[34]).toBe("Postal Virgen del Milagro · Retablo popular");
   });
 });
