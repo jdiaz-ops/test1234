@@ -1,0 +1,36 @@
+{
+  "destinos": {
+    "cartagena": { "nombre": "Cartagena", "tipo": "ciudad", "departamento": "Bolívar" },
+    "santa-marta": { "nombre": "Santa Marta", "tipo": "ciudad", "departamento": "Magdalena" },
+    "mompox": { "nombre": "Mompox", "tipo": "ciudad", "departamento": "Bolívar" },
+    "tunja": { "nombre": "Tunja", "tipo": "ciudad", "departamento": "Boyacá" },
+    "boyaca": { "nombre": "Boyacá", "tipo": "departamento" },
+    "bogota": { "nombre": "Bogotá", "tipo": "ciudad", "departamento": "Bogotá D.C." },
+    "zipaquira": { "nombre": "Zipaquirá", "tipo": "ciudad", "departamento": "Cundinamarca" },
+    "cundinamarca": { "nombre": "Cundinamarca", "tipo": "departamento" },
+    "popayan": { "nombre": "Popayán", "tipo": "ciudad", "departamento": "Cauca" },
+    "buga": { "nombre": "Buga", "tipo": "ciudad", "departamento": "Valle del Cauca" },
+    "santander": { "nombre": "Santander", "tipo": "departamento" },
+    "atlantico": { "nombre": "Atlántico", "tipo": "departamento" },
+    "tolima": { "nombre": "Tolima", "tipo": "departamento" }
+  },
+  "porDiseno": {
+    "SMC-1": ["santa-marta"], "SMC-2": ["santa-marta"], "SMC-3": ["santa-marta"], "SMC-4": ["santa-marta"], "SMC-5": ["santa-marta"], "SMC-6": ["santa-marta"],
+    "SAC-1": ["cartagena"], "SAC-2": ["cartagena"], "SAC-3": ["cartagena"], "SAC-4": ["cartagena"], "SAC-5": ["cartagena"], "SAC-6": ["cartagena"],
+    "VIS-4": ["cartagena"], "FPP-4": ["cartagena"],
+    "SAT-6": ["santa-marta"],
+    "SAM-1": ["mompox"], "SAM-2": ["mompox"], "SAM-3": ["mompox"],
+    "SAM-4": ["tunja", "boyaca"], "SAM-5": ["tunja", "boyaca"], "VIS-3": ["tunja", "boyaca"],
+    "SAM-6": ["boyaca"], "SAT-4": ["boyaca"], "FPP-5": ["boyaca"],
+    "SAO-1": ["bogota"], "SAO-2": ["bogota"], "SAO-3": ["bogota"], "SAO-4": ["bogota"], "SAO-5": ["bogota"], "SAO-6": ["bogota"],
+    "SAT-2": ["bogota"], "SAT-5": ["bogota"], "FPP-3": ["bogota"],
+    "SAT-1": ["zipaquira", "cundinamarca"], "VIS-6": ["cundinamarca"],
+    "SAT-3": ["popayan"],
+    "FPP-1": ["buga"],
+    "VIS-1": ["santander"], "VIS-2": ["santander"],
+    "VIS-5": ["atlantico"],
+    "FPP-2": ["tolima"]
+  },
+  "sinDestino": ["FOB-1", "FOB-2", "FOB-3", "FOB-4", "FOB-5", "FOB-6", "FNV-2", "FNV-4"],
+  "minimoPostalesParaPagina": 2
+}

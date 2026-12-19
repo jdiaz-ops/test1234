@@ -1,0 +1,2018 @@
+[
+  {
+    "codigo": "SMC-A1",
+    "titulo": "El Morro",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-A2",
+    "titulo": "Catedral Basílica de Santa Marta",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-A3",
+    "titulo": "Centro Histórico de Santa Marta",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-A4",
+    "titulo": "Quinta de San Pedro Alejandrino",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-A5",
+    "titulo": "Bahía de Taganga",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-A6",
+    "titulo": "Playa Blanca",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-B1",
+    "titulo": "El Morro",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-B2",
+    "titulo": "Catedral Basílica de Santa Marta",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-B3",
+    "titulo": "Centro Histórico de Santa Marta",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-B4",
+    "titulo": "Quinta de San Pedro Alejandrino",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-B5",
+    "titulo": "Bahía de Taganga",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-B6",
+    "titulo": "Playa Blanca",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-C1",
+    "titulo": "El Morro",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-C2",
+    "titulo": "Catedral Basílica de Santa Marta",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-C3",
+    "titulo": "Centro Histórico de Santa Marta",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-C4",
+    "titulo": "Quinta de San Pedro Alejandrino",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-C5",
+    "titulo": "Bahía de Taganga",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SMC-C6",
+    "titulo": "Playa Blanca",
+    "coleccion": "Santa Marta Clásica",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "VIR-A1",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-A2",
+    "titulo": "Virgen de Las Lajas",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-A3",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-A4",
+    "titulo": "Virgen de la Candelaria",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-A5",
+    "titulo": "Virgen de Torcoroma",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-A6",
+    "titulo": "Virgen del Milagro",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-B1",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-B2",
+    "titulo": "Virgen de Las Lajas",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-B3",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-B4",
+    "titulo": "Virgen de la Candelaria",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-B5",
+    "titulo": "Virgen de Torcoroma",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-B6",
+    "titulo": "Virgen del Milagro",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-C1",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-C2",
+    "titulo": "Virgen de Las Lajas",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-C3",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-C4",
+    "titulo": "Virgen de la Candelaria",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-C5",
+    "titulo": "Virgen de Torcoroma",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-C6",
+    "titulo": "Virgen del Milagro",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-D1",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-D2",
+    "titulo": "Virgen de Las Lajas",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-D3",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-D4",
+    "titulo": "Virgen de la Candelaria",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-D5",
+    "titulo": "Virgen de Torcoroma",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-D6",
+    "titulo": "Virgen del Milagro",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-E1",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-E2",
+    "titulo": "Virgen de Las Lajas",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-E3",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-E4",
+    "titulo": "Virgen de la Candelaria",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-E5",
+    "titulo": "Virgen de Torcoroma",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "VIR-E6",
+    "titulo": "Virgen del Milagro",
+    "coleccion": "Vírgenes de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-A1",
+    "titulo": "Colibrí ala de sable",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-A2",
+    "titulo": "Tucán caribeño",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-A3",
+    "titulo": "Colibrí astral",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-A4",
+    "titulo": "Cotorra de Santa Marta",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-A5",
+    "titulo": "Guacamaya verde",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-A6",
+    "titulo": "Cóndor andino",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-B1",
+    "titulo": "Colibrí ala de sable",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-B2",
+    "titulo": "Tucán caribeño",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-B3",
+    "titulo": "Colibrí astral",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-B4",
+    "titulo": "Cotorra de Santa Marta",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-B5",
+    "titulo": "Guacamaya verde",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-B6",
+    "titulo": "Cóndor andino",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-C1",
+    "titulo": "Colibrí ala de sable",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-C2",
+    "titulo": "Tucán caribeño",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-C3",
+    "titulo": "Colibrí astral",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-C4",
+    "titulo": "Cotorra de Santa Marta",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-C5",
+    "titulo": "Guacamaya verde",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-C6",
+    "titulo": "Cóndor andino",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-D1",
+    "titulo": "Colibrí ala de sable",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-D2",
+    "titulo": "Tucán caribeño",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-D3",
+    "titulo": "Colibrí astral",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-D4",
+    "titulo": "Cotorra de Santa Marta",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-D5",
+    "titulo": "Guacamaya verde",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-D6",
+    "titulo": "Cóndor andino",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-E1",
+    "titulo": "Colibrí ala de sable",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-E2",
+    "titulo": "Tucán caribeño",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-E3",
+    "titulo": "Colibrí astral",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-E4",
+    "titulo": "Cotorra de Santa Marta",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-E5",
+    "titulo": "Guacamaya verde",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVE-E6",
+    "titulo": "Cóndor andino",
+    "coleccion": "Aves de la Sierra Nevada",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-A1",
+    "titulo": "Loro orejiamarillo",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-A2",
+    "titulo": "Gallito de roca",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-A3",
+    "titulo": "Colibrí pico de espada",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-A4",
+    "titulo": "Quetzal cabecidorado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-A5",
+    "titulo": "Águila arpía",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-A6",
+    "titulo": "Flamenco rosado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-B1",
+    "titulo": "Loro orejiamarillo",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-B2",
+    "titulo": "Gallito de roca",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-B3",
+    "titulo": "Colibrí pico de espada",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-B4",
+    "titulo": "Quetzal cabecidorado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-B5",
+    "titulo": "Águila arpía",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-B6",
+    "titulo": "Flamenco rosado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-C1",
+    "titulo": "Loro orejiamarillo",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-C2",
+    "titulo": "Gallito de roca",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-C3",
+    "titulo": "Colibrí pico de espada",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-C4",
+    "titulo": "Quetzal cabecidorado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-C5",
+    "titulo": "Águila arpía",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-C6",
+    "titulo": "Flamenco rosado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-D1",
+    "titulo": "Loro orejiamarillo",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-D2",
+    "titulo": "Gallito de roca",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-D3",
+    "titulo": "Colibrí pico de espada",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-D4",
+    "titulo": "Quetzal cabecidorado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-D5",
+    "titulo": "Águila arpía",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-D6",
+    "titulo": "Flamenco rosado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-E1",
+    "titulo": "Loro orejiamarillo",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-E2",
+    "titulo": "Gallito de roca",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-E3",
+    "titulo": "Colibrí pico de espada",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-E4",
+    "titulo": "Quetzal cabecidorado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-E5",
+    "titulo": "Águila arpía",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "AVC-E6",
+    "titulo": "Flamenco rosado",
+    "coleccion": "Aves emblemáticas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-A1",
+    "titulo": "Oso de anteojos",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-A2",
+    "titulo": "Jaguar",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-A3",
+    "titulo": "Perezoso",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-A4",
+    "titulo": "Tití cabeciblanco",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-A5",
+    "titulo": "Danta de montaña",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-A6",
+    "titulo": "Tigrillo",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-B1",
+    "titulo": "Oso de anteojos",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-B2",
+    "titulo": "Jaguar",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-B3",
+    "titulo": "Perezoso",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-B4",
+    "titulo": "Tití cabeciblanco",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-B5",
+    "titulo": "Danta de montaña",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-B6",
+    "titulo": "Tigrillo",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-C1",
+    "titulo": "Oso de anteojos",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-C2",
+    "titulo": "Jaguar",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-C3",
+    "titulo": "Perezoso",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-C4",
+    "titulo": "Tití cabeciblanco",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-C5",
+    "titulo": "Danta de montaña",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-C6",
+    "titulo": "Tigrillo",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-D1",
+    "titulo": "Oso de anteojos",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-D2",
+    "titulo": "Jaguar",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-D3",
+    "titulo": "Perezoso",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-D4",
+    "titulo": "Tití cabeciblanco",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-D5",
+    "titulo": "Danta de montaña",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-D6",
+    "titulo": "Tigrillo",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-E1",
+    "titulo": "Oso de anteojos",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-E2",
+    "titulo": "Jaguar",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-E3",
+    "titulo": "Perezoso",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-E4",
+    "titulo": "Tití cabeciblanco",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-E5",
+    "titulo": "Danta de montaña",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAN-E6",
+    "titulo": "Tigrillo",
+    "coleccion": "Mamíferos de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-A1",
+    "titulo": "Delfín rosado",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-A2",
+    "titulo": "Manatí",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-A3",
+    "titulo": "Nutria gigante",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-A4",
+    "titulo": "Tortuga carey",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-A5",
+    "titulo": "Ballena jorobada",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-A6",
+    "titulo": "Tiburón ballena",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-B1",
+    "titulo": "Delfín rosado",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-B2",
+    "titulo": "Manatí",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-B3",
+    "titulo": "Nutria gigante",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-B4",
+    "titulo": "Tortuga carey",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-B5",
+    "titulo": "Ballena jorobada",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-B6",
+    "titulo": "Tiburón ballena",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-C1",
+    "titulo": "Delfín rosado",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-C2",
+    "titulo": "Manatí",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-C3",
+    "titulo": "Nutria gigante",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-C4",
+    "titulo": "Tortuga carey",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-C5",
+    "titulo": "Ballena jorobada",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-C6",
+    "titulo": "Tiburón ballena",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-D1",
+    "titulo": "Delfín rosado",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-D2",
+    "titulo": "Manatí",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-D3",
+    "titulo": "Nutria gigante",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-D4",
+    "titulo": "Tortuga carey",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-D5",
+    "titulo": "Ballena jorobada",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-D6",
+    "titulo": "Tiburón ballena",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-E1",
+    "titulo": "Delfín rosado",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-E2",
+    "titulo": "Manatí",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-E3",
+    "titulo": "Nutria gigante",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-E4",
+    "titulo": "Tortuga carey",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-E5",
+    "titulo": "Ballena jorobada",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAG-E6",
+    "titulo": "Tiburón ballena",
+    "coleccion": "Vida de agua dulce y mar de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-A1",
+    "titulo": "Rana dorada venenosa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-A2",
+    "titulo": "Anaconda verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-A3",
+    "titulo": "Iguana verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-A4",
+    "titulo": "Caimán aguja",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-A5",
+    "titulo": "Tortuga charapa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-A6",
+    "titulo": "Rana de cristal",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-B1",
+    "titulo": "Rana dorada venenosa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-B2",
+    "titulo": "Anaconda verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-B3",
+    "titulo": "Iguana verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-B4",
+    "titulo": "Caimán aguja",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-B5",
+    "titulo": "Tortuga charapa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-B6",
+    "titulo": "Rana de cristal",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-C1",
+    "titulo": "Rana dorada venenosa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-C2",
+    "titulo": "Anaconda verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-C3",
+    "titulo": "Iguana verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-C4",
+    "titulo": "Caimán aguja",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-C5",
+    "titulo": "Tortuga charapa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-C6",
+    "titulo": "Rana de cristal",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-D1",
+    "titulo": "Rana dorada venenosa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-D2",
+    "titulo": "Anaconda verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-D3",
+    "titulo": "Iguana verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-D4",
+    "titulo": "Caimán aguja",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-D5",
+    "titulo": "Tortuga charapa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-D6",
+    "titulo": "Rana de cristal",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-E1",
+    "titulo": "Rana dorada venenosa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-E2",
+    "titulo": "Anaconda verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-E3",
+    "titulo": "Iguana verde",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-E4",
+    "titulo": "Caimán aguja",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-E5",
+    "titulo": "Tortuga charapa",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FAR-E6",
+    "titulo": "Rana de cristal",
+    "coleccion": "Reptiles y anfibios de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  }
+]

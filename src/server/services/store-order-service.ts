@@ -111,6 +111,9 @@ export async function searchStorefrontProducts(brandId: string, query: string, o
           OR: [
             { name: { contains: q, mode: "insensitive" } },
             { sku: { contains: q, mode: "insensitive" } },
+            // También por destino («Cartagena») y por colección («Aves»).
+            { destinations: { some: { name: { contains: q, mode: "insensitive" } } } },
+            { brandCollections: { some: { collection: { name: { contains: q, mode: "insensitive" } } } } },
           ],
         },
       ],

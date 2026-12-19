@@ -2649,6 +2649,7 @@ model Product {
   /// Galería — solo productos manuales. La primera (position 0) es la que
   /// se refleja en `imageUrl` arriba. Ver conversación del 2026-09-14
   /// pidiendo poder subir varias fotos (antes solo dejaba una).
+  destinations ProductDestination[]
   images ProductImage[]
 
   /// Colecciones propias de la marca (ver BrandCollection) — distinto de
@@ -3519,4 +3520,26 @@ model StoreMarketingSetting {
   wholesale     Boolean @default(true)
 
   updatedAt DateTime @updatedAt
+}
+
+/// A qué destinos (lugares) pertenece una postal, además de su colección: una
+/// iglesia, un santo o una fiesta también sale en la página de su ciudad
+/// (/destinos/{slug}). Una postal puede tener varios (ej. Cartagena y Bolívar).
+/// La postal vive una sola vez, en su colección; el destino es solo una etiqueta.
+model ProductDestination {
+  id        String  @id @default(cuid())
+  brandId   String
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  /// cartagena, boyaca, bogota…
+  slug String
+  name String
+  /// «ciudad» o «departamento».
+  kind String @default("ciudad")
+
+  createdAt DateTime @default(now())
+
+  @@unique([productId, slug])
+  @@index([brandId, slug])
 }

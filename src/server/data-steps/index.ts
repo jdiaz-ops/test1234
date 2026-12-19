@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { ensureDestinationMenu, tagAllDestinations } from "@/server/services/destination-service";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
@@ -509,6 +510,18 @@ export const DATA_STEPS: DataStep[] = [
         if (result.saved === 0 && result.failed.length === 0) return "later";
       }
       return "later";
+    },
+  },
+  {
+    // Destinos de las postales (Santa Marta, Cartagena, Bogotá…) según data/destinos.json, y su lugar en el menú.
+    id: "lapalmeraviajera:034-destinos-de-postales",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await tagAllDestinations(brandId);
+      await ensureDestinationMenu(brandId);
+      return "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

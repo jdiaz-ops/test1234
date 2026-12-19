@@ -7,7 +7,7 @@ import {
 } from "@/server/services/store-order-service";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { StoreHeader } from "@/components/storefront/store-header";
-import { CollectionProductGrid } from "@/components/storefront/collection-product-grid";
+import { CollectionBrowser } from "@/components/storefront/collection-browser";
 import { toCardProduct } from "@/components/storefront/product-card";
 import { getStoreBasePath } from "@/lib/store-base-path";
 
@@ -80,10 +80,8 @@ export default async function StorefrontSearchPage({
         )}
 
         {products.length > 0 && (
-          <CollectionProductGrid
-            basePath={basePath}
-            products={products.map(toCardProduct)}
-          />
+          // Con los filtros de la colección (Colección, Destino, Estilo, precio…).
+          <CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />
         )}
       </div>
     </div>

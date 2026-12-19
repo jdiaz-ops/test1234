@@ -176,6 +176,9 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
   await orderCollection(brandId, spec.slug);
   await orderCollection(brandId, "todas-las-postales");
   await addCollectionToMenu(brandId, spec);
+  // Destinos (lugares) de sus postales, según data/destinos.json. Import dinámico: el servicio de destinos usa este archivo.
+  const { tagDestinations, ensureDestinationMenu } = await import("@/server/services/destination-service");
+  if ((await tagDestinations(brandId, spec.prefix)) > 0) await ensureDestinationMenu(brandId);
   return { products: created };
 }
 
