@@ -84,3 +84,49 @@ describe("colección 21: Aves de la Sierra Nevada (AVE)", () => {
     expect(visible).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|ilustr/);
   });
 });
+
+const avc = NEW_COLLECTIONS.find((c) => c.prefix === "AVC")!;
+
+describe("colección 22: Aves emblemáticas de Colombia (AVC)", () => {
+  it("D y E con nombre propio y el manifiesto trae las fotos de cada postal, serie y surtido", () => {
+    expect(stylesOf(avc).map((s) => s.name)).toEqual(["Óleo", "Serigrafía", "Minimal de línea", "Lámina de naturalista", "Papel recortado"]);
+    expect(avc.designs).toEqual(["Loro orejiamarillo", "Gallito de roca", "Colibrí pico de espada", "Quetzal cabecidorado", "Águila arpía", "Flamenco rosado"]);
+    expect(Object.keys(avc.photos!)).toHaveLength(30);
+    expect(avc.photos!.C3[0]).toContain("/fotos-avc/postales/AVC-C3.png");
+    expect(avc.photos!.C3).toHaveLength(7);
+    expect(avc.listingPhotos!["E-KIT"]).toHaveLength(11);
+    expect(avc.listingPhotos!["B-P144"][0]).toContain("AVC-B-S144%20Surtido%20Mayorista%20144%20postales.jpg");
+    expect(avc.wall).toContain("/fotos-avc/4%20Pared%20de%20la%20coleccion/AVC-A%20pared%20de%20postales.jpg");
+    const publico = { name: avc.name, description: avc.description, designs: avc.designs, designNotes: avc.designNotes, styleNames: avc.styleNames, styleLooks: avc.styleLooks };
+    expect(JSON.stringify(publico)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer/i);
+  });
+
+  it.skipIf(!hasDb)("publica 30 postales, 5 series y 5 surtidos junto a AVE, en Temas → Aves, sin kit ni pack", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await publishCollectionSpec(brandId, ave);
+    expect((await publishCollectionSpec(brandId, avc)).products).toBe(40);
+    expect((await publishCollectionSpec(brandId, avc)).products).toBe(0);
+
+    const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-AVC-" } }, include: { variants: { orderBy: { position: "asc" } } } });
+    const postales = products.filter((p) => /^lpv-AVC-[A-E][1-6]$/.test(p.externalId!));
+    expect(postales).toHaveLength(30);
+    expect(postales.every((p) => Number(p.price) === 6000 && p.stock === 100)).toBe(true);
+    expect(postales.find((p) => p.sku === "AVC-D4")).toMatchObject({ name: "Postal Quetzal cabecidorado · Lámina de naturalista" });
+    expect(postales.find((p) => p.sku === "AVC-D4")!.description).toContain("Un quetzal del bosque de nubes.");
+    expect(postales.find((p) => p.sku === "AVC-E6")!.name).toBe("Postal Flamenco rosado · Papel recortado");
+    expect(products.filter((p) => /-KIT$/.test(p.externalId!)).map((p) => p.sku).sort()).toEqual(["AVC-A-KIT", "AVC-B-KIT", "AVC-C-KIT", "AVC-D-KIT", "AVC-E-KIT"]);
+    expect(products.find((p) => p.sku === "AVC-E-KIT")!.name).toBe("Serie de 6 postales · Aves emblemáticas de Colombia · Papel recortado");
+    const surtido = products.find((p) => p.externalId === "lpv-AVC-D-PACK")!;
+    expect(surtido.name).toBe("Aves emblemáticas de Colombia · Lámina de naturalista");
+    expect(surtido.variants.map((v) => Number(v.price))).toEqual([90000, 165600, 302400]);
+
+    const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
+    expect(temas.children.find((n) => n.label === "Aves")!.children.map((n) => n.label)).toEqual(["Aves de la Sierra Nevada", "Aves emblemáticas de Colombia"]);
+    const visible = JSON.stringify(products.map((p) => [p.name, p.description, p.optionNames, p.attributes, p.variants.map((v) => v.option1Value), p.slug]));
+    expect(visible).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|ilustr|curada|exclusiva|premium|influencer/i);
+  });
+});

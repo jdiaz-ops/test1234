@@ -24,38 +24,49 @@ const virListingPhotos = Object.fromEntries(
   ]),
 );
 
-/// Colección 21 (pedido del 2026-12-19): Aves de la Sierra Nevada, prefijo AVE.
-/// Sus fotos están en la rama fotos-vir-canva, carpeta fotos-ave/, y se copian a
-/// Marcolini al desplegar. Cada postal lleva la postal limpia y sus 6 fotos; cada
-/// serie, sus 4 fotos + la pared + las 6 portadas; cada surtido, la imagen de su
-/// tamaño + escritorio y frente/reverso de la serie + la pared + las 6 portadas.
-const AVE_RAW = "https://raw.githubusercontent.com/jdiaz-ops/test1234/fotos-vir-canva/fotos-ave";
-const aveUrl = (path: string) => `${AVE_RAW}/${path.split("/").map(encodeURIComponent).join("/")}`;
-const AVE_STYLES = ["A", "B", "C", "D", "E"];
-const AVE_STYLE_FOLDER: Record<string, string> = { A: "Óleo", B: "Serigrafía", C: "Minimal", D: "Lámina de naturalista", E: "Papel recortado" };
-const AVE_FOTOS = ["Portada", "Frente y reverso", "Medidas", "Escritorio", "Repisa", "Regalo"];
-const AVE_TAMANOS = [
+/// Fotos que viven en el repo (rama fotos-vir-canva) con la estructura de las
+/// colecciones de aves: carpeta `fotos-{prefijo en minúscula}/`, 5 estilos, y se
+/// copian a Marcolini al desplegar. Cada postal lleva la postal limpia + sus 6
+/// fotos; cada serie, sus 4 fotos + la pared + las 6 portadas; cada tamaño de
+/// surtido, su imagen + frente y reverso + escritorio de la serie + la pared +
+/// las 6 portadas. La pared es la imagen de la colección.
+const REPO_RAW = "https://raw.githubusercontent.com/jdiaz-ops/test1234/fotos-vir-canva";
+const BIRD_STYLES = ["A", "B", "C", "D", "E"];
+const BIRD_STYLE_FOLDER: Record<string, string> = { A: "Óleo", B: "Serigrafía", C: "Minimal", D: "Lámina de naturalista", E: "Papel recortado" };
+const BIRD_FOTOS = ["Portada", "Frente y reverso", "Medidas", "Escritorio", "Repisa", "Regalo"];
+const BIRD_TAMANOS = [
   { code: "P36", file: "S36 Surtido Starter 36 postales" },
   { code: "P72", file: "S72 Surtido Tienda 72 postales" },
   { code: "P144", file: "S144 Surtido Mayorista 144 postales" },
 ];
-const avePared = aveUrl("4 Pared de la coleccion/AVE-A pared de postales.jpg");
-const avePhotos = Object.fromEntries(
-  AVE_STYLES.flatMap((l) =>
-    [1, 2, 3, 4, 5, 6].map((n) => [`${l}${n}`, [aveUrl(`postales/AVE-${l}${n}.png`), ...AVE_FOTOS.map((f, i) => aveUrl(`1 Postales sueltas/AVE-${l}${n}/AVE-${l}${n} foto ${i + 1} ${f}.jpg`))]]),
-  ),
-);
-const aveListingPhotos = Object.fromEntries(
-  AVE_STYLES.flatMap((l) => {
-    const serie = (file: string) => aveUrl(`2 Series de 6/AVE-${l} Serie ${AVE_STYLE_FOLDER[l]}/${file}`);
-    const portadas = [1, 2, 3, 4, 5, 6].map((n) => serie(`AVE-${l}${n} portada.jpg`));
-    const fotosSerie = [serie(`AVE-${l} Serie foto 1 Portada.jpg`), serie(`AVE-${l} Serie foto 2 Qué incluye.jpg`), serie(`AVE-${l} Serie foto 3 Frente y reverso.jpg`), serie(`AVE-${l} Serie foto 4 Escritorio.jpg`)];
-    return [
-      [`${l}-KIT`, [...fotosSerie, avePared, ...portadas]],
-      ...AVE_TAMANOS.map((t) => [`${l}-${t.code}`, [aveUrl(`3 Surtidos mayoristas/AVE-${l} Surtido ${AVE_STYLE_FOLDER[l]}/AVE-${l}-${t.file}.jpg`), fotosSerie[2], fotosSerie[3], avePared, ...portadas]]),
-    ];
-  }),
-);
+function repoPhotos(prefix: string) {
+  const url = (path: string) => `${REPO_RAW}/fotos-${prefix.toLowerCase()}/${path.split("/").map(encodeURIComponent).join("/")}`;
+  const pared = url(`4 Pared de la coleccion/${prefix}-A pared de postales.jpg`);
+  const photos = Object.fromEntries(
+    BIRD_STYLES.flatMap((l) =>
+      [1, 2, 3, 4, 5, 6].map((n) => [`${l}${n}`, [url(`postales/${prefix}-${l}${n}.png`), ...BIRD_FOTOS.map((f, i) => url(`1 Postales sueltas/${prefix}-${l}${n}/${prefix}-${l}${n} foto ${i + 1} ${f}.jpg`))]]),
+    ),
+  );
+  const listingPhotos = Object.fromEntries(
+    BIRD_STYLES.flatMap((l) => {
+      const serie = (file: string) => url(`2 Series de 6/${prefix}-${l} Serie ${BIRD_STYLE_FOLDER[l]}/${file}`);
+      const portadas = [1, 2, 3, 4, 5, 6].map((n) => serie(`${prefix}-${l}${n} portada.jpg`));
+      const fotosSerie = [serie(`${prefix}-${l} Serie foto 1 Portada.jpg`), serie(`${prefix}-${l} Serie foto 2 Qué incluye.jpg`), serie(`${prefix}-${l} Serie foto 3 Frente y reverso.jpg`), serie(`${prefix}-${l} Serie foto 4 Escritorio.jpg`)];
+      return [
+        [`${l}-KIT`, [...fotosSerie, pared, ...portadas]],
+        ...BIRD_TAMANOS.map((t) => [`${l}-${t.code}`, [url(`3 Surtidos mayoristas/${prefix}-${l} Surtido ${BIRD_STYLE_FOLDER[l]}/${prefix}-${l}-${t.file}.jpg`), fotosSerie[2], fotosSerie[3], pared, ...portadas]]),
+      ];
+    }),
+  );
+  return { photos, listingPhotos, wall: pared };
+}
+const BIRD_STYLE_NAMES = { D: "Lámina de naturalista", E: "Papel recortado" };
+const BIRD_STYLE_LOOKS = {
+  D: "como láminas de naturalista, con trazo fino y cada detalle del plumaje",
+  E: "en papel recortado, con capas de color y relieve",
+};
+const ave = repoPhotos("AVE");
+const avc = repoPhotos("AVC");
 
 export const NEW_COLLECTIONS: CollectionSpec[] = [
   {
@@ -83,16 +94,38 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     group: "Aves",
     description: "Seis aves de la Sierra Nevada de Santa Marta, del colibrí ala de sable al cóndor andino, en cinco estilos.",
     designs: ["Colibrí ala de sable", "Tucán caribeño", "Colibrí astral", "Cotorra de Santa Marta", "Guacamaya verde", "Cóndor andino"],
-    styles: AVE_STYLES,
-    styleNames: { D: "Lámina de naturalista", E: "Papel recortado" },
-    styleLooks: {
-      A: "pintadas al óleo, con colores profundos y luz de montaña",
-      D: "como láminas de naturalista, con trazo fino y cada detalle del plumaje",
-      E: "en papel recortado, con capas de color y relieve",
-    },
-    photos: avePhotos,
-    listingPhotos: aveListingPhotos,
-    wall: avePared,
+    styles: BIRD_STYLES,
+    styleNames: BIRD_STYLE_NAMES,
+    styleLooks: { A: "pintadas al óleo, con colores profundos y luz de montaña", ...BIRD_STYLE_LOOKS },
+    photos: ave.photos,
+    listingPhotos: ave.listingPhotos,
+    wall: ave.wall,
+    initialStock: 100,
+  },
+  {
+    // Colección 22 (pedido del 2026-12-19): Aves emblemáticas de Colombia, prefijo AVC.
+    // Mismos 5 estilos que AVE (D y E con nombre propio). Una frase corta por ave, sin datos inventados.
+    prefix: "AVC",
+    name: "Aves emblemáticas de Colombia",
+    slug: "aves-emblematicas-de-colombia",
+    kind: "tema",
+    group: "Aves",
+    description: "Seis aves emblemáticas de Colombia, del loro orejiamarillo al flamenco rosado, en cinco estilos.",
+    designs: ["Loro orejiamarillo", "Gallito de roca", "Colibrí pico de espada", "Quetzal cabecidorado", "Águila arpía", "Flamenco rosado"],
+    designNotes: [
+      "Un loro de los Andes.",
+      "Un gallito de roca de los Andes.",
+      "Un colibrí del páramo andino.",
+      "Un quetzal del bosque de nubes.",
+      "Un águila de la Amazonía.",
+      "Un flamenco de La Guajira.",
+    ],
+    styles: BIRD_STYLES,
+    styleNames: BIRD_STYLE_NAMES,
+    styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", ...BIRD_STYLE_LOOKS },
+    photos: avc.photos,
+    listingPhotos: avc.listingPhotos,
+    wall: avc.wall,
     initialStock: 100,
   },
 ];

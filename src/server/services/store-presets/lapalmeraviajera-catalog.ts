@@ -57,6 +57,9 @@ export type CollectionSpec = {
   styleNames?: Record<string, string>;
   /// Cómo se describe el estilo por letra en las descripciones (si cambia el nombre).
   styleLooks?: Record<string, string>;
+  /// Una frase corta por diseño (en el orden de `designs`), sin datos inventados;
+  /// va en la ficha de cada postal.
+  designNotes?: string[];
   /// 2 a 4 letras mayúsculas: SMC, TYE, AVE…
   prefix: string;
   name: string;
@@ -159,7 +162,7 @@ export async function publishCollectionSpec(brandId: string, spec: CollectionSpe
       await make(`lpv-${spec.prefix}-${code}`, [collection.id, all.id], {
         name: `Postal ${design} · ${style.name}`,
         slug: slugify(`${design} ${style.name} ${spec.prefix}`),
-        description: `<p>Postal de ${design}, en estilo ${style.name}. Vertical, de 10 × 15 cm, para decorar, guardar o regalar.</p>`,
+        description: `<p>Postal de ${design}, en estilo ${style.name}.${spec.designNotes?.[i] ? ` ${spec.designNotes[i]}` : ""} Vertical, de 10 × 15 cm, para decorar, guardar o regalar.</p>`,
         price: POSTAL_PRICE,
         stock: spec.initialStock ?? 100,
         sku: `${spec.prefix}-${code}`,
@@ -406,7 +409,7 @@ export async function orderCollection(brandId: string, slug: string) {
   const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: collection.id }, select: { productId: true, product: { select: { externalId: true } } } });
   const letters = STYLES.map((s) => s.letter as string);
   // Orden de las colecciones (el del plan); las demás, al final.
-  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ", "VIR", "AVE"];
+  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ", "VIR", "AVE", "AVC"];
   const planIndex = (prefix: string) => (PLAN.includes(prefix) ? PLAN.indexOf(prefix) : PLAN.length);
   const rank = (externalId: string | null): number[] => {
     const kit = /^lpv-([A-Z]{2,4})-([A-E])-KIT$/.exec(externalId ?? "");
