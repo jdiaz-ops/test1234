@@ -7,6 +7,7 @@ import { getPublicBrandCollection } from "@/server/services/brand-collection-ser
 import { getStorefrontTheme } from "@/server/services/brand-theme-service";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { StoreHeader } from "@/components/storefront/store-header";
+import { SurtidoNiveles } from "@/components/storefront/surtido-niveles";
 import { CollectionBrowser } from "@/components/storefront/collection-browser";
 import { StoreCountdown } from "@/components/storefront/store-countdown";
 import { DEFAULT_COUNTDOWN_TEXT } from "@/lib/countdown";
@@ -114,7 +115,10 @@ export default async function StorefrontCollectionPage({
             Todavía no hay productos en esta colección.
           </p>
         ) : (
-          <CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />
+          <>
+            <SurtidoNiveles products={products.map((p) => toCardProduct(p))} />
+            <CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />
+          </>
         )}
       </div>
     </div>

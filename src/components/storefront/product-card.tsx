@@ -210,6 +210,9 @@ export function ProductCard({
           {product.type === "DIGITAL" && (
             <p className="text-[10px] font-mono text-brand-accent mb-0.5">DIGITAL</p>
           )}
+          {product.attributes?.Tipo === "Mayoristas" && (
+            <p className="text-[10px] font-mono uppercase tracking-widest text-brand-accent mb-0.5">Surtido mayorista</p>
+          )}
           <p className="text-sm font-semibold text-brand-ink leading-snug line-clamp-2">{product.name}</p>
         </Link>
         {withVariants ? (

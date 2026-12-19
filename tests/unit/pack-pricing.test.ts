@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { packQuote } from "@/lib/pack-pricing";
+import { baseLabelOf, packQuote, shortOptionValue } from "@/lib/pack-pricing";
 
 const options = [
   { value: "Starter · 36 postales (6 unidades de cada una de las 6 referencias)", price: 90000 },
@@ -15,5 +15,16 @@ describe("precio por postal de los packs", () => {
   });
   it("una opción sin cantidad de postales no tiene cotización", () => {
     expect(packQuote({ value: "Grande", price: 1000 }, options)).toBeNull();
+  });
+  it("con el formato por número: «Surtido de 36 (6 de cada diseño)»", () => {
+    const nuevas = [
+      { value: "Surtido de 36 (6 de cada diseño)", price: 90000 },
+      { value: "Surtido de 72 (12 de cada diseño)", price: 165600 },
+      { value: "Surtido de 144 (24 de cada diseño)", price: 302400 },
+    ];
+    expect(packQuote(nuevas[1], nuevas)).toMatchObject({ units: 72, unit: 2300, discountPercent: 8, baseLabel: "surtido de 36" });
+    expect(baseLabelOf("Starter · 36 postales (…)")).toBe("Starter");
+    expect(nuevas.map((o) => shortOptionValue(o.value))).toEqual(["36", "72", "144"]);
+    expect(shortOptionValue("Starter · 36 postales")).toBe("Starter");
   });
 });

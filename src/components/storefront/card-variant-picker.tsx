@@ -7,7 +7,7 @@ import type { CardProduct, CardVariant } from "@/components/storefront/product-c
 import { ProductPrice } from "@/components/storefront/product-card";
 import { chooseOptionLabel } from "@/lib/variant-choice";
 import { codeColor } from "@/lib/variant-colors";
-import { copFormat, packQuote } from "@/lib/pack-pricing";
+import { copFormat, packQuote, shortOptionValue } from "@/lib/pack-pricing";
 
 function labelFor(product: CardProduct, variant: CardVariant) {
   const names = product.optionNames ?? [];
@@ -93,7 +93,6 @@ export function CardVariantPicker({
           ) : (
             <>
               <span className="font-semibold">{copFormat(Math.min(...unitPrices))} a {copFormat(Math.max(...unitPrices))} c/u</span>
-              <span className="text-brand-ink-soft"> · entre más compras, menos pagas por postal</span>
             </>
           )}
         </p>
@@ -168,7 +167,7 @@ export function CardVariantPicker({
               {soldOut ? " — agotado" : ""}
             </>
           ) : (
-            variants.length > 1 && <>Escoge: {variants.map((v) => valueOf(v, 0)?.split(" · ")[0]).filter(Boolean).join(" · ")}</>
+            variants.length > 1 && <>Escoge: {variants.map((v) => shortOptionValue(valueOf(v, 0) ?? "")).filter(Boolean).join(" · ")}</>
           )}
         </p>
       )}

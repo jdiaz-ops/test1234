@@ -643,3 +643,25 @@ export async function applyPalmeraImagenesVocabulario(brandId: string) {
     }
   }
 }
+
+/// 2026-12-19: los surtidos mayoristas por número y más cortos. El nivel pasa
+/// de «Starter · 36 postales (6 unidades de cada una de las 6 referencias)» a
+/// «Surtido de 36 (6 de cada diseño)»; la opción se llama «Tamaño»; el título
+/// del producto deja de repetir «Surtido mayorista de postales» (la tarjeta lo
+/// trae como etiqueta arriba). Las descripciones se vuelven a generar.
+export async function applyPalmeraSurtidosPorNumero(brandId: string, collections: { prefix: string; name: string; designs?: string[] }[]) {
+  const packs = await prisma.product.findMany({
+    where: { brandId, externalId: { startsWith: "lpv-" }, OR: [{ externalId: { endsWith: "-PACK" } }, { externalId: "lpv-pack-mayorista" }] },
+    select: { id: true, name: true, optionNames: true, variants: { select: { id: true, option1Value: true } } },
+  });
+  for (const p of packs) {
+    const name = p.name.replace(/^(Surtido|Pack) mayorista( de postales)? · /, "");
+    const optionNames = p.optionNames.map((n, i) => (i === 0 && /^(pack|surtido)$/i.test(n) ? "Tamaño" : n));
+    if (name !== p.name || optionNames.join("|") !== p.optionNames.join("|")) await prisma.product.update({ where: { id: p.id }, data: { name, optionNames } });
+    for (const v of p.variants) {
+      const m = /(\d+) postales \((\d+) unidades de cada una de las 6 referencias\)/.exec(v.option1Value ?? "");
+      if (m) await prisma.productVariant.update({ where: { id: v.id }, data: { option1Value: `Surtido de ${m[1]} (${m[2]} de cada diseño)` } });
+    }
+  }
+  await applyPalmeraDescripciones(brandId, collections);
+}

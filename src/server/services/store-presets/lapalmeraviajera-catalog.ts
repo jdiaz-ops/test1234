@@ -246,7 +246,7 @@ export function packDescription(spec: Pick<ListingCollection, "name" | "designs"
   const style = STYLES.find((x) => x.letter === letter)!;
   return [
     `<p><strong>Llena tu vitrina con ${spec.name}.</strong> Seis ilustraciones ${STYLE_LOOK[letter]}: ${names(spec.designs)}. Cada surtido trae los 6 diseños en cantidades iguales, para que tu exhibidor luzca completo desde el primer día.</p>`,
-    `<ul>${PACK_TIERS.map((t) => `<li><strong>${t.label} · ${t.perDesign * 6} postales</strong>: ${t.perDesign} unidades de cada una de las 6 referencias, a ${cop(t.price / (t.perDesign * 6))} c/u.${t.label === "Mayorista" ? " El mejor precio por postal." : t.label === "Starter" ? " Ideal para probar." : ""}</li>`).join("")}</ul>`,
+    `<ul>${PACK_TIERS.map((t) => `<li><strong>Surtido de ${t.perDesign * 6} postales</strong>: ${t.perDesign} de cada diseño, a ${cop(t.price / (t.perDesign * 6))} c/u.${t.label === "Mayorista" ? " El mejor precio por postal." : t.label === "Starter" ? " Ideal para probar." : ""}</li>`).join("")}</ul>`,
     `<p>Postales de 10 × 15 cm en cartulina opalina mate, listas para exhibir, enmarcar o regalar. Vienen sueltas, sin fajilla ni marco. Estilo ${style.name}. Puedes combinar surtidos de distintas colecciones y estilos en un mismo pedido.</p>`,
   ].join("");
 }
@@ -260,8 +260,8 @@ export function kitDescription(spec: Pick<ListingCollection, "name" | "designs">
 }
 
 const PACK_TIERS = LISTINGS.filter((l) => l.code !== "KIT");
-/// «Starter · 36 postales (6 unidades de cada una de las 6 referencias)»
-export const packOptionLabel = (t: { label?: string; perDesign: number }) => `${t.label} · ${t.perDesign * 6} postales (${t.perDesign} unidades de cada una de las 6 referencias)`;
+/// «Surtido de 36 (6 de cada diseño)»: el título de la opción es lo que va antes del paréntesis.
+export const packOptionLabel = (t: { label?: string; perDesign: number }) => `Surtido de ${t.perDesign * 6} (${t.perDesign} de cada diseño)`;
 export const packExternalId = (prefix: string, letter: string) => `lpv-${prefix}-${letter}-PACK`;
 
 /// Cada opción del pack (Starter, Tienda, Mayorista) con sus fotos exactas:
@@ -327,7 +327,7 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
   if (!product) {
     // La galería del producto es la del Starter (la opción que abre escogida); cada opción trae sus fotos exactas.
     const gallery = listingPhotoIds(spec, letter, PACK_TIERS[0].code);
-    const name = `Surtido mayorista de postales · ${spec.name} · ${style.name}`;
+    const name = `${spec.name} · ${style.name}`;
     await createManualProduct(brandId, {
       externalId,
       name,
@@ -340,7 +340,7 @@ async function publishStylePack(brandId: string, spec: ListingCollection, letter
       collectionIds: [packsCollectionId],
       images: gallery.map(driveImageUrl),
       hasVariants: true,
-      optionNames: ["Surtido"],
+      optionNames: ["Tamaño"],
       variants: PACK_TIERS.map((t) => {
         const portada = listingPhotoIds(spec, letter, t.code)[0];
         return {
