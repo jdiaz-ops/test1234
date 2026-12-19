@@ -690,6 +690,9 @@ model BrandProfile {
   storePages             StorePage[]
   storefrontRedirects    StorefrontRedirect[]
   paymentGatewayRequests PaymentGatewayRequest[]
+  storeInterests         StoreInterest[]
+  marketingSends         MarketingSend[]
+  marketingSetting       StoreMarketingSetting?
 
   /// Pasos de "lo que falta para vender" que la marca marcó a mano (ver
   /// go-live-service.ts); los demás se calculan solos.
@@ -3450,4 +3453,67 @@ model ProductBundleItem {
 
   @@unique([bundleProductId, bundleVariantId, componentProductId, componentVariantId], map: "ProductBundleItem_unique")
   @@index([componentProductId])
+}
+
+/// Qué miró cada persona de la tienda (solo quien dejó su correo y aceptó
+/// recibir novedades): una colección o un producto, cuántas veces y cuándo fue
+/// la última. De aquí salen los correos de «miró y no compró» y las
+/// sugerencias de compra (marketing automático, 2026-12-20).
+model StoreInterest {
+  id      String       @id @default(cuid())
+  brandId String
+  brand   BrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  email String
+  /// «coleccion» o «producto».
+  kind  String
+  /// El slug de la colección o del producto.
+  key   String
+  label String
+  count Int      @default(1)
+
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@unique([brandId, email, kind, key])
+  @@index([brandId, lastSeenAt])
+}
+
+/// Cada correo de marketing automático que se intentó mandar: sirve para no
+/// repetir, para limitar cuántos le llegan a una persona y para ver qué pasó.
+model MarketingSend {
+  id      String       @id @default(cuid())
+  brandId String
+  brand   BrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  email     String
+  /// bienvenida, carrito-abandonado, miro-y-no-compro, compra-sugerencia…
+  flowKey   String
+  /// Lo que hace único ese envío (ej. «carrito:{pedido}»): no se manda dos veces.
+  dedupeKey String
+  /// SENT o FAILED.
+  status    String
+  error     String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([brandId, email, dedupeKey])
+  @@index([brandId, email, createdAt])
+  @@index([brandId, flowKey, createdAt])
+}
+
+/// Interruptores del marketing automático de una tienda. Todo nace apagado:
+/// primero se configura el correo (Resend y dominio) y después se prende.
+model StoreMarketingSetting {
+  id      String       @id @default(cuid())
+  brandId String       @unique
+  brand   BrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  enabled       Boolean @default(false)
+  welcome       Boolean @default(true)
+  abandonedCart Boolean @default(true)
+  browse        Boolean @default(true)
+  postPurchase  Boolean @default(true)
+
+  updatedAt DateTime @updatedAt
 }
