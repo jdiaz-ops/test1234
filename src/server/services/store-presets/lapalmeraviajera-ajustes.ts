@@ -515,3 +515,9 @@ export async function applyPalmeraSerieYSurtido(brandId: string) {
     if (JSON.stringify(nuevo) !== JSON.stringify(sec.config)) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: nuevo as Prisma.InputJsonValue } });
   }
 }
+
+/// 2026-12-19: las colecciones ya no llevan la línea de texto bajo el título
+/// (en ninguna). El texto se quita; el nombre y los productos quedan igual.
+export async function applyPalmeraSinTextoEnColecciones(brandId: string) {
+  await prisma.brandCollection.updateMany({ where: { brandId, description: { not: null } }, data: { description: null } });
+}

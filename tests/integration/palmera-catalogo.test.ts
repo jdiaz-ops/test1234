@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, type CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { getKitOption } from "@/server/services/product-sibling-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -392,6 +392,20 @@ describe.skipIf(!hasDb)("Serie y surtido", () => {
     expect(sections).not.toMatch(/"(title|subtitle|text|buttonText)":"[^"]*\b[Kk]its?\b/);
     expect(sections).toContain("/coleccion/kits-de-6");
     expect(products.map((p) => p.externalId)).toEqual(expect.arrayContaining(["lpv-kit-6", "lpv-pack-mayorista"]));
+  });
+});
+
+describe.skipIf(!hasDb)("Colecciones sin texto bajo el título", () => {
+  it("quita la descripción de todas las colecciones y las nuevas nacen sin ella", async () => {
+    const brandId = await freshBrand();
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await prisma.brandCollection.updateMany({ where: { brandId }, data: { description: "Texto viejo" } });
+    await applyPalmeraSinTextoEnColecciones(brandId);
+    await applyPalmeraSinTextoEnColecciones(brandId);
+    const cols = await prisma.brandCollection.findMany({ where: { brandId } });
+    expect(cols.length).toBeGreaterThan(0);
+    expect(cols.every((c) => c.description === null)).toBe(true);
   });
 });
 
