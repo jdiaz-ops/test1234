@@ -446,7 +446,7 @@ export async function applyPalmeraFraseDeMarca(brandId: string) {
       config: {
         ...config,
         title: "Postales que se quedan contigo",
-        text: "Creemos que lo que nos emociona merece un lugar en casa y en las manos de quienes queremos. Por eso hacemos postales ilustradas para decorar tu casa, guardar lo que amas y regalar algo que se queda.",
+        text: "Viajo, miro, encuentro. Lo que me emociona en el camino te lo traigo en postales para decorar, guardar y regalar. Me llaman la Palmera Viajera.",
         items,
       } as Prisma.InputJsonValue,
     },

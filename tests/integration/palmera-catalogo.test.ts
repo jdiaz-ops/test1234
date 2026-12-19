@@ -362,7 +362,9 @@ describe.skipIf(!hasDb)("Texto de la frase de marca", () => {
     const sec = sections.find((x) => (x.config as { name?: string }).name === "Frase de marca");
     const config = sec!.config as { title: string; text: string; items: { title: string; icon: string }[] };
     expect(config.title).toBe("Postales que se quedan contigo");
-    expect(config.text).toContain("decorar tu casa, guardar lo que amas y regalar algo que se queda");
+    expect(config.text).toContain("Viajo, miro, encuentro");
+    expect(config.text).toContain("Me llaman la Palmera Viajera.");
+    expect(config.text).not.toMatch(/dibuj|ilustr|escond/i);
     expect(config.items.map((i) => i.title)).toEqual(["Envío gratis", "Pago seguro", "Número de guía", "Colecciones que crecen"]);
     expect(JSON.stringify(config)).not.toMatch(/creadoras/);
   });
