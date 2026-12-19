@@ -216,6 +216,7 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
     const have = await prisma.productImage.count({ where: { productId: product.id } });
     if (wanted.length > have) {
       await prisma.productImage.createMany({ data: wanted.slice(have).map((id, i) => ({ productId: product!.id, url: driveImageUrl(id), position: have + i })) });
+      if (have === 0) await prisma.product.update({ where: { id: product.id }, data: { imageUrl: driveImageUrl(wanted[0]) } });
     }
     if ((await prisma.productBundleItem.count({ where: { bundleProductId: product.id } })) === 0 && postalIds.length > 0) {
       await prisma.productBundleItem.createMany({

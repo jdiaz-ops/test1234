@@ -32,7 +32,8 @@ export const LOGO_PHOTO = "1VD8R2GukGtdcWHqKvu418pdZNGwEZiu1";
 export const PHOTO_FOLDERS = ["1B8Vju1WW1ZkH3poOotR3cnT8s1hU4ELY", "1j1NrkKyoly8oX94j2NTJJvwHss-v8iJv"];
 
 /// La dirección desde la que se baja una foto de Drive (la carpeta tiene que estar compartida por link).
-export const driveImageUrl = (id: string) => `https://drive.google.com/uc?export=download&id=${id}`;
+/// (Una dirección completa, p. ej. de GitHub, se usa tal cual: así llegaron las fotos de la Colección 12.)
+export const driveImageUrl = (id: string) => (id.startsWith("http") ? id : `https://drive.google.com/uc?export=download&id=${id}`);
 
 /// Fotos de los kits y packs de la Colección 1, uno por estilo (pedido del
 /// 2026-12-18). Cada listado lleva 11, en este orden: 1 portada, 2 qué

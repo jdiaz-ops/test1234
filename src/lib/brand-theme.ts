@@ -303,6 +303,11 @@ const productListingSchema = withDefaults({
   /// existió unas horas) dejaba las tarjetas disparejas y se quitó: quien lo
   /// tenga guardado pasa a "auto". Conversación del 2026-10-19.
   imageRatio: z.preprocess((v) => (v === "natural" ? "auto" : v), z.enum(["auto", "square", "portrait"]).default("auto")),
+  /// Cómo llena la foto su marco en las tarjetas: "cover" (por defecto)
+  /// recorta lo que sobre; "contain" muestra la foto completa, sin cortar ni
+  /// estirar (con el fondo de la tienda en lo que sobre). Para fotos con
+  /// texto abajo, como las postales de La Palmera Viajera (2:3 en marcos 4:5).
+  imageFit: z.enum(["cover", "contain"]).default("cover"),
   /// La burbuja de descuento sobre la foto: "20% OFF" (como Beauty
   /// Solution en Shopify), "-20%" o ninguna. Ver DiscountPill.
   discountBadge: z.enum(["percent-off", "minus", "hidden"]).default("percent-off"),

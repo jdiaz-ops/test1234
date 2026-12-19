@@ -2,13 +2,19 @@ import { prisma } from "@/lib/prisma";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
-import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
 /// La lista de pasos, en orden. Se agregan al final; ninguno se edita
 /// después de haber corrido (ver runner.ts).
+
+/// Las fotos exactas de cada opción de pack de una colección.
+async function applyCollectionPackPhotos(brandId: string, spec: CollectionSpec) {
+  for (const style of stylesOf(spec)) await setPackPhotos(brandId, spec, style.letter);
+}
 
 async function palmeraBrandId() {
   const brand = await prisma.brandProfile.findUnique({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG }, select: { id: true } });
@@ -248,6 +254,44 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       await applyPalmeraPrecioTachadoKits(brandId);
       return "done";
+    },
+  },
+  {
+    id: "lapalmeraviajera:017-fotos-completas-en-tarjetas",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraFotoCompleta(brandId);
+      return "done";
+    },
+  },
+  {
+    // Colección 12 (VIR): las fotos que llegaron por GitHub se enlazan a cada
+    // postal, kit y pack con su código, se copian a Marcolini y sale a la venta
+    // lo que ya las tiene. Paso nuevo: el «armar» de la colección ya había corrido.
+    id: "lapalmeraviajera:coleccion-VIR-fotos-github",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      const spec = NEW_COLLECTIONS.find((c) => c.prefix === "VIR");
+      if (!spec) return "skip";
+      await publishCollectionSpec(brandId, spec); // completa lo que falte (también las fotos de los kits)
+      await applyCollectionPackPhotos(brandId, spec);
+      const skip: string[] = [];
+      let photosDone = false;
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip });
+        skip.push(...result.failed);
+        if (result.remaining === 0) {
+          photosDone = skip.length === 0;
+          break;
+        }
+        if (result.saved === 0 && result.failed.length === 0) break;
+      }
+      const { waitingForPhotos } = await publishLaPalmeraProducts(brandId, null);
+      return photosDone && waitingForPhotos === 0 ? "done" : "later";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

@@ -205,3 +205,16 @@ export async function applyPalmeraPrecioTachadoKits(brandId: string) {
     data: { compareAtPrice: KIT_COMPARE_PRICE },
   });
 }
+
+/// 2026-12-19: las fotos de las tarjetas se ven completas (las postales son
+/// 2:3 y llevan la etiqueta abajo: en el marco 4:5 recortado se cortaría).
+export async function applyPalmeraFotoCompleta(brandId: string) {
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const config = { ...parsed, productListing: { ...parsed.productListing, imageFit: "contain" } } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
+}
