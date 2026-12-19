@@ -1,5 +1,6 @@
 import { cardProductSelect } from "@/lib/card-product-select";
 import Link from "@/components/storefront/store-link";
+import { PALMERA_LOGO_DATA_URI } from "@/lib/palmera-logo";
 import { HeroSlides } from "@/components/storefront/hero-slides";
 import { StoreImage } from "@/components/storefront/store-image";
 import type {
@@ -728,26 +729,10 @@ function CustomBlockButton({
   );
 }
 
-/// La palmera rosada con sus cocos al lado, chiquita, encima de la frase de marca.
+/// La palmera del logo (sin el círculo, con su coquito), chiquita, encima de la frase de marca.
 function PalmeraConCocos() {
-  return (
-    <svg viewBox="0 0 64 64" width="56" height="56" fill="none" role="img" aria-label="La Palmera Viajera" className="mx-auto mb-2">
-      <g stroke="#C0577A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M30 60C31 48 33 36 34 26" strokeWidth="3" />
-        <path d="M34 26C24 18 14 20 8 28" />
-        <path d="M34 26C26 14 18 12 10 14" />
-        <path d="M34 26C44 18 54 20 58 28" />
-        <path d="M34 26C42 14 50 12 56 14" />
-        <path d="M34 26C34 16 34 10 36 6" />
-      </g>
-      <g fill="#6B4A2E">
-        <circle cx="31" cy="29.5" r="2.6" />
-        <circle cx="37" cy="29.5" r="2.6" />
-        <circle cx="44" cy="57.5" r="4" />
-        <circle cx="52" cy="59" r="3.4" />
-      </g>
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={PALMERA_LOGO_DATA_URI} alt="La Palmera Viajera" width={40} height={74} className="mx-auto mb-3 h-[74px] w-auto" />;
 }
 
 const VALUE_ICON_ORDER = ["envio", "pago", "guia", "hecho"];

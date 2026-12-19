@@ -445,7 +445,7 @@ export async function applyPalmeraFraseDeMarca(brandId: string) {
     data: {
       config: {
         ...config,
-        // «palmera» = la palmerita con cocos que dibuja el propio bloque.
+        // «palmera» = la palmera del logo (sin círculo) que pinta el propio bloque.
         imageUrl: "palmera",
         title: "Lo que encontré en el camino",
         text: "Viajo, miro, encuentro. Lo que me hace sentir algo en el camino te lo traigo en postales para decorar, guardar y regalar. Me llaman la Palmera Viajera.",
