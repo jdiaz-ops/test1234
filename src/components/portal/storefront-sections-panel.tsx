@@ -640,9 +640,10 @@ const ITEM_LABELS: Record<CustomBlockLayout, { item: string; title: string; text
   quotes: { item: "Testimonio", title: "Nombre de quien lo dice", text: "Testimonio", image: true, button: false },
   hero: { item: "Imagen de portada", title: "Título", text: "Texto corto", image: true, button: true },
   tiles: { item: "Bloque", title: "Nombre de la colección", text: "Palabra de arriba (ej. Colección)", image: true, button: true },
+  values: { item: "Punto de confianza", title: "Título corto (ej. Envío gratis)", text: "Detalle", image: false, button: false },
 };
 
-const EMPTY_ITEM: CustomBlockItem = { imageUrl: "", title: "", text: "", buttonText: "", link: "" };
+const EMPTY_ITEM: CustomBlockItem = { imageUrl: "", title: "", text: "", buttonText: "", link: "", icon: "" };
 
 /// Bloque personalizado (ver CUSTOM_BLOCK en storefront-sections.ts): todo
 /// lo que trae — cómo se ve, textos, fotos, botones, colores y cada ítem —

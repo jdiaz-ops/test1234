@@ -271,7 +271,7 @@ export type ProductCatalogConfig = z.infer<typeof productCatalogConfigSchema>;
 /// marca lo edita como cualquier otra sección, o lo agrega a mano. Pedido
 /// del 2026-10-19: "si la sección o bloque no existe, que lo cree la IA y
 /// lo agregue al editor. Todo debe ser personalizable."
-export const CUSTOM_BLOCK_LAYOUTS = ["text", "image-text", "cards", "accordion", "quotes", "hero", "tiles"] as const;
+export const CUSTOM_BLOCK_LAYOUTS = ["text", "image-text", "cards", "accordion", "quotes", "hero", "tiles", "values"] as const;
 export type CustomBlockLayout = (typeof CUSTOM_BLOCK_LAYOUTS)[number];
 export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   text: "Texto con botón",
@@ -281,6 +281,7 @@ export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   quotes: "Testimonios",
   hero: "Carrusel de portada (foto vertical con texto abajo, o banner horizontal 16:9 si no hay texto)",
   tiles: "Bloques grandes de colección (foto cuadrada con nombre)",
+  values: "Frase de marca con puntos de confianza (envío, pagos, guía)",
 };
 
 /// Vacío = el color del tema.
@@ -292,6 +293,8 @@ const customBlockItemSchema = z.object({
   text: z.string().max(1200).default(""),
   buttonText: z.string().max(40).default(""),
   link: z.string().max(300).default(""),
+  /// Ícono del punto en «Frase de marca» (envio, pago, guia, hecho). Vacío = por orden.
+  icon: z.string().max(20).default(""),
 });
 export type CustomBlockItem = z.infer<typeof customBlockItemSchema>;
 

@@ -728,6 +728,22 @@ function CustomBlockButton({
   );
 }
 
+const VALUE_ICON_ORDER = ["envio", "pago", "guia", "hecho"];
+/// Íconos de línea para «Frase de marca» (color = el del texto del bloque).
+function ValueIcon({ name }: { name: string }) {
+  const paths: Record<string, React.ReactNode> = {
+    envio: (<><path d="M3 7h11v9H3z" /><path d="M14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.7" /><circle cx="17" cy="17.5" r="1.7" /></>),
+    pago: (<><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18M7 15h4" /></>),
+    guia: (<><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></>),
+    hecho: (<><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></>),
+  };
+  return (
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="opacity-90">
+      {paths[name] ?? paths.hecho}
+    </svg>
+  );
+}
+
 /// Bloque personalizado (ver CUSTOM_BLOCK en storefront-sections.ts): con
 /// colores propios, el texto toma el color del bloque en vez del del tema.
 function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; basePath: string }) {
@@ -743,6 +759,34 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
           .filter((i) => i.imageUrl)
           .map((i) => ({ imageUrl: i.imageUrl, title: i.title, text: i.text, buttonText: i.buttonText, href: resolveLink(i.link, basePath) }))}
       />
+    );
+  }
+  // Frase de marca con puntos de confianza: discreto, sin tarjetas ni bordes.
+  if (layout === "values") {
+    const points = items.filter((i) => i.title);
+    if (!config.title && !config.text && points.length === 0) return null;
+    return (
+      <section className="px-5 py-9 sm:py-12" style={{ backgroundColor: config.background || undefined, color: config.textColor || undefined }}>
+        <div className="mx-auto max-w-5xl">
+          {(config.title || config.text) && (
+            <div className="mx-auto max-w-2xl text-center">
+              {config.title && <h2 className="font-display text-xl font-semibold leading-snug sm:text-2xl">{config.title}</h2>}
+              {config.text && <p className={`text-sm leading-relaxed opacity-80 sm:text-base ${config.title ? "mt-2" : ""}`}>{config.text}</p>}
+            </div>
+          )}
+          {points.length > 0 && (
+            <ul className={`grid grid-cols-2 gap-x-4 gap-y-6 ${config.title || config.text ? "mt-8" : ""} ${points.length >= 4 ? "md:grid-cols-4" : points.length === 3 ? "md:grid-cols-3" : ""}`}>
+              {points.map((p, i) => (
+                <li key={i} className="flex flex-col items-center text-center">
+                  <ValueIcon name={p.icon || VALUE_ICON_ORDER[i % VALUE_ICON_ORDER.length]} />
+                  <p className="mt-2 text-sm font-semibold sm:text-base">{p.title}</p>
+                  {p.text && <p className="mt-0.5 text-xs leading-snug opacity-75 sm:text-sm">{p.text}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
     );
   }
   // Bloques grandes de colección: foto cuadrada con «Colección / Nombre» en

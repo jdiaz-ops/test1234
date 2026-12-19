@@ -402,3 +402,30 @@ export async function applyPalmeraBanners(brandId: string) {
   const items = PALMERA_BANNERS.map((b) => ({ imageUrl: `${HOME_RAW}/${b.file}`, title: b.title, text: "", buttonText: "", link: b.link }));
   await prisma.storefrontSection.update({ where: { id: hero.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
 }
+
+/// 2026-12-19: franja de confianza justo debajo del carrusel. La tienda es
+/// nueva y aún no tiene reseñas: frase de marca + envío gratis, pagos, guía de
+/// rastreo y origen. Discreta (fondo crema más oscuro, sin tarjetas).
+export const PALMERA_VALORES_NOMBRE = "Frase de marca";
+export async function applyPalmeraValores(brandId: string) {
+  const existing = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" }, select: { id: true, type: true, config: true, position: true } });
+  if (existing.some((sec) => sec.type === "CUSTOM_BLOCK" && (sec.config as { name?: string } | null)?.name === PALMERA_VALORES_NOMBRE)) return;
+  const heroIndex = existing.findIndex((sec) => sec.type === "CUSTOM_BLOCK" && (sec.config as { layout?: string } | null)?.layout === "hero");
+  const at = heroIndex === -1 ? 0 : heroIndex + 1;
+  const config = {
+    name: PALMERA_VALORES_NOMBRE, layout: "values", imagePosition: "left", columns: 4, align: "center", imageUrl: "", buttonText: "", buttonLink: "",
+    title: "Postales ilustradas de Colombia, hechas por creadoras",
+    text: "En La Palmera Viajera convertimos rincones y devociones de Colombia en postales de 10 × 15 cm para guardar, enmarcar o regalar.",
+    background: "#EFE5C8", textColor: "#4D5A1F",
+    items: [
+      { imageUrl: "", title: "Envío gratis", text: "En compras desde $120.000", buttonText: "", link: "", icon: "envio" },
+      { imageUrl: "", title: "Pago seguro", text: "Tarjeta, PSE y Nequi", buttonText: "", link: "", icon: "pago" },
+      { imageUrl: "", title: "Número de guía", text: "Sigue tu pedido hasta tu puerta", buttonText: "", link: "", icon: "guia" },
+      { imageUrl: "", title: "Hecho por creadoras", text: "Ilustraciones originales, impresas con cuidado", buttonText: "", link: "", icon: "hecho" },
+    ],
+  };
+  await prisma.$transaction([
+    ...existing.filter((sec) => sec.position >= at).map((sec) => prisma.storefrontSection.update({ where: { id: sec.id }, data: { position: sec.position + 1 } })),
+    prisma.storefrontSection.create({ data: { brandId, position: at, enabled: true, type: "CUSTOM_BLOCK", config: config as Prisma.InputJsonValue } }),
+  ]);
+}
