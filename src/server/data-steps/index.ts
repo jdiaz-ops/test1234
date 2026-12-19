@@ -504,7 +504,7 @@ export const DATA_STEPS: DataStep[] = [
       await applyPalmeraFotosApoyoVirgenes(brandId, spec);
       const skip: string[] = [];
       while (Date.now() < deadline) {
-        const result = await importLaPalmeraPhotos(brandId, { skip, limit: 24, concurrency: 8 });
+        const result = await importLaPalmeraPhotos(brandId, { skip, limit: 12, concurrency: 4 });
         skip.push(...result.failed);
         if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
         if (result.saved === 0 && result.failed.length === 0) return "later";
@@ -545,8 +545,8 @@ export const DATA_STEPS: DataStep[] = [
         if (!brandId) return "skip";
         const skip: string[] = [];
         while (Date.now() < deadline) {
-          // 24 fotos por vuelta, 8 a la vez: una colección trae cientos y el copiado debe terminar en el mismo despliegue.
-          const result = await importLaPalmeraPhotos(brandId, { skip, limit: 24, concurrency: 8 });
+          // 12 fotos por vuelta, 4 a la vez: una colección trae cientos y el copiado debe terminar en el mismo despliegue.
+          const result = await importLaPalmeraPhotos(brandId, { skip, limit: 12, concurrency: 4 });
           skip.push(...result.failed);
           if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
           if (result.saved === 0 && result.failed.length === 0) return "later";

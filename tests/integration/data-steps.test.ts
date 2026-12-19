@@ -45,4 +45,19 @@ describe.skipIf(!hasDb)("pasos de datos de tienda", () => {
     expect(await prisma.storeDataStep.count({ where: { id: e } })).toBe(0);
     await prisma.storeDataStep.deleteMany({ where: { id: { startsWith: `test:${tag}` } } });
   });
+
+  it("anota lo último que pasó con cada paso a medias y cuando se acaba el tiempo", async () => {
+    const tag = `t${Date.now()}r`;
+    const calls: string[] = [];
+    const a = `test:${tag}:a`, b = `test:${tag}:b`, c = `test:${tag}:c`;
+    await runDataSteps([step(a, "later", calls), { ...step(b, "boom", calls), independent: true }]);
+    await runDataSteps([step(a, "later", calls)]);
+    const logs = await prisma.storeDataStepRun.findMany({ where: { stepId: { in: [a, b] } }, orderBy: { stepId: "asc" } });
+    expect(logs.map((l) => [l.stepId.split(":")[2], l.result, l.runs])).toEqual([["a", "later", 2], ["b", "error", 1]]);
+    expect(logs[1].note).toBe("falló");
+    // Sin tiempo: lo deja dicho.
+    await runDataSteps([step(c, "done", calls)], { budgetMs: -1 });
+    expect(calls).not.toContain(c);
+    expect((await prisma.storeDataStepRun.findUniqueOrThrow({ where: { stepId: "_presupuesto" } })).note).toContain(c);
+  });
 });

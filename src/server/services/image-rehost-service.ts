@@ -196,7 +196,17 @@ export async function rehostImages(
     const uploads = await Promise.all(
       batch.slice(start, start + concurrency).map(async (url) => {
         try {
-          const file = await downloadImage(url, "foto", fetchImpl, MAX_DOWNLOAD_BYTES);
+          // Hasta 3 intentos con pausa: GitHub y otros a veces responden 429 o 5xx si se les pide mucho junto.
+          let file: File | null = null;
+          for (let attempt = 0; attempt < 3 && !file; attempt++) {
+            try {
+              file = await downloadImage(url, "foto", fetchImpl, MAX_DOWNLOAD_BYTES);
+            } catch (err) {
+              if (attempt === 2) throw err;
+              await new Promise((r) => setTimeout(r, 600 * (attempt + 1) ** 2));
+            }
+          }
+          if (!file) throw new Error("No se pudo descargar la foto.");
           const optimized = await optimizeImageUpload(file);
           return { url, newUrl: await uploadFile(optimized, `marcas/${brandId}/fotos`) };
         } catch (err) {

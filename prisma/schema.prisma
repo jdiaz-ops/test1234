@@ -3543,3 +3543,13 @@ model ProductDestination {
   @@unique([productId, slug])
   @@index([brandId, slug])
 }
+
+/// Lo último que pasó con cada paso de datos de la tienda (corre al desplegar y
+/// en el cron): para saber por qué uno queda a medias sin leer los logs.
+model StoreDataStepRun {
+  stepId    String   @id
+  result    String
+  note      String?
+  runs      Int      @default(1)
+  updatedAt DateTime @updatedAt
+}
