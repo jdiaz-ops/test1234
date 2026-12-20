@@ -230,6 +230,15 @@ export default async function StorefrontProductPage({
             )}
             {siblings.length === 0 && kit && <KitOnly kit={kit} basePath={basePath} />}
 
+            {completeSet && (
+              <CompleteSet
+            kind={completeSet.kind}
+            self={{ id: product.id, slug: product.slug ?? "", name: product.name, shortName: product.name.replace(/^Postal\s+/i, "").replace(/^Serie de 6 postales · /, "").split(" · ")[0], imageUrl: product.imageUrl, price: Number(product.price), stock: product.stock }}
+            items={completeSet.items}
+            basePath={basePath}
+          />
+            )}
+
             {isService && (
               <div className="rounded-xl border border-brand-line p-3 space-y-1.5 text-sm">
                 <p className="text-brand-ink">
@@ -381,15 +390,6 @@ export default async function StorefrontProductPage({
             )}
           </div>
         </div>
-
-        {completeSet && (
-          <CompleteSet
-            kind={completeSet.kind}
-            self={{ id: product.id, slug: product.slug ?? "", name: product.name, shortName: product.name.replace(/^Postal\s+/i, "").replace(/^Serie de 6 postales · /, "").split(" · ")[0], imageUrl: product.imageUrl, price: Number(product.price), stock: product.stock }}
-            items={completeSet.items}
-            basePath={basePath}
-          />
-        )}
 
         {wholesaleDesigns && <ArmaTuSurtido styles={wholesaleDesigns.styles} currentLetter={wholesaleDesigns.currentLetter} />}
 

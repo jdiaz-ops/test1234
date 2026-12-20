@@ -11,6 +11,7 @@ type Self = { id: string; slug: string; name: string; shortName: string; imageUr
 /// «Completa tu serie»: este producto + otros 2 juntos, con un solo botón, como
 /// «Comprados juntos frecuentemente» de Amazon. Cada uno al precio de siempre.
 export function CompleteSet({ kind, self, items, basePath }: { kind: "postal" | "serie"; self: Self; items: SetItem[]; basePath: string }) {
+  // Va dentro de la columna de compra, justo debajo de los estilos (pedido del 2026-12-20).
   const { addItem, openDrawer } = useCart();
   const all = [self, ...items];
   const [chosen, setChosen] = useState<Set<string>>(new Set(all.filter((i) => i.stock == null || i.stock > 0).map((i) => i.id)));
@@ -31,12 +32,13 @@ export function CompleteSet({ kind, self, items, basePath }: { kind: "postal" | 
   }
 
   return (
-    <section className="max-w-[1600px] mx-auto px-4 sm:px-8 pb-10" aria-labelledby="completa-serie">
-      <div className="rounded-xl border border-brand-line bg-brand-surface p-4 sm:p-5">
-        <h2 id="completa-serie" className="font-display text-lg font-semibold text-brand-ink">
+    <section aria-labelledby="completa-serie">
+      <div className="rounded-xl border-2 border-brand-accent bg-brand-accent-soft p-4">
+        <p className="mb-1 inline-block rounded-full bg-brand-accent px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">Llévalas juntas</p>
+        <h2 id="completa-serie" className="font-display text-2xl font-bold leading-tight text-brand-accent">
           {kind === "postal" ? "Completa tu serie" : "Combínala con otra serie"}
         </h2>
-        <p className="mb-3 text-sm text-brand-ink-soft">{kind === "postal" ? "Otras postales del mismo estilo, para llevarlas juntas." : "Dos series de temas parecidos, para llevarlas juntas."}</p>
+        <p className="mb-3 mt-1 text-sm font-medium text-brand-ink">{kind === "postal" ? "Esta postal + 2 más del mismo estilo, con un solo botón." : "Esta serie + 2 series de temas parecidos, con un solo botón."}</p>
         <div className="flex items-stretch gap-1.5 sm:gap-3">
           {all.map((item, i) => {
             const soldOut = item.stock != null && item.stock <= 0;
@@ -78,7 +80,7 @@ export function CompleteSet({ kind, self, items, basePath }: { kind: "postal" | 
             type="button"
             onClick={addAll}
             disabled={picked.length === 0}
-            className="w-full rounded-none bg-brand-button px-4 py-3 text-xs font-bold uppercase tracking-wide text-brand-button-text hover:opacity-90 disabled:opacity-40 sm:w-auto"
+            className="w-full rounded-none bg-brand-button px-4 py-3.5 text-sm font-bold uppercase tracking-wide text-brand-button-text hover:opacity-90 disabled:opacity-40"
           >
             Agregar {picked.length === 1 ? "1" : `los ${picked.length}`} · {formatCOP(total)}
           </button>
