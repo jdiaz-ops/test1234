@@ -294,7 +294,7 @@ async function main() {
       for (const item of items) {
         const image = tag(item, "g:image_link");
         const extra = (item.match(/<g:additional_image_link>/g) ?? []).length;
-        console.log(`ITEM|${tag(item, "g:id")}|${tag(item, "g:title")}|${tag(item, "g:availability")}|${/vercel-storage/.test(image) ? "blob" : "externa"}|${extra}|${tag(item, "g:price")}`);
+        console.log(`ITEM|${tag(item, "g:id")}|${tag(item, "g:title")}|${tag(item, "g:availability")}|${/vercel-storage/.test(image) ? "blob" : /\.r2\.dev/.test(image) ? "r2" : /githubusercontent/.test(image) ? "github" : /drive\.google/.test(image) ? "drive" : "externa"}|${extra}|${tag(item, "g:price")}`);
       }
       console.log("---- fin ----");
       return;
