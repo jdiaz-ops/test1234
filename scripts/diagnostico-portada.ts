@@ -285,6 +285,20 @@ async function main() {
     const res = await fetchWithWww(url);
     const text = await res.text();
     console.log(`Estado ${res.status} · ${res.headers.get("content-type") ?? "?"} · ${text.length} caracteres · URL final ${res.url}`);
+    // El catálogo de Meta (RSS) pasa de 300 000 caracteres con 160 productos: se resume
+    // una línea por producto (id, título, disponibilidad, foto, fotos extra) para no cortarlo.
+    if (/<rss\b/.test(text) && /<item>/.test(text)) {
+      const items = text.match(/<item>[\s\S]*?<\/item>/g) ?? [];
+      const tag = (item: string, name: string) => item.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1].trim() ?? "";
+      console.log(`Productos en el catálogo: ${items.length}`);
+      for (const item of items) {
+        const image = tag(item, "g:image_link");
+        const extra = (item.match(/<g:additional_image_link>/g) ?? []).length;
+        console.log(`ITEM|${tag(item, "g:id")}|${tag(item, "g:title")}|${tag(item, "g:availability")}|${/vercel-storage/.test(image) ? "blob" : "externa"}|${extra}|${tag(item, "g:price")}`);
+      }
+      console.log("---- fin ----");
+      return;
+    }
     // Completo (hasta 300 000 caracteres) para poder estudiar el HTML de
     // una vitrina de Marcolini desde afuera.
     console.log(text.slice(0, 300_000));
