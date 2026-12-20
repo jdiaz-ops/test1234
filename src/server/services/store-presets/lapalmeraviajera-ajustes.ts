@@ -620,11 +620,11 @@ export async function applyPalmeraImagenesVocabulario(brandId: string) {
   // Vírgenes de Colombia: 5 fotos «Qué incluye» de las series y 15 de los surtidos.
   for (const letter of ["A", "B", "C", "D", "E"]) {
     const kit = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-VIR-${letter}-KIT` }, select: { id: true } });
-    if (kit) await setGallery(kit.id, 1, vocUrl(`vir/VIR-${letter}-KIT-2.png`));
+    if (kit) await setGallery(kit.id, 1, vocUrl(`vir/VIR-${letter}-SERIE-2.png`));
     const pack = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-VIR-${letter}-PACK` }, select: { id: true, variants: { select: { id: true, sku: true } } } });
     if (!pack) continue;
     for (const tier of SMC_TIERS) {
-      const url = vocUrl(`vir/VIR-${letter}-${tier.code}.png`);
+      const url = vocUrl(`vir/VIR-${letter}-${tier.code.replace("P", "S")}.png`);
       const variant = pack.variants.find((v) => v.sku === `VIR-${letter}-${tier.code}`);
       if (variant) await setVariant(variant.id, 0, url);
       if (tier.code === "P36") await setGallery(pack.id, 0, url);

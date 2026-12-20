@@ -33,7 +33,7 @@ describe("fotos de la Colección 12 (VIR)", () => {
       const [letter, kind] = key.split("-");
       const files = urls.map((u) => decodeURIComponent(fileOf(u)));
       // Serie: 4 fotos + pared + 6 portadas. Surtido: su imagen + frente y reverso y escritorio de la serie + pared + 6 portadas.
-      expect(files.slice(0, kind === "KIT" ? 4 : 1)).toEqual(kind === "KIT" ? [1, 2, 3, 4].map((n) => `VIR-${letter}-KIT-${n}.png`) : [`VIR-${letter}-${kind}.png`]);
+      expect(files.slice(0, kind === "KIT" ? 4 : 1)).toEqual(kind === "KIT" ? [1, 2, 3, 4].map((n) => `VIR-${letter}-SERIE-${n}.png`) : [`VIR-${letter}-${kind.replace("P", "S")}.png`]);
       expect(files).toHaveLength(kind === "KIT" ? 11 : 10);
       expect(files.filter((f) => f.endsWith("pared de postales.jpg"))).toEqual(["4 Pared de la coleccion/VIR-A pared de postales.jpg"]);
       expect(files.filter((f) => f.endsWith(" portada.jpg"))).toHaveLength(6);
@@ -69,7 +69,7 @@ describe("fotos de la Colección 12 (VIR)", () => {
     expect(kits).toHaveLength(5);
     for (const k of kits) {
       expect(k.images).toHaveLength(11);
-      expect(k.images.slice(0, 4).map((i) => fileOf(i.url))).toEqual([1, 2, 3, 4].map((n) => `${k.sku}-${n}.png`));
+      expect(k.images.slice(0, 4).map((i) => fileOf(i.url))).toEqual([1, 2, 3, 4].map((n) => `${k.sku!.replace("-KIT", "-SERIE")}-${n}.png`));
       expect(k.imageUrl).toBe(k.images[0].url);
     }
     // Packs: cada opción con su foto (la del Starter es también la del producto).
@@ -79,11 +79,11 @@ describe("fotos de la Colección 12 (VIR)", () => {
       expect(pack.variants).toHaveLength(3);
       for (const v of pack.variants) {
         expect(v.images).toHaveLength(10);
-        expect(fileOf(v.images[0])).toBe(`${v.sku}.png`);
-        expect(fileOf(v.imageUrl!)).toBe(`${v.sku}.png`);
+        expect(fileOf(v.images[0])).toBe(`${v.sku!.replace("-P", "-S")}.png`);
+        expect(fileOf(v.imageUrl!)).toBe(`${v.sku!.replace("-P", "-S")}.png`);
       }
       expect(pack.images).toHaveLength(10);
-      expect(fileOf(pack.images[0].url)).toBe(`${pack.variants[0].sku}.png`);
+      expect(fileOf(pack.images[0].url)).toBe(`${pack.variants[0].sku!.replace("-P", "-S")}.png`);
     }
     // Ningún producto de la colección sin foto.
     expect(await prisma.product.count({ where: { brandId, externalId: { startsWith: "lpv-VIR-" }, images: { none: {} } } })).toBe(0);
@@ -119,7 +119,7 @@ describe("fotos de la Colección 12 (VIR)", () => {
     expect(await count({ externalId: "lpv-VIR-C-PACK" })).toBe(10);
     const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-C-PACK" }, include: { variants: { orderBy: { position: "asc" } } } });
     expect(pack.variants.map((v) => v.images.length)).toEqual([10, 10, 10]);
-    expect(decodeURIComponent(pack.variants[2].images[0])).toContain("VIR-C-P144.png");
+    expect(decodeURIComponent(pack.variants[2].images[0])).toContain("VIR-C-S144.png");
     const orden = (await prisma.productImage.findMany({ where: { product: { brandId, sku: "VIR-C4" } }, orderBy: { position: "asc" } })).map((i) => decodeURIComponent(i.url));
     expect(orden[0]).toContain("postales/VIR-C4.png");
     expect(orden[5]).toContain("foto 5 Repisa.jpg");

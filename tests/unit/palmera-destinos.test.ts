@@ -8,8 +8,8 @@ describe("destinos de las postales", () => {
   it("el archivo data/postales.json está al día con el catálogo y el mapa de destinos", () => {
     const guardado = JSON.parse(readFileSync("data/postales.json", "utf8"));
     expect(guardado).toEqual(JSON.parse(JSON.stringify(construirPostales())));
-    expect(guardado).toHaveLength(198);
-    expect(new Set(guardado.map((p: { codigo: string }) => p.codigo)).size).toBe(198); // una entrada por postal
+    expect(guardado).toHaveLength(438);
+    expect(new Set(guardado.map((p: { codigo: string }) => p.codigo)).size).toBe(438); // una entrada por postal
   });
 
   it("la lista vigente: Cartagena, Santa Marta junto a SMC, Mompox, Tunja, Boyacá, Bogotá y Cundinamarca", () => {
@@ -25,12 +25,15 @@ describe("destinos de las postales", () => {
     expect(destinosDeDiseno("VIS", 6)).toEqual(["cundinamarca"]);
   });
 
-  it("las colecciones eliminadas y lo que quedó sin destino no tienen etiquetas", () => {
+  it("las colecciones eliminadas no tienen etiquetas; Navidad y Objetos de devoción llevan «Colombia» sin página", () => {
     const codes = Object.keys(data.porDiseno);
     expect(codes.some((c) => /^(SAB|CRI|FSS)-/.test(c))).toBe(false);
     for (const sin of SIN_DESTINO) expect(codes).not.toContain(sin);
-    expect([...SIN_DESTINO].sort()).toEqual(["FNV-2", "FNV-4", "FOB-1", "FOB-2", "FOB-3", "FOB-4", "FOB-5", "FOB-6"]);
+    expect([...SIN_DESTINO]).toEqual(["FPP-6"]);
     for (const slugs of Object.values(data.porDiseno)) for (const s of slugs) expect(DESTINOS[s]).toBeDefined();
+    expect(destinosDeDiseno("FNV", 3)).toEqual(["colombia"]);
+    expect(destinosDeDiseno("FOB", 6)).toEqual(["colombia"]);
+    expect(DESTINOS_CON_PAGINA.has("colombia")).toBe(false);
   });
 
   it("solo tienen página los destinos con 2 postales o más; Popayán y Buga quedan en el filtro", () => {

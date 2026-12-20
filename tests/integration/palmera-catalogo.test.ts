@@ -485,12 +485,12 @@ describe.skipIf(!hasDb)("Imágenes nuevas del vocabulario", () => {
 
     const kit = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-C-KIT" }, include: { images: { orderBy: { position: "asc" } } } });
     expect(kit.images).toHaveLength(11);
-    expect(kit.images[1].url).toContain("imagenes-vocabulario/vir/VIR-C-KIT-2.png");
-    expect(kit.images[0].url).toContain("fotos-vir/VIR-C-KIT-1.png");
+    expect(kit.images[1].url).toContain("imagenes-vocabulario/vir/VIR-C-SERIE-2.png");
+    expect(kit.images[0].url).toContain("fotos-vir/VIR-C-SERIE-1.png");
     const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-E-PACK" }, include: { variants: { orderBy: { position: "asc" } }, images: { orderBy: { position: "asc" } } } });
-    expect(pack.variants.map((v) => v.images[0])).toEqual(["P36", "P72", "P144"].map((t) => expect.stringContaining(`imagenes-vocabulario/vir/VIR-E-${t}.png`)));
-    expect(pack.images[0].url).toContain("VIR-E-P36.png");
-    expect(pack.imageUrl).toContain("imagenes-vocabulario/vir/VIR-E-P36.png");
+    expect(pack.variants.map((v) => v.images[0])).toEqual(["P36", "P72", "P144"].map((t) => expect.stringContaining(`imagenes-vocabulario/vir/VIR-E-${t.replace("P", "S")}.png`)));
+    expect(pack.images[0].url).toContain("VIR-E-S36.png");
+    expect(pack.imageUrl).toContain("imagenes-vocabulario/vir/VIR-E-S36.png");
 
     const smc = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-B-PACK" }, include: { variants: { orderBy: { position: "asc" } }, images: { orderBy: { position: "asc" } } } });
     expect(smc.variants).toHaveLength(3);

@@ -187,3 +187,62 @@ describe("colecciones 23, 24 y 25: animales de Colombia (FAN, FAG, FAR)", () => 
     expect(await prisma.product.count({ where: { brandId, externalId: { in: animales.flatMap((c) => [1, 2, 3, 4, 5, 6].map((n) => `lpv-${c.prefix}-A${n}`)) } } })).toBe(18);
   });
 });
+
+const religiosas = ["VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB", "FPP"].map((p) => NEW_COLLECTIONS.find((c) => c.prefix === p)!);
+const ESTILOS_DE = {
+  VIS: ["Vitral", "Retablo popular"], SAT: ["Papel recortado", "Lámina de museo"], SAC: ["Grabado antiguo", "Papel recortado"], SAM: ["Grabado antiguo", "Estampita antigua"],
+  SAO: ["Grabado antiguo", "Cartel de fiesta antiguo"], FNV: ["Papel recortado", "Cartel de fiesta antiguo"], FOB: ["Lámina de museo", "Estampita antigua"], FPP: ["Cartel de fiesta antiguo", "Retablo popular"],
+} as Record<string, string[]>;
+
+describe("colecciones 26 a 33: religiosas (VIS, SAT, SAC, SAM, SAO, FNV, FOB, FPP)", () => {
+  it("cada una trae sus 5 estilos (D y E propios), 6 diseños y las fotos de su carpeta", () => {
+    expect(religiosas.map((c) => c.prefix)).toEqual(["VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB", "FPP"]);
+    expect(religiosas.map((c) => c.name)).toEqual(["Vírgenes de Colombia II", "Santuarios e iglesias I", "Iglesias de Cartagena", "Mompox, Tunja y Boyacá", "Templos de Bogotá", "Navidad", "Objetos de devoción", "Fiestas y peregrinaciones"]);
+    for (const c of religiosas) {
+      const [d, e] = ESTILOS_DE[c.prefix];
+      expect(stylesOf(c).map((s) => s.name)).toEqual(["Óleo", "Serigrafía", "Minimal de línea", d, e]);
+      expect(c.designs).toHaveLength(6);
+      expect(Object.keys(c.photos!)).toHaveLength(30);
+      expect(c.photos!.E6).toHaveLength(6);
+      expect(c.photos!.E6[0]).toContain(`/fotos-${c.prefix.toLowerCase()}/postales/${c.prefix}-E6.png`);
+      expect(JSON.stringify(c.photos)).not.toMatch(/Regalo/);
+      expect(c.listingPhotos!["D-KIT"]).toHaveLength(11);
+      expect(decodeURIComponent(c.listingPhotos!["D-KIT"][4])).toContain(`${c.prefix}-A pared de postales.jpg`);
+      expect(decodeURIComponent(c.listingPhotos!["E-P144"][0])).toContain(`${c.prefix}-E Surtido ${e}/${c.prefix}-E-S144 Surtido Mayorista 144 postales.jpg`);
+      const publico = { n: c.name, d: c.description, ds: c.designs, nt: c.designNotes, sl: c.styleLooks };
+      expect(JSON.stringify(publico)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer|mini p|acuarela|gouache|linograbado/i);
+    }
+  });
+
+  it.skipIf(!hasDb)("publican 8 × (30 postales + 5 series + 5 surtidos), en Temas → Religiosas y con sus destinos", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    for (const c of religiosas) expect((await publishCollectionSpec(brandId, c)).products).toBe(40);
+    for (const c of religiosas) {
+      const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: `lpv-${c.prefix}-` } }, include: { variants: { orderBy: { position: "asc" } } } });
+      expect(products.filter((p) => /^lpv-[A-Z]{3}-[A-E][1-6]$/.test(p.externalId!))).toHaveLength(30);
+      const series = products.filter((p) => /-KIT$/.test(p.externalId!));
+      expect(series.map((p) => p.name.split(" · ").pop()).sort()).toEqual(["Minimal de línea", "Serigrafía", "Óleo", ...ESTILOS_DE[c.prefix]].sort());
+      expect(series.every((p) => Number(p.price) === 30000 && Number(p.compareAtPrice) === 36000)).toBe(true);
+      const surtidos = products.filter((p) => /-PACK$/.test(p.externalId!));
+      expect(surtidos).toHaveLength(5);
+      expect(surtidos.every((p) => p.variants.map((v) => Number(v.price)).join() === "90000,165600,302400")).toBe(true);
+      const visible = JSON.stringify(products.map((p) => [p.name, p.description, p.optionNames, p.attributes, p.variants.map((v) => v.option1Value), p.slug]));
+      expect(visible).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|ilustr|curada|exclusiva|premium|influencer|acuarela|gouache|linograbado/i);
+    }
+    const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
+    expect(temas.children.find((n) => n.label === "Religiosas")!.children.map((n) => n.label).sort()).toEqual(religiosas.map((c) => c.name).sort());
+    // Destinos: las etiquetas se aplican al publicar (todos los estilos del diseño).
+    const attr = async (code: string) => (await prisma.product.findFirstOrThrow({ where: { brandId, externalId: `lpv-${code}` } })).attributes;
+    expect(await attr("VIS-D3")).toMatchObject({ Destino: "Tunja", Departamento: "Boyacá" });
+    expect(await attr("SAC-A1")).toMatchObject({ Destino: "Cartagena" });
+    expect(await attr("SAO-E6")).toMatchObject({ Destino: "Bogotá" });
+    expect(await attr("FNV-C2")).toMatchObject({ Destino: "Colombia" });
+    expect(await attr("FPP-A6")).not.toHaveProperty("Destino");
+    expect(await prisma.productDestination.count({ where: { brandId, slug: "colombia" } })).toBe(60);
+    expect(await prisma.productDestination.count({ where: { brandId, slug: "cartagena" } })).toBe(40); // 8 diseños × 5 estilos
+  }, 120_000);
+});

@@ -4,7 +4,7 @@ import data from "../../data/destinos.json";
 /// colección: una iglesia, un santo o una fiesta también sale en la página de
 /// su ciudad (/destinos/{slug}). El archivo único es data/destinos.json; el
 /// listado completo por postal está en data/postales.json.
-export type DestinoInfo = { nombre: string; tipo: "ciudad" | "departamento"; departamento?: string };
+export type DestinoInfo = { nombre: string; tipo: "ciudad" | "departamento" | "pais"; departamento?: string };
 
 export const DESTINOS = data.destinos as Record<string, DestinoInfo>;
 const POR_DISENO = data.porDiseno as Record<string, string[]>;
@@ -22,6 +22,8 @@ export function destinoPrincipal(slugs: string[]): { ciudad: string | null; depa
   const ciudad = slugs.map((s) => ({ s, d: DESTINOS[s] })).find((x) => x.d?.tipo === "ciudad");
   const dep = slugs.map((s) => DESTINOS[s]).find((d) => d?.tipo === "departamento");
   if (ciudad) return { ciudad: ciudad.d.nombre, departamento: ciudad.d.departamento ?? dep?.nombre ?? null };
+  // Solo «Colombia» (Navidad y Objetos de devoción): se ve en el filtro de destino, sin página.
+  if (!dep && slugs.some((s) => DESTINOS[s]?.tipo === "pais")) return { ciudad: "Colombia", departamento: null };
   return { ciudad: null, departamento: dep?.nombre ?? null };
 }
 
@@ -32,7 +34,7 @@ export const DESTINOS_CON_PAGINA: Set<string> = (() => {
   const minimo = (data as { minimoPostalesParaPagina?: number }).minimoPostalesParaPagina ?? 2;
   const cuenta = new Map<string, number>();
   for (const slugs of Object.values(POR_DISENO)) for (const slug of slugs) cuenta.set(slug, (cuenta.get(slug) ?? 0) + 1);
-  return new Set([...cuenta].filter(([, n]) => n >= minimo).map(([slug]) => slug));
+  return new Set([...cuenta].filter(([slug, n]) => n >= minimo && DESTINOS[slug]?.tipo !== "pais").map(([slug]) => slug));
 })();
 
 /// Todas las asignaciones de diseños, para el archivo data/postales.json.

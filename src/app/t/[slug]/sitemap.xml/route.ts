@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { publicStoreUrl } from "@/lib/store-url";
+import { listPublicDestinations } from "@/server/services/destination-service";
 
 /// Sitemap de la tienda de una marca ({slug}.marcolini.lat/sitemap.xml o
 /// su dominio propio): portada, colecciones, productos activos, páginas
@@ -20,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const base = brand ? publicStoreUrl(brand) : null;
   if (!brand || !base) return new Response("No encontrada", { status: 404 });
 
-  const [products, collections, pages] = await Promise.all([
+  const [products, collections, pages, destinations] = await Promise.all([
     prisma.product.findMany({
       where: { brandId: brand.id, manual: true, status: "ACTIVE", slug: { not: null } },
       select: { slug: true, updatedAt: true },
@@ -29,11 +30,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     }),
     prisma.brandCollection.findMany({ where: { brandId: brand.id }, select: { slug: true }, take: 500 }),
     prisma.storePage.findMany({ where: { brandId: brand.id }, select: { slug: true, updatedAt: true }, take: 200 }),
+    // Páginas de destino (solo los destinos con 2 postales o más).
+    listPublicDestinations(brand.id),
   ]);
   const entries: { path: string; lastmod?: Date; priority: string }[] = [
     { path: "/", lastmod: brand.updatedAt, priority: "1.0" },
     { path: "/coleccion", priority: "0.8" },
     ...collections.map((c) => ({ path: `/coleccion/${c.slug}`, priority: "0.8" })),
+    ...(destinations.length > 0 ? [{ path: "/destinos", priority: "0.6" }] : []),
+    ...destinations.map((d) => ({ path: `/destinos/${d.slug}`, priority: "0.7" })),
     ...products.map((p) => ({ path: `/${p.slug}`, lastmod: p.updatedAt, priority: "0.7" })),
     ...pages.map((p) => ({ path: `/pagina/${p.slug}`, lastmod: p.updatedAt, priority: "0.4" })),
     { path: "/politica-de-privacidad", priority: "0.2" },

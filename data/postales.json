@@ -2014,5 +2014,2895 @@
     "ciudad": null,
     "departamento": null,
     "destinos": []
+  },
+  {
+    "codigo": "VIS-A1",
+    "titulo": "Nuestra Señora de Guadalupe",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-A2",
+    "titulo": "Virgen de las Nieves",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-A3",
+    "titulo": "Nuestra Señora del Topo",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "VIS-A4",
+    "titulo": "Virgen de las Mercedes",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "VIS-A5",
+    "titulo": "Virgen de la Paz",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Atlántico",
+    "destinos": [
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "VIS-A6",
+    "titulo": "Virgen de la Valvanera",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "VIS-B1",
+    "titulo": "Nuestra Señora de Guadalupe",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-B2",
+    "titulo": "Virgen de las Nieves",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-B3",
+    "titulo": "Nuestra Señora del Topo",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "VIS-B4",
+    "titulo": "Virgen de las Mercedes",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "VIS-B5",
+    "titulo": "Virgen de la Paz",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Atlántico",
+    "destinos": [
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "VIS-B6",
+    "titulo": "Virgen de la Valvanera",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "VIS-C1",
+    "titulo": "Nuestra Señora de Guadalupe",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-C2",
+    "titulo": "Virgen de las Nieves",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-C3",
+    "titulo": "Nuestra Señora del Topo",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "VIS-C4",
+    "titulo": "Virgen de las Mercedes",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "VIS-C5",
+    "titulo": "Virgen de la Paz",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Atlántico",
+    "destinos": [
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "VIS-C6",
+    "titulo": "Virgen de la Valvanera",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "VIS-D1",
+    "titulo": "Nuestra Señora de Guadalupe",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-D2",
+    "titulo": "Virgen de las Nieves",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-D3",
+    "titulo": "Nuestra Señora del Topo",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "VIS-D4",
+    "titulo": "Virgen de las Mercedes",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "VIS-D5",
+    "titulo": "Virgen de la Paz",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": "Atlántico",
+    "destinos": [
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "VIS-D6",
+    "titulo": "Virgen de la Valvanera",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "D",
+    "estiloNombre": "Vitral",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "VIS-E1",
+    "titulo": "Nuestra Señora de Guadalupe",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-E2",
+    "titulo": "Virgen de las Nieves",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "VIS-E3",
+    "titulo": "Nuestra Señora del Topo",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "VIS-E4",
+    "titulo": "Virgen de las Mercedes",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "VIS-E5",
+    "titulo": "Virgen de la Paz",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Atlántico",
+    "destinos": [
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "VIS-E6",
+    "titulo": "Virgen de la Valvanera",
+    "coleccion": "Vírgenes de Colombia II",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "SAT-A1",
+    "titulo": "Catedral de Sal",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Zipaquirá",
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "zipaquira",
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "SAT-A2",
+    "titulo": "Santuario de Monserrate",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-A3",
+    "titulo": "Catedral de la Asunción",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "SAT-A4",
+    "titulo": "Basílica de Chiquinquirá",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAT-A5",
+    "titulo": "Catedral Primada",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-A6",
+    "titulo": "Catedral de Santa Marta",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SAT-B1",
+    "titulo": "Catedral de Sal",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Zipaquirá",
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "zipaquira",
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "SAT-B2",
+    "titulo": "Santuario de Monserrate",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-B3",
+    "titulo": "Catedral de la Asunción",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "SAT-B4",
+    "titulo": "Basílica de Chiquinquirá",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAT-B5",
+    "titulo": "Catedral Primada",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-B6",
+    "titulo": "Catedral de Santa Marta",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SAT-C1",
+    "titulo": "Catedral de Sal",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Zipaquirá",
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "zipaquira",
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "SAT-C2",
+    "titulo": "Santuario de Monserrate",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-C3",
+    "titulo": "Catedral de la Asunción",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "SAT-C4",
+    "titulo": "Basílica de Chiquinquirá",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAT-C5",
+    "titulo": "Catedral Primada",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-C6",
+    "titulo": "Catedral de Santa Marta",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SAT-D1",
+    "titulo": "Catedral de Sal",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Zipaquirá",
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "zipaquira",
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "SAT-D2",
+    "titulo": "Santuario de Monserrate",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-D3",
+    "titulo": "Catedral de la Asunción",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "SAT-D4",
+    "titulo": "Basílica de Chiquinquirá",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAT-D5",
+    "titulo": "Catedral Primada",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-D6",
+    "titulo": "Catedral de Santa Marta",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SAT-E1",
+    "titulo": "Catedral de Sal",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "E",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Zipaquirá",
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "zipaquira",
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "SAT-E2",
+    "titulo": "Santuario de Monserrate",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "E",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-E3",
+    "titulo": "Catedral de la Asunción",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "E",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "SAT-E4",
+    "titulo": "Basílica de Chiquinquirá",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "E",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAT-E5",
+    "titulo": "Catedral Primada",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "E",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAT-E6",
+    "titulo": "Catedral de Santa Marta",
+    "coleccion": "Santuarios e iglesias I",
+    "estilo": "E",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "SAC-A1",
+    "titulo": "Catedral de Cartagena",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-A2",
+    "titulo": "Iglesia de San Pedro Claver",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-A3",
+    "titulo": "Iglesia de Santo Domingo",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-A4",
+    "titulo": "Iglesia de la Santísima Trinidad",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-A5",
+    "titulo": "Iglesia de San Roque",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-A6",
+    "titulo": "Convento de la Popa",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-B1",
+    "titulo": "Catedral de Cartagena",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-B2",
+    "titulo": "Iglesia de San Pedro Claver",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-B3",
+    "titulo": "Iglesia de Santo Domingo",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-B4",
+    "titulo": "Iglesia de la Santísima Trinidad",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-B5",
+    "titulo": "Iglesia de San Roque",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-B6",
+    "titulo": "Convento de la Popa",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-C1",
+    "titulo": "Catedral de Cartagena",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-C2",
+    "titulo": "Iglesia de San Pedro Claver",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-C3",
+    "titulo": "Iglesia de Santo Domingo",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-C4",
+    "titulo": "Iglesia de la Santísima Trinidad",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-C5",
+    "titulo": "Iglesia de San Roque",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-C6",
+    "titulo": "Convento de la Popa",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-D1",
+    "titulo": "Catedral de Cartagena",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-D2",
+    "titulo": "Iglesia de San Pedro Claver",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-D3",
+    "titulo": "Iglesia de Santo Domingo",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-D4",
+    "titulo": "Iglesia de la Santísima Trinidad",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-D5",
+    "titulo": "Iglesia de San Roque",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-D6",
+    "titulo": "Convento de la Popa",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-E1",
+    "titulo": "Catedral de Cartagena",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-E2",
+    "titulo": "Iglesia de San Pedro Claver",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-E3",
+    "titulo": "Iglesia de Santo Domingo",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-E4",
+    "titulo": "Iglesia de la Santísima Trinidad",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-E5",
+    "titulo": "Iglesia de San Roque",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAC-E6",
+    "titulo": "Convento de la Popa",
+    "coleccion": "Iglesias de Cartagena",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "SAM-A1",
+    "titulo": "Iglesia de Santa Bárbara",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-A2",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-A3",
+    "titulo": "Basílica de San Agustín",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-A4",
+    "titulo": "Santa Clara la Real",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-A5",
+    "titulo": "Santo Domingo",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-A6",
+    "titulo": "Basílica de Monguí",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-B1",
+    "titulo": "Iglesia de Santa Bárbara",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-B2",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-B3",
+    "titulo": "Basílica de San Agustín",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-B4",
+    "titulo": "Santa Clara la Real",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-B5",
+    "titulo": "Santo Domingo",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-B6",
+    "titulo": "Basílica de Monguí",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-C1",
+    "titulo": "Iglesia de Santa Bárbara",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-C2",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-C3",
+    "titulo": "Basílica de San Agustín",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-C4",
+    "titulo": "Santa Clara la Real",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-C5",
+    "titulo": "Santo Domingo",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-C6",
+    "titulo": "Basílica de Monguí",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-D1",
+    "titulo": "Iglesia de Santa Bárbara",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-D2",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-D3",
+    "titulo": "Basílica de San Agustín",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-D4",
+    "titulo": "Santa Clara la Real",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-D5",
+    "titulo": "Santo Domingo",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-D6",
+    "titulo": "Basílica de Monguí",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-E1",
+    "titulo": "Iglesia de Santa Bárbara",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-E2",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-E3",
+    "titulo": "Basílica de San Agustín",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "SAM-E4",
+    "titulo": "Santa Clara la Real",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-E5",
+    "titulo": "Santo Domingo",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Tunja",
+    "departamento": "Boyacá",
+    "destinos": [
+      "tunja",
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAM-E6",
+    "titulo": "Basílica de Monguí",
+    "coleccion": "Mompox, Tunja y Boyacá",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "SAO-A1",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-A2",
+    "titulo": "Iglesia de San Ignacio",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-A3",
+    "titulo": "Basílica del Voto Nacional",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-A4",
+    "titulo": "Iglesia de la Veracruz",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-A5",
+    "titulo": "Iglesia de las Nieves",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-A6",
+    "titulo": "Capilla del Sagrario",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-B1",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-B2",
+    "titulo": "Iglesia de San Ignacio",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-B3",
+    "titulo": "Basílica del Voto Nacional",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-B4",
+    "titulo": "Iglesia de la Veracruz",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-B5",
+    "titulo": "Iglesia de las Nieves",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-B6",
+    "titulo": "Capilla del Sagrario",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-C1",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-C2",
+    "titulo": "Iglesia de San Ignacio",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-C3",
+    "titulo": "Basílica del Voto Nacional",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-C4",
+    "titulo": "Iglesia de la Veracruz",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-C5",
+    "titulo": "Iglesia de las Nieves",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-C6",
+    "titulo": "Capilla del Sagrario",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-D1",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-D2",
+    "titulo": "Iglesia de San Ignacio",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-D3",
+    "titulo": "Basílica del Voto Nacional",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-D4",
+    "titulo": "Iglesia de la Veracruz",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-D5",
+    "titulo": "Iglesia de las Nieves",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-D6",
+    "titulo": "Capilla del Sagrario",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-E1",
+    "titulo": "Iglesia de San Francisco",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-E2",
+    "titulo": "Iglesia de San Ignacio",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-E3",
+    "titulo": "Basílica del Voto Nacional",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-E4",
+    "titulo": "Iglesia de la Veracruz",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-E5",
+    "titulo": "Iglesia de las Nieves",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "SAO-E6",
+    "titulo": "Capilla del Sagrario",
+    "coleccion": "Templos de Bogotá",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "FNV-A1",
+    "titulo": "Día de las Velitas",
+    "coleccion": "Navidad",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-A2",
+    "titulo": "Novena de Aguinaldos",
+    "coleccion": "Navidad",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-A3",
+    "titulo": "Pesebre colombiano",
+    "coleccion": "Navidad",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-A4",
+    "titulo": "Buñuelos y natilla",
+    "coleccion": "Navidad",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-A5",
+    "titulo": "Alumbrados navideños",
+    "coleccion": "Navidad",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-A6",
+    "titulo": "Misa de Gallo",
+    "coleccion": "Navidad",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-B1",
+    "titulo": "Día de las Velitas",
+    "coleccion": "Navidad",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-B2",
+    "titulo": "Novena de Aguinaldos",
+    "coleccion": "Navidad",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-B3",
+    "titulo": "Pesebre colombiano",
+    "coleccion": "Navidad",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-B4",
+    "titulo": "Buñuelos y natilla",
+    "coleccion": "Navidad",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-B5",
+    "titulo": "Alumbrados navideños",
+    "coleccion": "Navidad",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-B6",
+    "titulo": "Misa de Gallo",
+    "coleccion": "Navidad",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-C1",
+    "titulo": "Día de las Velitas",
+    "coleccion": "Navidad",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-C2",
+    "titulo": "Novena de Aguinaldos",
+    "coleccion": "Navidad",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-C3",
+    "titulo": "Pesebre colombiano",
+    "coleccion": "Navidad",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-C4",
+    "titulo": "Buñuelos y natilla",
+    "coleccion": "Navidad",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-C5",
+    "titulo": "Alumbrados navideños",
+    "coleccion": "Navidad",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-C6",
+    "titulo": "Misa de Gallo",
+    "coleccion": "Navidad",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-D1",
+    "titulo": "Día de las Velitas",
+    "coleccion": "Navidad",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-D2",
+    "titulo": "Novena de Aguinaldos",
+    "coleccion": "Navidad",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-D3",
+    "titulo": "Pesebre colombiano",
+    "coleccion": "Navidad",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-D4",
+    "titulo": "Buñuelos y natilla",
+    "coleccion": "Navidad",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-D5",
+    "titulo": "Alumbrados navideños",
+    "coleccion": "Navidad",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-D6",
+    "titulo": "Misa de Gallo",
+    "coleccion": "Navidad",
+    "estilo": "D",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-E1",
+    "titulo": "Día de las Velitas",
+    "coleccion": "Navidad",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-E2",
+    "titulo": "Novena de Aguinaldos",
+    "coleccion": "Navidad",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-E3",
+    "titulo": "Pesebre colombiano",
+    "coleccion": "Navidad",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-E4",
+    "titulo": "Buñuelos y natilla",
+    "coleccion": "Navidad",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-E5",
+    "titulo": "Alumbrados navideños",
+    "coleccion": "Navidad",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FNV-E6",
+    "titulo": "Misa de Gallo",
+    "coleccion": "Navidad",
+    "estilo": "E",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-A1",
+    "titulo": "Rosario y escapulario",
+    "coleccion": "Objetos de devoción",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-A2",
+    "titulo": "Ex-votos y milagritos",
+    "coleccion": "Objetos de devoción",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-A3",
+    "titulo": "Veladoras",
+    "coleccion": "Objetos de devoción",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-A4",
+    "titulo": "Medalla milagrosa",
+    "coleccion": "Objetos de devoción",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-A5",
+    "titulo": "Estampas y novenas",
+    "coleccion": "Objetos de devoción",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-A6",
+    "titulo": "Altar doméstico",
+    "coleccion": "Objetos de devoción",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-B1",
+    "titulo": "Rosario y escapulario",
+    "coleccion": "Objetos de devoción",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-B2",
+    "titulo": "Ex-votos y milagritos",
+    "coleccion": "Objetos de devoción",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-B3",
+    "titulo": "Veladoras",
+    "coleccion": "Objetos de devoción",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-B4",
+    "titulo": "Medalla milagrosa",
+    "coleccion": "Objetos de devoción",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-B5",
+    "titulo": "Estampas y novenas",
+    "coleccion": "Objetos de devoción",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-B6",
+    "titulo": "Altar doméstico",
+    "coleccion": "Objetos de devoción",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-C1",
+    "titulo": "Rosario y escapulario",
+    "coleccion": "Objetos de devoción",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-C2",
+    "titulo": "Ex-votos y milagritos",
+    "coleccion": "Objetos de devoción",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-C3",
+    "titulo": "Veladoras",
+    "coleccion": "Objetos de devoción",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-C4",
+    "titulo": "Medalla milagrosa",
+    "coleccion": "Objetos de devoción",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-C5",
+    "titulo": "Estampas y novenas",
+    "coleccion": "Objetos de devoción",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-C6",
+    "titulo": "Altar doméstico",
+    "coleccion": "Objetos de devoción",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-D1",
+    "titulo": "Rosario y escapulario",
+    "coleccion": "Objetos de devoción",
+    "estilo": "D",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-D2",
+    "titulo": "Ex-votos y milagritos",
+    "coleccion": "Objetos de devoción",
+    "estilo": "D",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-D3",
+    "titulo": "Veladoras",
+    "coleccion": "Objetos de devoción",
+    "estilo": "D",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-D4",
+    "titulo": "Medalla milagrosa",
+    "coleccion": "Objetos de devoción",
+    "estilo": "D",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-D5",
+    "titulo": "Estampas y novenas",
+    "coleccion": "Objetos de devoción",
+    "estilo": "D",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-D6",
+    "titulo": "Altar doméstico",
+    "coleccion": "Objetos de devoción",
+    "estilo": "D",
+    "estiloNombre": "Lámina de museo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-E1",
+    "titulo": "Rosario y escapulario",
+    "coleccion": "Objetos de devoción",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-E2",
+    "titulo": "Ex-votos y milagritos",
+    "coleccion": "Objetos de devoción",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-E3",
+    "titulo": "Veladoras",
+    "coleccion": "Objetos de devoción",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-E4",
+    "titulo": "Medalla milagrosa",
+    "coleccion": "Objetos de devoción",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-E5",
+    "titulo": "Estampas y novenas",
+    "coleccion": "Objetos de devoción",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FOB-E6",
+    "titulo": "Altar doméstico",
+    "coleccion": "Objetos de devoción",
+    "estilo": "E",
+    "estiloNombre": "Estampita antigua",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FPP-A1",
+    "titulo": "Romería a Buga",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Buga",
+    "departamento": "Valle del Cauca",
+    "destinos": [
+      "buga"
+    ]
+  },
+  {
+    "codigo": "FPP-A2",
+    "titulo": "Fiestas de San Pedro",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Tolima",
+    "destinos": [
+      "tolima"
+    ]
+  },
+  {
+    "codigo": "FPP-A3",
+    "titulo": "Fiesta del Divino Niño",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "FPP-A4",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "FPP-A5",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "FPP-A6",
+    "titulo": "Corpus Christi",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FPP-B1",
+    "titulo": "Romería a Buga",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Buga",
+    "departamento": "Valle del Cauca",
+    "destinos": [
+      "buga"
+    ]
+  },
+  {
+    "codigo": "FPP-B2",
+    "titulo": "Fiestas de San Pedro",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Tolima",
+    "destinos": [
+      "tolima"
+    ]
+  },
+  {
+    "codigo": "FPP-B3",
+    "titulo": "Fiesta del Divino Niño",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "FPP-B4",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "FPP-B5",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "FPP-B6",
+    "titulo": "Corpus Christi",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FPP-C1",
+    "titulo": "Romería a Buga",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Buga",
+    "departamento": "Valle del Cauca",
+    "destinos": [
+      "buga"
+    ]
+  },
+  {
+    "codigo": "FPP-C2",
+    "titulo": "Fiestas de San Pedro",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Tolima",
+    "destinos": [
+      "tolima"
+    ]
+  },
+  {
+    "codigo": "FPP-C3",
+    "titulo": "Fiesta del Divino Niño",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "FPP-C4",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "FPP-C5",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "FPP-C6",
+    "titulo": "Corpus Christi",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FPP-D1",
+    "titulo": "Romería a Buga",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "D",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Buga",
+    "departamento": "Valle del Cauca",
+    "destinos": [
+      "buga"
+    ]
+  },
+  {
+    "codigo": "FPP-D2",
+    "titulo": "Fiestas de San Pedro",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "D",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": null,
+    "departamento": "Tolima",
+    "destinos": [
+      "tolima"
+    ]
+  },
+  {
+    "codigo": "FPP-D3",
+    "titulo": "Fiesta del Divino Niño",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "D",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "FPP-D4",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "D",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "FPP-D5",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "D",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "FPP-D6",
+    "titulo": "Corpus Christi",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "D",
+    "estiloNombre": "Cartel de fiesta antiguo",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
+  },
+  {
+    "codigo": "FPP-E1",
+    "titulo": "Romería a Buga",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Buga",
+    "departamento": "Valle del Cauca",
+    "destinos": [
+      "buga"
+    ]
+  },
+  {
+    "codigo": "FPP-E2",
+    "titulo": "Fiestas de San Pedro",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Tolima",
+    "destinos": [
+      "tolima"
+    ]
+  },
+  {
+    "codigo": "FPP-E3",
+    "titulo": "Fiesta del Divino Niño",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "FPP-E4",
+    "titulo": "Virgen del Carmen",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "FPP-E5",
+    "titulo": "Virgen de Chiquinquirá",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "FPP-E6",
+    "titulo": "Corpus Christi",
+    "coleccion": "Fiestas y peregrinaciones",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": null,
+    "destinos": []
   }
 ]

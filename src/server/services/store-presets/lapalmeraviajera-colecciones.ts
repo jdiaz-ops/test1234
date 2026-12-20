@@ -30,10 +30,11 @@ const virPhotos = Object.fromEntries(
 const virListingPhotos = Object.fromEntries(
   VIR_STYLES.flatMap((s) => {
     const portadas = [1, 2, 3, 4, 5, 6].map((n) => virUrl(`2 Series de 6/VIR-${s} Serie ${VIR_STYLE_FOLDER[s]}/VIR-${s}${n} portada.jpg`));
-    const kit = [1, 2, 3, 4].map((n) => `${VIR_RAW}/VIR-${s}-KIT-${n}.png`);
+    // Archivos con el vocabulario nuevo (2026-12-20): VIR-A-SERIE-1..4 y VIR-A-S36, S72, S144.
+    const serie = [1, 2, 3, 4].map((n) => `${VIR_RAW}/VIR-${s}-SERIE-${n}.png`);
     return [
-      [`${s}-KIT`, [...kit, virPared, ...portadas]],
-      ...["P36", "P72", "P144"].map((t) => [`${s}-${t}`, [`${VIR_RAW}/VIR-${s}-${t}.png`, kit[2], kit[3], virPared, ...portadas]]),
+      [`${s}-KIT`, [...serie, virPared, ...portadas]],
+      ...[["P36", "S36"], ["P72", "S72"], ["P144", "S144"]].map(([t, file]) => [`${s}-${t}`, [`${VIR_RAW}/VIR-${s}-${file}.png`, serie[2], serie[3], virPared, ...portadas]]),
     ];
   }),
 );
@@ -53,7 +54,7 @@ const BIRD_TAMANOS = [
   { code: "P72", file: "S72 Surtido Tienda 72 postales" },
   { code: "P144", file: "S144 Surtido Mayorista 144 postales" },
 ];
-function repoPhotos(prefix: string, fotos: string[] = BIRD_FOTOS) {
+function repoPhotos(prefix: string, fotos: string[] = BIRD_FOTOS, folders: Record<string, string> = BIRD_STYLE_FOLDER) {
   const url = (path: string) => `${REPO_RAW}/fotos-${prefix.toLowerCase()}/${path.split("/").map(encodeURIComponent).join("/")}`;
   const pared = url(`4 Pared de la coleccion/${prefix}-A pared de postales.jpg`);
   const photos = Object.fromEntries(
@@ -63,12 +64,12 @@ function repoPhotos(prefix: string, fotos: string[] = BIRD_FOTOS) {
   );
   const listingPhotos = Object.fromEntries(
     BIRD_STYLES.flatMap((l) => {
-      const serie = (file: string) => url(`2 Series de 6/${prefix}-${l} Serie ${BIRD_STYLE_FOLDER[l]}/${file}`);
+      const serie = (file: string) => url(`2 Series de 6/${prefix}-${l} Serie ${folders[l]}/${file}`);
       const portadas = [1, 2, 3, 4, 5, 6].map((n) => serie(`${prefix}-${l}${n} portada.jpg`));
       const fotosSerie = [serie(`${prefix}-${l} Serie foto 1 Portada.jpg`), serie(`${prefix}-${l} Serie foto 2 Qué incluye.jpg`), serie(`${prefix}-${l} Serie foto 3 Frente y reverso.jpg`), serie(`${prefix}-${l} Serie foto 4 Escritorio.jpg`)];
       return [
         [`${l}-KIT`, [...fotosSerie, pared, ...portadas]],
-        ...BIRD_TAMANOS.map((t) => [`${l}-${t.code}`, [url(`3 Surtidos mayoristas/${prefix}-${l} Surtido ${BIRD_STYLE_FOLDER[l]}/${prefix}-${l}-${t.file}.jpg`), fotosSerie[2], fotosSerie[3], pared, ...portadas]]),
+        ...BIRD_TAMANOS.map((t) => [`${l}-${t.code}`, [url(`3 Surtidos mayoristas/${prefix}-${l} Surtido ${folders[l]}/${prefix}-${l}-${t.file}.jpg`), fotosSerie[2], fotosSerie[3], pared, ...portadas]]),
       ];
     }),
   );
@@ -86,6 +87,16 @@ const ANIMAL_FOTOS = BIRD_FOTOS.slice(0, 5);
 const fan = repoPhotos("FAN", ANIMAL_FOTOS);
 const fag = repoPhotos("FAG", ANIMAL_FOTOS);
 const far = repoPhotos("FAR", ANIMAL_FOTOS);
+/// Cómo se describe cada estilo de D y E en las colecciones 26 a 33.
+const STYLE_LOOK_BY_NAME: Record<string, string> = {
+  Vitral: "en vitral, con colores que brillan como luz a través del cristal",
+  "Retablo popular": "en retablo popular, con color pleno y mucha devoción",
+  "Papel recortado": BIRD_STYLE_LOOKS.E,
+  "Lámina de museo": "como láminas de museo, con trazo fino y colores sobrios",
+  "Grabado antiguo": "como grabados antiguos, con trazo fino y líneas cruzadas",
+  "Estampita antigua": "como estampitas antiguas, con borde de encaje y color suave",
+  "Cartel de fiesta antiguo": "como carteles de fiesta antiguos, con letras grandes y colores vivos",
+};
 const ANIMAL_STYLE_LOOKS = { A: "pintadas al óleo, con colores profundos y mucha luz", ...BIRD_STYLE_LOOKS };
 const animalCollection = (c: { prefix: string; name: string; slug: string; description: string; designs: string[]; designNotes: string[]; photos: ReturnType<typeof repoPhotos> }): CollectionSpec => ({
   prefix: c.prefix,
@@ -187,5 +198,76 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     designs: ["Rana dorada venenosa", "Anaconda verde", "Iguana verde", "Caimán aguja", "Tortuga charapa", "Rana de cristal"],
     designNotes: ["Una rana dorada venenosa del Pacífico.", "Una anaconda verde de la Orinoquía.", "Una iguana verde del Caribe.", "Un caimán aguja del río Magdalena.", "Una tortuga charapa de la Amazonía.", "Una rana de cristal del bosque de nubes."],
     photos: far,
+  }),
+  ...[
+    {
+      prefix: "VIS", name: "Vírgenes de Colombia II", slug: "virgenes-de-colombia-ii", d: "Vitral", e: "Retablo popular",
+      description: "Seis advocaciones marianas de Colombia, de Guadalupe a la Valvanera, en cinco estilos.",
+      designs: ["Nuestra Señora de Guadalupe", "Virgen de las Nieves", "Nuestra Señora del Topo", "Virgen de las Mercedes", "Virgen de la Paz", "Virgen de la Valvanera"],
+      designNotes: ["Una devoción de Santander.", "Una devoción de Girón.", "Una devoción de Tunja.", "Una devoción de Cartagena.", "Una devoción del Atlántico.", "Una devoción de Chía."],
+    },
+    {
+      prefix: "SAT", name: "Santuarios e iglesias I", slug: "santuarios-e-iglesias-i", d: "Papel recortado", e: "Lámina de museo",
+      description: "Seis santuarios y catedrales de Colombia, de la Catedral de Sal a la de Santa Marta, en cinco estilos.",
+      designs: ["Catedral de Sal", "Santuario de Monserrate", "Catedral de la Asunción", "Basílica de Chiquinquirá", "Catedral Primada", "Catedral de Santa Marta"],
+      designNotes: ["Está en Zipaquirá.", "Está en Bogotá.", "Está en Popayán.", "Está en Boyacá.", "Está en Bogotá.", "Está en Santa Marta."],
+    },
+    {
+      prefix: "SAC", name: "Iglesias de Cartagena", slug: "iglesias-de-cartagena", d: "Grabado antiguo", e: "Papel recortado",
+      description: "Seis iglesias y conventos de Cartagena, de la Catedral al Convento de la Popa, en cinco estilos.",
+      designs: ["Catedral de Cartagena", "Iglesia de San Pedro Claver", "Iglesia de Santo Domingo", "Iglesia de la Santísima Trinidad", "Iglesia de San Roque", "Convento de la Popa"],
+      designNotes: ["Está en Cartagena.", "Está en Cartagena.", "Está en Cartagena.", "Está en Getsemaní, Cartagena.", "Está en Cartagena.", "Está en Cartagena."],
+    },
+    {
+      prefix: "SAM", name: "Mompox, Tunja y Boyacá", slug: "mompox-tunja-y-boyaca", d: "Grabado antiguo", e: "Estampita antigua",
+      description: "Seis templos de Mompox, Tunja y Boyacá, de Santa Bárbara a la Basílica de Monguí, en cinco estilos.",
+      designs: ["Iglesia de Santa Bárbara", "Iglesia de San Francisco", "Basílica de San Agustín", "Santa Clara la Real", "Santo Domingo", "Basílica de Monguí"],
+      designNotes: ["Está en Mompox.", "Está en Mompox.", "Está en Mompox.", "Está en Tunja.", "Está en Tunja.", "Está en Monguí, Boyacá."],
+    },
+    {
+      prefix: "SAO", name: "Templos de Bogotá", slug: "templos-de-bogota", d: "Grabado antiguo", e: "Cartel de fiesta antiguo",
+      description: "Seis templos de Bogotá, de San Francisco a la Capilla del Sagrario, en cinco estilos.",
+      designs: ["Iglesia de San Francisco", "Iglesia de San Ignacio", "Basílica del Voto Nacional", "Iglesia de la Veracruz", "Iglesia de las Nieves", "Capilla del Sagrario"],
+      designNotes: ["Está en Bogotá.", "Está en Bogotá.", "Está en Bogotá.", "Está en Bogotá.", "Está en Bogotá.", "Está en Bogotá."],
+    },
+    {
+      prefix: "FNV", name: "Navidad", slug: "navidad", d: "Papel recortado", e: "Cartel de fiesta antiguo",
+      description: "Seis momentos de la Navidad colombiana, del Día de las Velitas a la Misa de Gallo, en cinco estilos.",
+      designs: ["Día de las Velitas", "Novena de Aguinaldos", "Pesebre colombiano", "Buñuelos y natilla", "Alumbrados navideños", "Misa de Gallo"],
+      designNotes: [],
+    },
+    {
+      prefix: "FOB", name: "Objetos de devoción", slug: "objetos-de-devocion", d: "Lámina de museo", e: "Estampita antigua",
+      description: "Seis objetos de la devoción popular, del rosario al altar doméstico, en cinco estilos.",
+      designs: ["Rosario y escapulario", "Ex-votos y milagritos", "Veladoras", "Medalla milagrosa", "Estampas y novenas", "Altar doméstico"],
+      designNotes: [],
+    },
+    {
+      prefix: "FPP", name: "Fiestas y peregrinaciones", slug: "fiestas-y-peregrinaciones", d: "Cartel de fiesta antiguo", e: "Retablo popular",
+      description: "Seis fiestas y peregrinaciones de Colombia, de la romería a Buga a las alfombras de Corpus Christi, en cinco estilos.",
+      designs: ["Romería a Buga", "Fiestas de San Pedro", "Fiesta del Divino Niño", "Virgen del Carmen", "Virgen de Chiquinquirá", "Corpus Christi"],
+      designNotes: ["", "Se celebra en El Espinal.", "Se celebra en Bogotá.", "Se celebra en Cartagena.", "", "Con alfombras de flores."],
+    },
+  ].map((c): CollectionSpec => {
+    // Colecciones 26 a 33 (religiosas, 2026-12-20): mismos A Óleo, B Serigrafía y C Minimal; D y E cambian por colección.
+    const folders = { ...BIRD_STYLE_FOLDER, D: c.d, E: c.e };
+    const photos = repoPhotos(c.prefix, ANIMAL_FOTOS, folders);
+    return {
+      prefix: c.prefix,
+      name: c.name,
+      slug: c.slug,
+      kind: "tema",
+      group: "Religiosas",
+      description: c.description,
+      designs: c.designs,
+      designNotes: c.designNotes,
+      styles: BIRD_STYLES,
+      styleNames: { D: c.d, E: c.e },
+      styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
+      photos: photos.photos,
+      listingPhotos: photos.listingPhotos,
+      wall: photos.wall,
+      initialStock: 100,
+    };
   }),
 ];
