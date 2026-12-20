@@ -65,6 +65,8 @@ export const createStoreOrderSchema = z.object({
   shippingPostalCode: z.string().trim().max(12).optional().or(z.literal("")),
   /// "Enviarme novedades y ofertas por correo".
   acceptsMarketing: z.boolean().optional(),
+  /// Carrito mayorista (surtidos y postales por paquetes de 6, precio según el total).
+  channel: z.enum(["RETAIL", "WHOLESALE"]).optional(),
   /// Autorización de tratamiento de datos personales (Ley 1581): sin ella
   /// no se crea el pedido.
   dataConsent: z.literal(true, {

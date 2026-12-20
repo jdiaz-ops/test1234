@@ -28,11 +28,12 @@ import { getFreeShippingThreshold } from "@/server/services/shipping-zone-servic
 import { KitOnly, SiblingProducts } from "@/components/storefront/sibling-products";
 import { ExploreSurtidos, ExploreThemes } from "@/components/storefront/explore-themes";
 import { CompleteSet } from "@/components/storefront/complete-set";
+import { ArmaTuSurtido } from "@/components/storefront/arma-tu-surtido";
 import { ProductHighlights } from "@/components/storefront/product-highlights";
 import { SectionNav } from "@/components/storefront/section-nav";
 import { parseLpv } from "@/lib/palmera-afinidad";
 import { readProductAttributes } from "@/lib/product-attributes";
-import { getCompleteSet, getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
+import { getCompleteSet, getWholesaleDesigns, getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
 import { TRUST_ICON_OPTIONS } from "@/lib/brand-theme";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
@@ -101,7 +102,7 @@ export default async function StorefrontProductPage({
   const isDigital = product.type === "DIGITAL";
   const theme = await getStorefrontTheme(brand.id);
   const stock = { showSoldOut: theme.productListing.showSoldOut };
-  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom, exploreCollections, exploreSurtidos, completeSet] = await Promise.all([
+  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom, exploreCollections, exploreSurtidos, completeSet, wholesaleDesigns] = await Promise.all([
     getStoreBasePath(slug),
     listStorefrontMenuForShoppers(brand.id),
     getThematicRelated(brand.id, product.id, 4, stock).then((thematic) => thematic ?? getRelatedProducts(brand.id, product.id, 4, stock)),
@@ -112,6 +113,7 @@ export default async function StorefrontProductPage({
     getExploreCollections(brand.id, product.id, 8, stock),
     getExploreSurtidos(brand.id, product.id, 8, stock),
     getCompleteSet(brand.id, product.id, stock),
+    getWholesaleDesigns(brand.id, product.id, product.name, stock),
   ]);
   const { productDetail } = theme;
   // «Lo esencial» de las postales, series y surtidos de La Palmera Viajera.
@@ -388,6 +390,8 @@ export default async function StorefrontProductPage({
             basePath={basePath}
           />
         )}
+
+        {wholesaleDesigns && <ArmaTuSurtido styles={wholesaleDesigns.styles} currentLetter={wholesaleDesigns.currentLetter} />}
 
         <SectionNav items={navItems} />
         <div id="detalles" className="scroll-mt-14">

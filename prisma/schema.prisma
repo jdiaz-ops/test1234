@@ -1347,6 +1347,10 @@ model StoreOrder {
 
   currency String @default("COP")
 
+  /// Pedido mayorista (La Palmera Viajera, 2026-12-20): surtidos y postales
+  /// sueltas por paquetes de 6, con el precio por postal según el total del pedido.
+  wholesale Boolean @default(false)
+
   /// Modo de la marca al momento de crear el pedido (TEST/PRODUCTION) — se
   /// guarda aparte de BrandProfile.paymentMode porque la marca lo pudo
   /// cambiar después y el pedido ya viejo debe seguir apuntando a las

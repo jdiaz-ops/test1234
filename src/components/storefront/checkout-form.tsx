@@ -1,5 +1,6 @@
 "use client";
 
+import { WholesaleProgress } from "@/components/storefront/wholesale-progress";
 import { useEffect, useId, useState } from "react";
 import { useCart } from "@/components/storefront/cart-context";
 import { cartLineKey } from "@/lib/storefront-cart";
@@ -178,7 +179,7 @@ export function CheckoutForm({
   /// — si el comprador llegó por el link de un creador se aplica solo.
   referredCode?: string | null;
 }) {
-  const { items, subtotal, discountCode: cartDiscountCode } = useCart();
+  const { items, subtotal, discountCode: cartDiscountCode, wholesale, priceOf } = useCart();
   // Un carrito nunca mezcla tipos (ver cart-context.tsx).
   const isServiceOrder = items[0]?.type === "SERVICE";
   const isDigitalOrder = items[0]?.type === "DIGITAL";
@@ -420,6 +421,8 @@ export function CheckoutForm({
             ...(i.variantId ? { variantId: i.variantId } : {}),
             quantity: i.quantity,
           })),
+          // Carrito mayorista: el servidor cobra por el total de postales.
+          ...(wholesale ? { channel: "WHOLESALE" } : {}),
           buyerName: fullName,
           buyerFirstName: firstName,
           buyerLastName: lastName,
@@ -573,8 +576,13 @@ export function CheckoutForm({
             <span className="flex-1 min-w-0 text-sm">
               <span className="block text-brand-ink truncate">{item.name}</span>
               {item.variantLabel && <span className="block text-xs text-brand-ink-soft">{item.variantLabel}</span>}
+              {item.wholesale && (
+                <span className="block text-xs text-brand-ink-soft">
+                  {(item.units ?? 1) > 1 ? `${item.units} postales · ${formatCOP(priceOf(item))} c/u` : `${item.quantity} postales · ${formatCOP(priceOf(item))} c/u`}
+                </span>
+              )}
             </span>
-            <span className="text-sm text-brand-ink tabular-nums">{formatCOP(item.price * item.quantity)}</span>
+            <span className="text-sm text-brand-ink tabular-nums">{formatCOP(priceOf(item) * item.quantity)}</span>
           </li>
         ))}
       </ul>
@@ -583,10 +591,12 @@ export function CheckoutForm({
           del formulario (ver codeBox). */}
       <div className="hidden lg:block">{codeBox}</div>
 
+      {wholesale && <WholesaleProgress quote={wholesale} />}
+
       <div className="space-y-2 text-sm">
         <div className="flex justify-between text-brand-ink">
           <span>
-            Subtotal · {itemCount} {itemCount === 1 ? "artículo" : "artículos"}
+            Subtotal · {wholesale ? `${wholesale.totalPostales} postales (sin IVA)` : `${itemCount} ${itemCount === 1 ? "artículo" : "artículos"}`}
           </span>
           <span className="tabular-nums">{formatCOP(subtotal)}</span>
         </div>
@@ -885,16 +895,18 @@ export function CheckoutForm({
 
             <button
               type="submit"
-              disabled={!gateway || submitting || openingPayment || shippingBlocked}
+              disabled={!gateway || submitting || openingPayment || shippingBlocked || Boolean(wholesale && !wholesale.meetsMinimum)}
               className="w-full rounded-lg bg-brand-button text-brand-button-text px-6 py-4 text-base font-semibold hover:opacity-90 disabled:opacity-50"
             >
               {openingPayment
                 ? `Abriendo ${gateway?.name ?? "el pago"}...`
                 : submitting
                   ? "Creando tu pedido..."
-                  : needsShipping && shippingQuote.loading
-                    ? "Calculando envío..."
-                    : "Pagar ahora"}
+                  : wholesale && !wholesale.meetsMinimum
+                    ? `Faltan ${wholesale.missingToMinimum} postales para pagar`
+                    : needsShipping && shippingQuote.loading
+                      ? "Calculando envío..."
+                      : "Pagar ahora"}
             </button>
           </div>
         </form>

@@ -9,7 +9,8 @@ import {
   useMemo,
   useState,
 } from "react";
-import { readCart, writeCart, cartLineKey, type CartItem } from "@/lib/storefront-cart";
+import { readCart, writeCart, cartLineKey, withWholesaleInfo, type CartItem } from "@/lib/storefront-cart";
+import { wholesaleQuote, type WholesaleQuote } from "@/lib/wholesale-pricing";
 
 type CartContextValue = {
   /// La tienda de este carrito (para pedir datos a /api/tienda/{slug}/…).
@@ -17,6 +18,10 @@ type CartContextValue = {
   items: CartItem[];
   count: number;
   subtotal: number;
+  /// Carrito mayorista: el precio por postal según el total (null en el carrito del público).
+  wholesale: WholesaleQuote | null;
+  /// Precio de una unidad de la línea (en el mayorista lo pone el total de postales).
+  priceOf: (item: CartItem) => number;
   /// Devuelve un error legible si el ítem es de un tipo distinto (físico
   /// vs. servicio) al resto del carrito — un carrito nunca mezcla los dos,
   /// porque el checkout necesita datos distintos para cada uno (envío vs.
@@ -106,9 +111,10 @@ export function CartProvider({
 
   const addItem = useCallback(
     (
-      item: Omit<CartItem, "quantity">,
+      rawItem: Omit<CartItem, "quantity">,
       quantity = 1,
     ): { ok: true } | { ok: false; error: string } => {
+      const item = withWholesaleInfo(rawItem);
       const existingType = items[0]?.type;
       if (existingType && existingType !== item.type) {
         const label: Record<CartItem["type"], string> = {
@@ -119,6 +125,15 @@ export function CartProvider({
         return {
           ok: false,
           error: `Ya tienes ${label[existingType]} en tu carrito — complétalo o vacíalo antes de agregar ${label[item.type]}.`,
+        };
+      }
+      // El carrito mayorista y el del público no se mezclan.
+      if (items.length > 0 && Boolean(items[0].wholesale) !== Boolean(item.wholesale)) {
+        return {
+          ok: false,
+          error: item.wholesale
+            ? "Tu carrito tiene productos para el público. Termina esa compra o vacíalo antes de armar un pedido mayorista."
+            : "Tu carrito es un pedido mayorista. Termínalo o vacíalo antes de agregar productos para el público.",
         };
       }
       setItems((prev) => {
@@ -134,13 +149,19 @@ export function CartProvider({
         }
         return [...prev, { ...item, quantity }];
       });
-      // Pixel de Meta/TikTok de la marca, si tiene (ver lib/ad-pixels.ts).
-      trackAddToCart({ id: item.variantId ?? item.productId, name: item.name, price: item.price, quantity });
+      // Pixel de Meta/TikTok de la marca, si tiene (ver lib/ad-pixels.ts). En el carrito
+      // mayorista el valor es el que corresponde al total de postales con lo que se agrega.
+      let price = item.price;
+      if (item.wholesale) {
+        const key = cartLineKey(item);
+        const lines = [...items.filter((i) => cartLineKey(i) !== key), ...[{ ...item, quantity: (items.find((i) => cartLineKey(i) === key)?.quantity ?? 0) + quantity }]];
+        price = wholesaleQuote(lines.map((l) => ({ units: l.units ?? 1, quantity: l.quantity }))).unit * (item.units ?? 1);
+      }
+      trackAddToCart({ id: item.variantId ?? item.productId, name: item.name, price, quantity });
       return { ok: true };
     },
     [items],
   );
-
   const updateQuantity = useCallback(
     (productId: string, variantId: string | null, quantity: number) => {
       const key = cartLineKey({ productId, variantId });
@@ -167,7 +188,12 @@ export function CartProvider({
   }, [setDiscountCode]);
 
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const wholesale = useMemo(
+    () => (items.length > 0 && items[0].wholesale ? wholesaleQuote(items.map((i) => ({ units: i.units ?? 1, quantity: i.quantity }))) : null),
+    [items],
+  );
+  const priceOf = useCallback((item: CartItem) => (wholesale ? wholesale.linePrices[items.indexOf(item)] ?? item.price : item.price), [wholesale, items]);
+  const subtotal = wholesale ? wholesale.subtotal : items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   const value = useMemo(
     () => ({
@@ -175,6 +201,8 @@ export function CartProvider({
       items,
       count,
       subtotal,
+      wholesale,
+      priceOf,
       addItem,
       updateQuantity,
       removeItem,
@@ -190,6 +218,8 @@ export function CartProvider({
       items,
       count,
       subtotal,
+      wholesale,
+      priceOf,
       addItem,
       updateQuantity,
       removeItem,

@@ -55,6 +55,7 @@ export async function POST(
       buyerLastName: parsed.data.buyerLastName || undefined,
       shippingPostalCode: parsed.data.shippingPostalCode || undefined,
       acceptsMarketing: parsed.data.acceptsMarketing ?? false,
+      channel: parsed.data.channel ?? "RETAIL",
     });
     const res = NextResponse.json({ ok: true, orderId: order.id, payment });
     // Si aceptó novedades en el pago, se reconoce para saber qué mira después.

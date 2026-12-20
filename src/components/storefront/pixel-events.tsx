@@ -39,13 +39,13 @@ export function TrackViewContent({ id, name, price, group = false }: { id: strin
 
 /// Llegó al checkout — con lo que tiene en el carrito.
 export function TrackInitiateCheckout() {
-  const { items } = useCart();
+  const { items, priceOf } = useCart();
   const sent = useRef(false);
   useEffect(() => {
     if (sent.current || items.length === 0) return;
     sent.current = true;
     trackInitiateCheckout(
-      items.map((i) => ({ id: i.variantId ?? i.productId, name: i.name, price: i.price, quantity: i.quantity })),
+      items.map((i) => ({ id: i.variantId ?? i.productId, name: i.name, price: priceOf(i), quantity: i.quantity })),
     );
   }, [items]);
   return null;

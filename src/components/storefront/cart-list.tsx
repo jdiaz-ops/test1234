@@ -1,5 +1,7 @@
 "use client";
 
+import { WholesaleProgress } from "@/components/storefront/wholesale-progress";
+import { WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
 import { useEffect, useState } from "react";
 import Link from "@/components/storefront/store-link";
 import { useCart } from "@/components/storefront/cart-context";
@@ -34,18 +36,20 @@ export function CartList({
   brandSlug: string;
   basePath?: string;
 }) {
-  const { items, subtotal, updateQuantity, removeItem, closeDrawer, addItem } = useCart();
+  const { items, subtotal, updateQuantity, removeItem, closeDrawer, addItem, wholesale, priceOf } = useCart();
   const { cart } = useStorefrontTheme();
 
   // Sugerencias — se piden al servidor cada vez que cambia QUÉ productos
   // hay en el carrito (no la cantidad), ver getComplementaryProducts. Ver
   // conversación del 2026-09-30. El título depende de dónde salieron:
   // "Otros clientes también compraron" solo con ventas reales (2026-10-19).
+  const isWholesale = wholesale != null;
   const cartProductIds = Array.from(new Set(items.map((i) => i.productId))).sort().join(",");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [alsoBought, setAlsoBought] = useState(false);
   useEffect(() => {
-    if (!cart.suggestComplementary || !cartProductIds) return;
+    // Las sugerencias son del público: el carrito mayorista no las lleva.
+    if (!cart.suggestComplementary || !cartProductIds || isWholesale) return;
     let cancelled = false;
     fetch(`/api/tienda/${brandSlug}/complementarios?ids=${encodeURIComponent(cartProductIds)}`)
       .then((r) => (r.ok ? r.json() : { products: [] }))
@@ -106,14 +110,18 @@ export function CartList({
               <p className="text-xs text-brand-ink-soft">{item.variantLabel}</p>
             )}
             <p className="text-xs text-brand-ink-soft font-mono">
-              {formatCOP(item.price)}
+              {item.wholesale
+                ? (item.units ?? 1) > 1
+                  ? `${formatCOP(priceOf(item))} · ${item.units} postales c/u`
+                  : `${formatCOP(priceOf(item))} c/u · ${item.quantity} postales`
+                : formatCOP(item.price)}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() =>
-                updateQuantity(item.productId, item.variantId, item.quantity - 1)
+                updateQuantity(item.productId, item.variantId, item.quantity - (item.wholesale && (item.units ?? 1) === 1 ? WHOLESALE_PACK_SIZE : 1))
               }
               className="w-7 h-7 rounded-full border border-brand-line text-sm hover:bg-brand-accent-soft"
             >
@@ -125,7 +133,7 @@ export function CartList({
             <button
               type="button"
               onClick={() =>
-                updateQuantity(item.productId, item.variantId, item.quantity + 1)
+                updateQuantity(item.productId, item.variantId, item.quantity + (item.wholesale && (item.units ?? 1) === 1 ? WHOLESALE_PACK_SIZE : 1))
               }
               disabled={item.stock != null && item.quantity >= item.stock}
               className="w-7 h-7 rounded-full border border-brand-line text-sm hover:bg-brand-accent-soft disabled:opacity-40"
@@ -143,7 +151,9 @@ export function CartList({
         </div>
       ))}
 
-      {cart.suggestComplementary && visibleSuggestions.length > 0 && (
+      {wholesale && <WholesaleProgress quote={wholesale} />}
+
+      {!wholesale && cart.suggestComplementary && visibleSuggestions.length > 0 && (
         <div className="pt-4 border-t border-brand-line space-y-3">
           <p className="text-xs font-bold uppercase tracking-wide text-brand-ink">
             {alsoBought ? "Otros clientes también compraron" : "También te puede gustar"}
@@ -211,13 +221,19 @@ export function CartList({
               {formatCOP(subtotal)}
             </p>
           </div>
-          <Link
-            href={`${basePath}/checkout`}
-            onClick={closeDrawer}
-            className="rounded-full bg-brand-button text-brand-button-text px-6 py-2.5 text-sm font-semibold hover:opacity-90"
-          >
-            Ir al pago →
-          </Link>
+          {wholesale && !wholesale.meetsMinimum ? (
+            <span className="rounded-full bg-brand-line px-5 py-2.5 text-center text-xs font-semibold text-brand-ink-soft" role="note">
+              Faltan {wholesale.missingToMinimum} postales para pagar
+            </span>
+          ) : (
+            <Link
+              href={`${basePath}/checkout`}
+              onClick={closeDrawer}
+              className="rounded-full bg-brand-button text-brand-button-text px-6 py-2.5 text-sm font-semibold hover:opacity-90"
+            >
+              Ir al pago →
+            </Link>
+          )}
         </div>
       </div>
     </div>

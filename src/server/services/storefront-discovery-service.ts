@@ -144,3 +144,36 @@ export async function getCollectionRecommendations(brandId: string, collectionSl
   const explore = pickExplore(pool, (slug) => prefixBySlug.get(slug) ?? null, prefix ? afinidadDe(prefix) : null, `col-${collectionSlug}`, 8);
   return { similar: similar.length >= 2 ? similar : [], explore };
 }
+
+export type WholesaleDesign = { id: string; slug: string; name: string; imageUrl: string | null; stock: number | null; n: number };
+export type WholesaleStyle = { letter: string; name: string; designs: WholesaleDesign[] };
+
+/// «Arma tu surtido» (pedido del 2026-12-20): en la página de un surtido, los 6 diseños de su
+/// colección en cada estilo, para pedirlos sueltos por paquetes de 6. Cada uno es la postal de
+/// siempre (mismo código); el carrito guarda la cantidad en postales.
+export async function getWholesaleDesigns(brandId: string, productId: string, currentName: string, options?: StockOptions): Promise<{ currentLetter: string; styles: WholesaleStyle[] } | null> {
+  const me = await prisma.product.findUnique({ where: { id: productId }, select: { externalId: true } });
+  const ref = parseLpv(me?.externalId);
+  if (!ref || ref.kind !== "surtido") return null;
+  const ids = LPV_LETTERS.flatMap((letter) => [1, 2, 3, 4, 5, 6].map((n) => lpvExternalId({ prefix: ref.prefix, kind: "postal", n }, letter)));
+  const rows = await prisma.product.findMany({
+    where: { brandId, manual: true, status: "ACTIVE", available: true, externalId: { in: ids }, ...stockWhere(options) },
+    select: { id: true, slug: true, name: true, imageUrl: true, stock: true, externalId: true, attributes: true },
+  });
+  const styles: WholesaleStyle[] = [];
+  for (const letter of LPV_LETTERS) {
+    const mine = rows
+      .map((r) => ({ r, p: parseLpv(r.externalId) }))
+      .filter((x) => x.p?.letter === letter && x.r.slug)
+      .sort((a, b) => (a.p!.n ?? 0) - (b.p!.n ?? 0));
+    if (mine.length === 0) continue;
+    const attrs = (mine[0].r.attributes ?? {}) as Record<string, unknown>;
+    styles.push({
+      letter,
+      name: typeof attrs["Estilo"] === "string" ? (attrs["Estilo"] as string) : letter,
+      designs: mine.map(({ r, p }) => ({ id: r.id, slug: r.slug!, name: r.name.replace(/^Postal\s+/i, "").split(" · ")[0], imageUrl: r.imageUrl, stock: r.stock, n: p!.n ?? 0 })),
+    });
+  }
+  void currentName;
+  return styles.length > 0 ? { currentLetter: ref.letter, styles } : null;
+}

@@ -1,6 +1,8 @@
 import { cardProductSelect } from "@/lib/card-product-select";
 import { stockWhere, type StockOptions } from "@/lib/product-stock";
 import { cache } from "react";
+import { parseLpv } from "@/lib/palmera-afinidad";
+import { WHOLESALE_MIN_POSTALES, WHOLESALE_PACK_SIZE, wholesaleQuote } from "@/lib/wholesale-pricing";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { newStoreOrderReference } from "@/lib/payment-reference";
@@ -365,6 +367,9 @@ type CreateOrderInput = {
   buyerLastName?: string;
   shippingPostalCode?: string;
   acceptsMarketing?: boolean;
+  /// Carrito mayorista: surtidos y postales sueltas por paquetes de 6, con el precio por postal
+  /// según el total del pedido (ver wholesale-pricing.ts). Los surtidos solo se piden por aquí.
+  channel?: "RETAIL" | "WHOLESALE";
 };
 
 export async function createStoreOrder(slug: string, input: CreateOrderInput) {
@@ -425,6 +430,35 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
   // El inventario de un pack sale de sus postales: lo revisa más abajo el
   // conteo completo (con el mensaje de qué postal falta), no el guardado.
   const packIdsInCart = await bundleProductIds(prisma, input.items.map((i) => i.productId));
+
+  // Pedido mayorista (La Palmera Viajera): solo surtidos y postales por paquetes de 6, y el precio
+  // por postal lo pone el total de postales del pedido, no el del producto. Los surtidos solo se
+  // piden por este camino.
+  const wholesale = input.channel === "WHOLESALE";
+  const refOf = (productId: string) => parseLpv(productMap.get(productId)?.externalId);
+  if (!wholesale && input.items.some((i) => refOf(i.productId)?.kind === "surtido")) {
+    throw new StoreOrderError("Los surtidos se piden desde el carrito mayorista. Vacía tu carrito y vuelve a agregarlos.");
+  }
+  const lineUnits: number[] = [];
+  if (wholesale) {
+    const bundleRows = await prisma.productBundleItem.findMany({ where: { bundleProductId: { in: productIds } }, select: { bundleVariantId: true, quantity: true } });
+    for (const item of input.items) {
+      const ref = refOf(item.productId);
+      if (!ref || ref.kind === "serie") throw new StoreOrderError("Uno de los productos no se vende al por mayor.");
+      if (ref.kind === "postal") {
+        if (item.quantity % WHOLESALE_PACK_SIZE !== 0) throw new StoreOrderError(`Las postales sueltas se piden en paquetes de ${WHOLESALE_PACK_SIZE} del mismo diseño.`);
+        lineUnits.push(1);
+      } else {
+        const units = bundleRows.filter((r) => r.bundleVariantId === item.variantId).reduce((sum, r) => sum + r.quantity, 0);
+        if (!item.variantId || units <= 0) throw new StoreOrderError("Elige el tamaño del surtido.");
+        lineUnits.push(units);
+      }
+    }
+    const quote = wholesaleQuote(input.items.map((item, i) => ({ units: lineUnits[i], quantity: item.quantity })));
+    if (!quote.meetsMinimum) {
+      throw new StoreOrderError(`El pedido mayorista es de mínimo ${WHOLESALE_MIN_POSTALES} postales: te faltan ${quote.missingToMinimum}.`);
+    }
+  }
 
   for (const item of input.items) {
     const product = productMap.get(item.productId);
@@ -487,6 +521,15 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
       unitPriceCents,
       quantity: item.quantity,
       imageUrl: itemImageUrl,
+    });
+  }
+
+  if (wholesale) {
+    const quote = wholesaleQuote(itemsData.map((item, i) => ({ units: lineUnits[i], quantity: item.quantity })));
+    subtotalCents = 0;
+    itemsData.forEach((item, i) => {
+      item.unitPriceCents = quote.linePrices[i] * 100;
+      subtotalCents += item.unitPriceCents * item.quantity;
     });
   }
 
@@ -734,6 +777,7 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
         shippingPostalCode: isServiceOrder || isDigitalOrder ? null : input.shippingPostalCode?.trim() || null,
         shippingMethod,
         acceptsMarketing: input.acceptsMarketing ?? false,
+        wholesale,
         items: { create: itemsData },
       },
     });

@@ -13,6 +13,7 @@ const items = [
   { href: "/admin/creadores", label: "Creadores" },
   { href: "/admin/lista-de-espera", label: "Lista de espera" },
   { href: "/admin/pasos-de-datos", label: "Pasos de datos" },
+  { href: "/admin/postales-vendidas", label: "Postales vendidas" },
   { href: "/admin/transacciones", label: "Transacciones" },
   { href: "/admin/finanzas", label: "Finanzas" },
   { href: "/admin/cobros", label: "Cobros" },

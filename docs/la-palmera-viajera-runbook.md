@@ -192,3 +192,12 @@ Se quitó de la tienda con todas sus formas (postales sueltas, series de 6 y sur
 - **Al final de cada colección:** «También te puede gustar» (series de otras colecciones del mismo motivo, `rankRelated`) y «Explora otras temáticas» (colecciones de otras familias). Mayoristas no lleva (`getCollectionRecommendations`).
 - **Tarjetas:** sin la burbuja «% OFF» sobre la foto; el precio tachado queda.
 - **Visor de zoom:** copia los colores de la tienda (el visor vive en el `<body>`, fuera de ellos) y el botón de agregar usa el color de botones de la marca, más grande y con sombra.
+
+## Pedido mayorista: surtidos y «Arma tu surtido» (2026-12-20)
+
+- **Precio por postal según el total del carrito mayorista** (surtidos + sueltas, sin IVA): 36–71 → $2.500; 72–143 → $2.300; 144 o más → $2.100. Mínimo 36 postales. Un surtido de 36 y 36 sueltas valen igual ($90.000). Todo en `src/lib/wholesale-pricing.ts` (lo usan el carrito y el servidor).
+- **«Arma tu surtido»:** en la página de cada surtido, los 6 diseños de la colección en cada estilo (pestañas), por paquetes de 6 postales del mismo diseño. Son las postales de siempre (mismo código): el carrito guarda la cantidad en postales (`wholesale: true`, `units: 1`). Un surtido guarda `units` = 36/72/144 (se reconoce por «Surtido de N» en su opción).
+- **Servidor** (`createStoreOrder`, `channel: "WHOLESALE"`): recalcula el precio de cada línea por el total de postales, exige paquetes de 6 en sueltas y el mínimo, rechaza series y rechaza surtidos fuera del carrito mayorista. El pedido queda con `StoreOrder.wholesale = true`. El inventario sale de las postales (los surtidos se abren por `ProductBundleItem`).
+- **Carritos:** el del público y el mayorista no se mezclan (el segundo producto de otro tipo se rechaza con un mensaje). El carrito mayorista muestra la barra «Te faltan X postales para pagar $N cada una» y no deja pagar bajo 36.
+- **Ventas por diseño:** `postalSalesReport` abre surtidos y series en las postales que llevan; página `/admin/postales-vendidas` (por diseño, colección y estilo, público y mayorista). Solo pedidos pagados en producción.
+- **Pendiente de definir con Juan:** IVA (el total no suma IVA aparte: hoy los precios del servidor son el cobro), envío de pedidos mayoristas (usa las mismas zonas y tarifas; el envío gratis desde $120.000 depende de la tarifa configurada) y códigos de descuento en pedidos mayoristas.
