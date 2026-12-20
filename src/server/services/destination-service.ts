@@ -60,7 +60,8 @@ export async function listPublicDestinations(brandId: string): Promise<PublicDes
     if (found) found.count++;
     else map.set(r.slug, { slug: r.slug, name: r.name, kind: r.kind, count: 1 });
   }
-  return [...map.values()].sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name, "es") : a.kind === "ciudad" ? -1 : 1));
+  const order = (kind: string) => ["ciudad", "departamento", "region"].indexOf(kind);
+  return [...map.values()].sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name, "es") : order(a.kind) - order(b.kind)));
 }
 
 /// Todas las postales con ese destino (sin importar colección ni estilo) y las
@@ -101,7 +102,7 @@ export async function ensureDestinationMenu(brandId: string): Promise<number> {
     created++;
   };
   for (const slug of wanted.filter((s) => DESTINOS[s].tipo === "ciudad")) await add(DESTINOS[slug].nombre, `/destinos/${slug}`);
-  for (const slug of wanted.filter((s) => DESTINOS[s].tipo === "departamento")) await add(DESTINOS[slug].nombre, `/destinos/${slug}`);
+  for (const slug of wanted.filter((s) => DESTINOS[s].tipo === "departamento" || DESTINOS[s].tipo === "region")) await add(DESTINOS[slug].nombre, `/destinos/${slug}`);
   await add("Ver todos los destinos", "/destinos");
   return created;
 }

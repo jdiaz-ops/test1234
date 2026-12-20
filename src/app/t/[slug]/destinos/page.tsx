@@ -46,7 +46,7 @@ export default async function DestinationsIndexPage({ params }: { params: Promis
       <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-10">
         <p className="font-mono text-xs text-brand-accent tracking-widest mb-2">POSTALES POR LUGAR</p>
         <h1 className="font-display text-2xl font-semibold text-brand-ink mb-6">Destinos</h1>
-        {destinations.length === 0 ? <p className="text-sm text-brand-ink-soft">Pronto habrá destinos para recorrer.</p> : (<>{group("ciudad", "Ciudades")}{group("departamento", "Departamentos")}</>)}
+        {destinations.length === 0 ? <p className="text-sm text-brand-ink-soft">Pronto habrá destinos para recorrer.</p> : (<>{group("ciudad", "Ciudades")}{group("departamento", "Departamentos")}{group("region", "Regiones")}</>)}
       </div>
     </div>
   );

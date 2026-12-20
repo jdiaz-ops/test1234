@@ -168,6 +168,8 @@ export type RehostResult = {
   /// Cuántas externas quedan (sin contar las que fallaron en esta pasada
   /// ni las que el navegador pidió saltar).
   remaining: number;
+  /// El almacenamiento (Vercel Blob) rechazó una subida (límite del plan, pausa…): no tiene caso seguir intentando en esta corrida.
+  storageDown?: boolean;
 };
 
 export async function rehostImages(
@@ -190,7 +192,8 @@ export async function rehostImages(
   };
 
   const batch = pending.slice(0, limit);
-  for (let start = 0; start < batch.length; start += concurrency) {
+  let storageDown = false;
+  for (let start = 0; start < batch.length && !storageDown; start += concurrency) {
     // Lo lento (descargar, optimizar, subir) va en paralelo; los cambios en la
     // base se aplican de a uno para no pisarse (las secciones comparten JSON).
     const uploads = await Promise.all(
@@ -216,6 +219,8 @@ export async function rehostImages(
     );
     for (const up of uploads) {
       if ("err" in up) {
+        // Un error al SUBIR (no al descargar) suele ser el almacenamiento: se deja de insistir en esta corrida.
+        if (up.err instanceof Error && /No se pudo subir el archivo/.test(up.err.message)) storageDown = true;
         fail(up.url, up.err);
         continue;
       }
@@ -239,5 +244,5 @@ export async function rehostImages(
   }
 
   const remaining = (await findExternalImages(brandId, exclude)).length;
-  return { saved, failed, remaining };
+  return { saved, failed, remaining, ...(storageDown ? { storageDown } : {}) };
 }

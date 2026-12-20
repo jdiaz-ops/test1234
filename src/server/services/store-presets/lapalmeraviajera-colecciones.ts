@@ -92,6 +92,8 @@ const STYLE_LOOK_BY_NAME: Record<string, string> = {
   Vitral: "en vitral, con colores que brillan como luz a través del cristal",
   "Retablo popular": "en retablo popular, con color pleno y mucha devoción",
   "Papel recortado": BIRD_STYLE_LOOKS.E,
+  "Lámina botánica": "como láminas botánicas, con trazo fino y cada detalle de la planta",
+  "Lámina de naturalista": BIRD_STYLE_LOOKS.D,
   "Lámina de museo": "como láminas de museo, con trazo fino y colores sobrios",
   "Grabado antiguo": "como grabados antiguos, con trazo fino y líneas cruzadas",
   "Estampita antigua": "como estampitas antiguas, con borde de encaje y color suave",
@@ -268,6 +270,78 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
       listingPhotos: photos.listingPhotos,
       wall: photos.wall,
       initialStock: 100,
+    };
+  }),
+  // Colecciones 37 a 46 (2026-12-20), familia Naturaleza: solo se publican nombres científicos y lugares ya verificados.
+  ...[
+    {
+      prefix: "AVK", name: "Aves del Caribe", slug: "aves-del-caribe", d: "Lámina de naturalista", e: "Papel recortado",
+      description: "Seis aves del Caribe colombiano, del pelícano pardo a la garza blanca, en cinco estilos.",
+      designs: ["Pelícano pardo", "Espátula rosada", "Cardenal guajiro", "Fragata magnífica", "Martín pescador", "Garza blanca"],
+      designNotes: ["Se ve en Santa Marta.", "", "Vive en La Guajira.", "", "Del manglar.", "De la Ciénaga Grande."],
+    },
+    {
+      prefix: "FLO", name: "Orquídeas de Colombia", slug: "orquideas-de-colombia", d: "Lámina botánica", e: "Papel recortado",
+      description: "Seis orquídeas de Colombia, de la flor de mayo a la Drácula platycrater, en cinco estilos.",
+      designs: ["Flor de mayo", "Cattleya quadricolor", "Cattleya warscewiczii", "Cattleya dowiana", "Dama de noche", "Drácula platycrater"],
+      designNotes: ["Cattleya trianae.", "Del Valle del Cauca.", "Del Magdalena.", "De los Andes.", "De San Andrés.", "Del Pacífico."],
+    },
+    {
+      prefix: "FLT", name: "Flores tropicales", slug: "flores-tropicales", d: "Lámina botánica", e: "Papel recortado",
+      description: "Seis flores tropicales, de la heliconia al jengibre antorcha, en cinco estilos.",
+      designs: ["Heliconia", "Ave del paraíso", "Anturio", "Bromelia", "Cayena", "Jengibre antorcha"],
+      designNotes: [],
+    },
+    {
+      prefix: "FLE", name: "Flores de exportación y silleta", slug: "flores-de-exportacion-y-silleta", d: "Lámina botánica", e: "Papel recortado",
+      description: "Seis flores de exportación y la silleta de flores, de la rosa a la hortensia, en cinco estilos.",
+      designs: ["Rosa", "Clavel", "Astromelia", "Crisantemo", "Hortensia", "Silleta de flores"],
+      designNotes: ["", "", "", "", "", "De Medellín."],
+    },
+    {
+      prefix: "CFL", name: "Colibrí y su flor", slug: "colibri-y-su-flor", d: "Lámina de naturalista", e: "Papel recortado",
+      description: "Seis colibríes, cada uno con su flor, en cinco estilos.",
+      designs: ["Barbudito paramuno y frailejón", "Colibrí chillón y fucsia", "Cola de raqueta y bromelia", "Ermitaño y heliconia", "Zafiro de Goudot y afelandra", "Mango pechinegro y cayena"],
+      designNotes: [],
+    },
+    {
+      prefix: "PAL", name: "Palmas de Colombia", slug: "palmas-de-colombia", d: "Grabado antiguo", e: "Papel recortado",
+      description: "Seis palmas de Colombia, de la palma de cera del Quindío a la palma de vino, en cinco estilos.",
+      designs: ["Palma de cera del Quindío", "Cocotero", "Palma moriche", "Chontaduro", "Naidí", "Palma de vino"],
+      designNotes: ["Del Valle de Cocora.", "Del Caribe.", "De los Llanos Orientales.", "Del Pacífico.", "Del Pacífico.", "Del Caribe."],
+    },
+    {
+      prefix: "ARB", name: "Árboles emblemáticos", slug: "arboles-emblematicos", d: "Lámina botánica", e: "Retablo popular",
+      description: "Seis árboles emblemáticos de Colombia, de la ceiba al roble andino, en cinco estilos.",
+      designs: ["Ceiba", "Samán", "Guayacán amarillo", "Mangle rojo", "Ceiba bonga", "Roble andino"],
+      designNotes: ["Del Caribe.", "Del Valle del Cauca.", "", "Del Caribe.", "Del Caribe.", "De Boyacá."],
+    },
+    {
+      prefix: "MAP", name: "Mariposas de Colombia", slug: "mariposas-de-colombia", d: "Lámina de naturalista", e: "Papel recortado",
+      description: "Seis mariposas de Colombia, de la morpho azul a la cola de golondrina, en cinco estilos.",
+      designs: ["Morpho azul", "Mariposa 88", "Mariposa cristal", "Mariposa búho", "Mariposa heliconia", "Cola de golondrina"],
+      designNotes: [],
+    },
+    {
+      prefix: "FRU", name: "Frutas tropicales", slug: "frutas-tropicales", d: "Lámina botánica", e: "Papel recortado",
+      description: "Seis frutas tropicales, del mango al mamoncillo, en cinco estilos.",
+      designs: ["Mango", "Guanábana", "Pitahaya amarilla", "Lulo", "Maracuyá", "Mamoncillo"],
+      designNotes: [],
+    },
+    {
+      prefix: "CAC", name: "Café y cacao", slug: "cafe-y-cacao", d: "Grabado antiguo", e: "Lámina botánica",
+      description: "Seis momentos del café y el cacao, de la rama de cafeto al chocolate con molinillo, en cinco estilos.",
+      designs: ["Rama de cafeto", "Secado del café", "Tostión del café", "Taza de tinto", "Mazorca de cacao", "Chocolate con molinillo"],
+      designNotes: ["Del Eje Cafetero.", "Del Eje Cafetero.", "", "", "", ""],
+    },
+  ].map((c): CollectionSpec => {
+    const folders = { ...BIRD_STYLE_FOLDER, D: c.d, E: c.e };
+    const photos = repoPhotos(c.prefix, ANIMAL_FOTOS, folders);
+    return {
+      prefix: c.prefix, name: c.name, slug: c.slug, kind: "tema", group: "Naturaleza", description: c.description,
+      designs: c.designs, designNotes: c.designNotes, styles: BIRD_STYLES, styleNames: { D: c.d, E: c.e },
+      styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
+      photos: photos.photos, listingPhotos: photos.listingPhotos, wall: photos.wall, initialStock: 100,
     };
   }),
 ];

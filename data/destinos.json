@@ -63,6 +63,47 @@
     "colombia": {
       "nombre": "Colombia",
       "tipo": "pais"
+    },
+    "caribe": {
+      "nombre": "Caribe",
+      "tipo": "region"
+    },
+    "la-guajira": {
+      "nombre": "La Guajira",
+      "tipo": "region"
+    },
+    "san-andres": {
+      "nombre": "San Andrés",
+      "tipo": "region"
+    },
+    "pacifico": {
+      "nombre": "Pacífico",
+      "tipo": "region"
+    },
+    "llanos-orientales": {
+      "nombre": "Llanos Orientales",
+      "tipo": "region"
+    },
+    "eje-cafetero": {
+      "nombre": "Eje Cafetero",
+      "tipo": "region"
+    },
+    "valle-del-cauca": {
+      "nombre": "Valle del Cauca",
+      "tipo": "region"
+    },
+    "magdalena": {
+      "nombre": "Magdalena",
+      "tipo": "region"
+    },
+    "andes": {
+      "nombre": "Andes",
+      "tipo": "region"
+    },
+    "medellin": {
+      "nombre": "Medellín",
+      "tipo": "ciudad",
+      "departamento": "Antioquia"
     }
   },
   "porDiseno": {
@@ -227,6 +268,186 @@
       "colombia"
     ],
     "FOB-6": [
+      "colombia"
+    ],
+    "AVK-1": [
+      "santa-marta"
+    ],
+    "AVK-2": [
+      "colombia"
+    ],
+    "AVK-3": [
+      "la-guajira"
+    ],
+    "AVK-4": [
+      "colombia"
+    ],
+    "AVK-5": [
+      "colombia"
+    ],
+    "AVK-6": [
+      "colombia"
+    ],
+    "FLO-1": [
+      "colombia"
+    ],
+    "FLO-2": [
+      "valle-del-cauca"
+    ],
+    "FLO-3": [
+      "magdalena"
+    ],
+    "FLO-4": [
+      "andes"
+    ],
+    "FLO-5": [
+      "san-andres"
+    ],
+    "FLO-6": [
+      "pacifico"
+    ],
+    "FLT-1": [
+      "colombia"
+    ],
+    "FLT-2": [
+      "colombia"
+    ],
+    "FLT-3": [
+      "colombia"
+    ],
+    "FLT-4": [
+      "colombia"
+    ],
+    "FLT-5": [
+      "colombia"
+    ],
+    "FLT-6": [
+      "colombia"
+    ],
+    "FLE-1": [
+      "colombia"
+    ],
+    "FLE-2": [
+      "colombia"
+    ],
+    "FLE-3": [
+      "colombia"
+    ],
+    "FLE-4": [
+      "colombia"
+    ],
+    "FLE-5": [
+      "colombia"
+    ],
+    "FLE-6": [
+      "medellin"
+    ],
+    "CFL-1": [
+      "colombia"
+    ],
+    "CFL-2": [
+      "colombia"
+    ],
+    "CFL-3": [
+      "colombia"
+    ],
+    "CFL-4": [
+      "colombia"
+    ],
+    "CFL-5": [
+      "colombia"
+    ],
+    "CFL-6": [
+      "colombia"
+    ],
+    "PAL-1": [
+      "eje-cafetero"
+    ],
+    "PAL-2": [
+      "caribe"
+    ],
+    "PAL-3": [
+      "llanos-orientales"
+    ],
+    "PAL-4": [
+      "pacifico"
+    ],
+    "PAL-5": [
+      "pacifico"
+    ],
+    "PAL-6": [
+      "caribe"
+    ],
+    "ARB-1": [
+      "caribe"
+    ],
+    "ARB-2": [
+      "valle-del-cauca"
+    ],
+    "ARB-3": [
+      "colombia"
+    ],
+    "ARB-4": [
+      "caribe"
+    ],
+    "ARB-5": [
+      "caribe"
+    ],
+    "ARB-6": [
+      "boyaca"
+    ],
+    "MAP-1": [
+      "colombia"
+    ],
+    "MAP-2": [
+      "colombia"
+    ],
+    "MAP-3": [
+      "colombia"
+    ],
+    "MAP-4": [
+      "colombia"
+    ],
+    "MAP-5": [
+      "colombia"
+    ],
+    "MAP-6": [
+      "colombia"
+    ],
+    "FRU-1": [
+      "colombia"
+    ],
+    "FRU-2": [
+      "colombia"
+    ],
+    "FRU-3": [
+      "colombia"
+    ],
+    "FRU-4": [
+      "colombia"
+    ],
+    "FRU-5": [
+      "colombia"
+    ],
+    "FRU-6": [
+      "colombia"
+    ],
+    "CAC-1": [
+      "eje-cafetero"
+    ],
+    "CAC-2": [
+      "eje-cafetero"
+    ],
+    "CAC-3": [
+      "colombia"
+    ],
+    "CAC-4": [
+      "colombia"
+    ],
+    "CAC-5": [
+      "colombia"
+    ],
+    "CAC-6": [
       "colombia"
     ]
   },

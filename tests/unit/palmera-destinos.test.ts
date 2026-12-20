@@ -8,8 +8,8 @@ describe("destinos de las postales", () => {
   it("el archivo data/postales.json está al día con el catálogo y el mapa de destinos", () => {
     const guardado = JSON.parse(readFileSync("data/postales.json", "utf8"));
     expect(guardado).toEqual(JSON.parse(JSON.stringify(construirPostales())));
-    expect(guardado).toHaveLength(438);
-    expect(new Set(guardado.map((p: { codigo: string }) => p.codigo)).size).toBe(438); // una entrada por postal
+    expect(guardado).toHaveLength(738);
+    expect(new Set(guardado.map((p: { codigo: string }) => p.codigo)).size).toBe(738); // una entrada por postal
   });
 
   it("la lista vigente: Cartagena, Santa Marta junto a SMC, Mompox, Tunja, Boyacá, Bogotá y Cundinamarca", () => {
@@ -39,5 +39,16 @@ describe("destinos de las postales", () => {
   it("solo tienen página los destinos con 2 postales o más; Popayán y Buga quedan en el filtro", () => {
     for (const slug of ["cartagena", "santa-marta", "mompox", "tunja", "boyaca", "bogota", "cundinamarca", "santander"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(true);
     for (const slug of ["popayan", "buga", "atlantico", "tolima", "zipaquira"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(false);
+  });
+
+  it("naturaleza: destino por región cuando el diseño lo trae y «Colombia» cuando no; páginas solo con 2 postales o más", () => {
+    expect(destinosDeDiseno("FLO", 5)).toEqual(["san-andres"]);
+    expect(destinosDeDiseno("PAL", 3)).toEqual(["llanos-orientales"]);
+    expect(destinosDeDiseno("ARB", 6)).toEqual(["boyaca"]);
+    expect(destinosDeDiseno("AVK", 1)).toEqual(["santa-marta"]);
+    expect(destinosDeDiseno("FRU", 4)).toEqual(["colombia"]);
+    expect(destinosDeDiseno("MAP", 1)).toEqual(["colombia"]);
+    for (const slug of ["caribe", "pacifico", "eje-cafetero", "valle-del-cauca"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(true);
+    for (const slug of ["san-andres", "la-guajira", "llanos-orientales", "medellin", "andes", "magdalena", "colombia"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(false);
   });
 });

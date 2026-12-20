@@ -4904,5 +4904,3605 @@
     "ciudad": null,
     "departamento": null,
     "destinos": []
+  },
+  {
+    "codigo": "AVK-A1",
+    "titulo": "Pelícano pardo",
+    "coleccion": "Aves del Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AVK-A2",
+    "titulo": "Espátula rosada",
+    "coleccion": "Aves del Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-A3",
+    "titulo": "Cardenal guajiro",
+    "coleccion": "Aves del Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "La Guajira",
+    "departamento": null,
+    "destinos": [
+      "la-guajira"
+    ]
+  },
+  {
+    "codigo": "AVK-A4",
+    "titulo": "Fragata magnífica",
+    "coleccion": "Aves del Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-A5",
+    "titulo": "Martín pescador",
+    "coleccion": "Aves del Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-A6",
+    "titulo": "Garza blanca",
+    "coleccion": "Aves del Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-B1",
+    "titulo": "Pelícano pardo",
+    "coleccion": "Aves del Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AVK-B2",
+    "titulo": "Espátula rosada",
+    "coleccion": "Aves del Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-B3",
+    "titulo": "Cardenal guajiro",
+    "coleccion": "Aves del Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "La Guajira",
+    "departamento": null,
+    "destinos": [
+      "la-guajira"
+    ]
+  },
+  {
+    "codigo": "AVK-B4",
+    "titulo": "Fragata magnífica",
+    "coleccion": "Aves del Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-B5",
+    "titulo": "Martín pescador",
+    "coleccion": "Aves del Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-B6",
+    "titulo": "Garza blanca",
+    "coleccion": "Aves del Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-C1",
+    "titulo": "Pelícano pardo",
+    "coleccion": "Aves del Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AVK-C2",
+    "titulo": "Espátula rosada",
+    "coleccion": "Aves del Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-C3",
+    "titulo": "Cardenal guajiro",
+    "coleccion": "Aves del Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "La Guajira",
+    "departamento": null,
+    "destinos": [
+      "la-guajira"
+    ]
+  },
+  {
+    "codigo": "AVK-C4",
+    "titulo": "Fragata magnífica",
+    "coleccion": "Aves del Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-C5",
+    "titulo": "Martín pescador",
+    "coleccion": "Aves del Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-C6",
+    "titulo": "Garza blanca",
+    "coleccion": "Aves del Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-D1",
+    "titulo": "Pelícano pardo",
+    "coleccion": "Aves del Caribe",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AVK-D2",
+    "titulo": "Espátula rosada",
+    "coleccion": "Aves del Caribe",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-D3",
+    "titulo": "Cardenal guajiro",
+    "coleccion": "Aves del Caribe",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "La Guajira",
+    "departamento": null,
+    "destinos": [
+      "la-guajira"
+    ]
+  },
+  {
+    "codigo": "AVK-D4",
+    "titulo": "Fragata magnífica",
+    "coleccion": "Aves del Caribe",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-D5",
+    "titulo": "Martín pescador",
+    "coleccion": "Aves del Caribe",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-D6",
+    "titulo": "Garza blanca",
+    "coleccion": "Aves del Caribe",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-E1",
+    "titulo": "Pelícano pardo",
+    "coleccion": "Aves del Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AVK-E2",
+    "titulo": "Espátula rosada",
+    "coleccion": "Aves del Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-E3",
+    "titulo": "Cardenal guajiro",
+    "coleccion": "Aves del Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "La Guajira",
+    "departamento": null,
+    "destinos": [
+      "la-guajira"
+    ]
+  },
+  {
+    "codigo": "AVK-E4",
+    "titulo": "Fragata magnífica",
+    "coleccion": "Aves del Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-E5",
+    "titulo": "Martín pescador",
+    "coleccion": "Aves del Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AVK-E6",
+    "titulo": "Garza blanca",
+    "coleccion": "Aves del Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLO-A1",
+    "titulo": "Flor de mayo",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLO-A2",
+    "titulo": "Cattleya quadricolor",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "FLO-A3",
+    "titulo": "Cattleya warscewiczii",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Magdalena",
+    "departamento": null,
+    "destinos": [
+      "magdalena"
+    ]
+  },
+  {
+    "codigo": "FLO-A4",
+    "titulo": "Cattleya dowiana",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Andes",
+    "departamento": null,
+    "destinos": [
+      "andes"
+    ]
+  },
+  {
+    "codigo": "FLO-A5",
+    "titulo": "Dama de noche",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "FLO-A6",
+    "titulo": "Drácula platycrater",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "FLO-B1",
+    "titulo": "Flor de mayo",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLO-B2",
+    "titulo": "Cattleya quadricolor",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "FLO-B3",
+    "titulo": "Cattleya warscewiczii",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Magdalena",
+    "departamento": null,
+    "destinos": [
+      "magdalena"
+    ]
+  },
+  {
+    "codigo": "FLO-B4",
+    "titulo": "Cattleya dowiana",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Andes",
+    "departamento": null,
+    "destinos": [
+      "andes"
+    ]
+  },
+  {
+    "codigo": "FLO-B5",
+    "titulo": "Dama de noche",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "FLO-B6",
+    "titulo": "Drácula platycrater",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "FLO-C1",
+    "titulo": "Flor de mayo",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLO-C2",
+    "titulo": "Cattleya quadricolor",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "FLO-C3",
+    "titulo": "Cattleya warscewiczii",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Magdalena",
+    "departamento": null,
+    "destinos": [
+      "magdalena"
+    ]
+  },
+  {
+    "codigo": "FLO-C4",
+    "titulo": "Cattleya dowiana",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Andes",
+    "departamento": null,
+    "destinos": [
+      "andes"
+    ]
+  },
+  {
+    "codigo": "FLO-C5",
+    "titulo": "Dama de noche",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "FLO-C6",
+    "titulo": "Drácula platycrater",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "FLO-D1",
+    "titulo": "Flor de mayo",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLO-D2",
+    "titulo": "Cattleya quadricolor",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "FLO-D3",
+    "titulo": "Cattleya warscewiczii",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Magdalena",
+    "departamento": null,
+    "destinos": [
+      "magdalena"
+    ]
+  },
+  {
+    "codigo": "FLO-D4",
+    "titulo": "Cattleya dowiana",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Andes",
+    "departamento": null,
+    "destinos": [
+      "andes"
+    ]
+  },
+  {
+    "codigo": "FLO-D5",
+    "titulo": "Dama de noche",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "FLO-D6",
+    "titulo": "Drácula platycrater",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "FLO-E1",
+    "titulo": "Flor de mayo",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLO-E2",
+    "titulo": "Cattleya quadricolor",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "FLO-E3",
+    "titulo": "Cattleya warscewiczii",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Magdalena",
+    "departamento": null,
+    "destinos": [
+      "magdalena"
+    ]
+  },
+  {
+    "codigo": "FLO-E4",
+    "titulo": "Cattleya dowiana",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Andes",
+    "departamento": null,
+    "destinos": [
+      "andes"
+    ]
+  },
+  {
+    "codigo": "FLO-E5",
+    "titulo": "Dama de noche",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "FLO-E6",
+    "titulo": "Drácula platycrater",
+    "coleccion": "Orquídeas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "FLT-A1",
+    "titulo": "Heliconia",
+    "coleccion": "Flores tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-A2",
+    "titulo": "Ave del paraíso",
+    "coleccion": "Flores tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-A3",
+    "titulo": "Anturio",
+    "coleccion": "Flores tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-A4",
+    "titulo": "Bromelia",
+    "coleccion": "Flores tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-A5",
+    "titulo": "Cayena",
+    "coleccion": "Flores tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-A6",
+    "titulo": "Jengibre antorcha",
+    "coleccion": "Flores tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-B1",
+    "titulo": "Heliconia",
+    "coleccion": "Flores tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-B2",
+    "titulo": "Ave del paraíso",
+    "coleccion": "Flores tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-B3",
+    "titulo": "Anturio",
+    "coleccion": "Flores tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-B4",
+    "titulo": "Bromelia",
+    "coleccion": "Flores tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-B5",
+    "titulo": "Cayena",
+    "coleccion": "Flores tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-B6",
+    "titulo": "Jengibre antorcha",
+    "coleccion": "Flores tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-C1",
+    "titulo": "Heliconia",
+    "coleccion": "Flores tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-C2",
+    "titulo": "Ave del paraíso",
+    "coleccion": "Flores tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-C3",
+    "titulo": "Anturio",
+    "coleccion": "Flores tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-C4",
+    "titulo": "Bromelia",
+    "coleccion": "Flores tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-C5",
+    "titulo": "Cayena",
+    "coleccion": "Flores tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-C6",
+    "titulo": "Jengibre antorcha",
+    "coleccion": "Flores tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-D1",
+    "titulo": "Heliconia",
+    "coleccion": "Flores tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-D2",
+    "titulo": "Ave del paraíso",
+    "coleccion": "Flores tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-D3",
+    "titulo": "Anturio",
+    "coleccion": "Flores tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-D4",
+    "titulo": "Bromelia",
+    "coleccion": "Flores tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-D5",
+    "titulo": "Cayena",
+    "coleccion": "Flores tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-D6",
+    "titulo": "Jengibre antorcha",
+    "coleccion": "Flores tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-E1",
+    "titulo": "Heliconia",
+    "coleccion": "Flores tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-E2",
+    "titulo": "Ave del paraíso",
+    "coleccion": "Flores tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-E3",
+    "titulo": "Anturio",
+    "coleccion": "Flores tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-E4",
+    "titulo": "Bromelia",
+    "coleccion": "Flores tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-E5",
+    "titulo": "Cayena",
+    "coleccion": "Flores tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLT-E6",
+    "titulo": "Jengibre antorcha",
+    "coleccion": "Flores tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-A1",
+    "titulo": "Rosa",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-A2",
+    "titulo": "Clavel",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-A3",
+    "titulo": "Astromelia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-A4",
+    "titulo": "Crisantemo",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-A5",
+    "titulo": "Hortensia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-A6",
+    "titulo": "Silleta de flores",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "FLE-B1",
+    "titulo": "Rosa",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-B2",
+    "titulo": "Clavel",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-B3",
+    "titulo": "Astromelia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-B4",
+    "titulo": "Crisantemo",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-B5",
+    "titulo": "Hortensia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-B6",
+    "titulo": "Silleta de flores",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "FLE-C1",
+    "titulo": "Rosa",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-C2",
+    "titulo": "Clavel",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-C3",
+    "titulo": "Astromelia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-C4",
+    "titulo": "Crisantemo",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-C5",
+    "titulo": "Hortensia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-C6",
+    "titulo": "Silleta de flores",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "FLE-D1",
+    "titulo": "Rosa",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-D2",
+    "titulo": "Clavel",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-D3",
+    "titulo": "Astromelia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-D4",
+    "titulo": "Crisantemo",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-D5",
+    "titulo": "Hortensia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-D6",
+    "titulo": "Silleta de flores",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "FLE-E1",
+    "titulo": "Rosa",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-E2",
+    "titulo": "Clavel",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-E3",
+    "titulo": "Astromelia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-E4",
+    "titulo": "Crisantemo",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-E5",
+    "titulo": "Hortensia",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FLE-E6",
+    "titulo": "Silleta de flores",
+    "coleccion": "Flores de exportación y silleta",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "CFL-A1",
+    "titulo": "Barbudito paramuno y frailejón",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-A2",
+    "titulo": "Colibrí chillón y fucsia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-A3",
+    "titulo": "Cola de raqueta y bromelia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-A4",
+    "titulo": "Ermitaño y heliconia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-A5",
+    "titulo": "Zafiro de Goudot y afelandra",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-A6",
+    "titulo": "Mango pechinegro y cayena",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-B1",
+    "titulo": "Barbudito paramuno y frailejón",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-B2",
+    "titulo": "Colibrí chillón y fucsia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-B3",
+    "titulo": "Cola de raqueta y bromelia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-B4",
+    "titulo": "Ermitaño y heliconia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-B5",
+    "titulo": "Zafiro de Goudot y afelandra",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-B6",
+    "titulo": "Mango pechinegro y cayena",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-C1",
+    "titulo": "Barbudito paramuno y frailejón",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-C2",
+    "titulo": "Colibrí chillón y fucsia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-C3",
+    "titulo": "Cola de raqueta y bromelia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-C4",
+    "titulo": "Ermitaño y heliconia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-C5",
+    "titulo": "Zafiro de Goudot y afelandra",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-C6",
+    "titulo": "Mango pechinegro y cayena",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-D1",
+    "titulo": "Barbudito paramuno y frailejón",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-D2",
+    "titulo": "Colibrí chillón y fucsia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-D3",
+    "titulo": "Cola de raqueta y bromelia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-D4",
+    "titulo": "Ermitaño y heliconia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-D5",
+    "titulo": "Zafiro de Goudot y afelandra",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-D6",
+    "titulo": "Mango pechinegro y cayena",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-E1",
+    "titulo": "Barbudito paramuno y frailejón",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-E2",
+    "titulo": "Colibrí chillón y fucsia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-E3",
+    "titulo": "Cola de raqueta y bromelia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-E4",
+    "titulo": "Ermitaño y heliconia",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-E5",
+    "titulo": "Zafiro de Goudot y afelandra",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CFL-E6",
+    "titulo": "Mango pechinegro y cayena",
+    "coleccion": "Colibrí y su flor",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "PAL-A1",
+    "titulo": "Palma de cera del Quindío",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PAL-A2",
+    "titulo": "Cocotero",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-A3",
+    "titulo": "Palma moriche",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "PAL-A4",
+    "titulo": "Chontaduro",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-A5",
+    "titulo": "Naidí",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-A6",
+    "titulo": "Palma de vino",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-B1",
+    "titulo": "Palma de cera del Quindío",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PAL-B2",
+    "titulo": "Cocotero",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-B3",
+    "titulo": "Palma moriche",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "PAL-B4",
+    "titulo": "Chontaduro",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-B5",
+    "titulo": "Naidí",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-B6",
+    "titulo": "Palma de vino",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-C1",
+    "titulo": "Palma de cera del Quindío",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PAL-C2",
+    "titulo": "Cocotero",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-C3",
+    "titulo": "Palma moriche",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "PAL-C4",
+    "titulo": "Chontaduro",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-C5",
+    "titulo": "Naidí",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-C6",
+    "titulo": "Palma de vino",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-D1",
+    "titulo": "Palma de cera del Quindío",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PAL-D2",
+    "titulo": "Cocotero",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-D3",
+    "titulo": "Palma moriche",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "PAL-D4",
+    "titulo": "Chontaduro",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-D5",
+    "titulo": "Naidí",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-D6",
+    "titulo": "Palma de vino",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-E1",
+    "titulo": "Palma de cera del Quindío",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PAL-E2",
+    "titulo": "Cocotero",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "PAL-E3",
+    "titulo": "Palma moriche",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "PAL-E4",
+    "titulo": "Chontaduro",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-E5",
+    "titulo": "Naidí",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "PAL-E6",
+    "titulo": "Palma de vino",
+    "coleccion": "Palmas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-A1",
+    "titulo": "Ceiba",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-A2",
+    "titulo": "Samán",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "ARB-A3",
+    "titulo": "Guayacán amarillo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "ARB-A4",
+    "titulo": "Mangle rojo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-A5",
+    "titulo": "Ceiba bonga",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-A6",
+    "titulo": "Roble andino",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "ARB-B1",
+    "titulo": "Ceiba",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-B2",
+    "titulo": "Samán",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "ARB-B3",
+    "titulo": "Guayacán amarillo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "ARB-B4",
+    "titulo": "Mangle rojo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-B5",
+    "titulo": "Ceiba bonga",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-B6",
+    "titulo": "Roble andino",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "ARB-C1",
+    "titulo": "Ceiba",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-C2",
+    "titulo": "Samán",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "ARB-C3",
+    "titulo": "Guayacán amarillo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "ARB-C4",
+    "titulo": "Mangle rojo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-C5",
+    "titulo": "Ceiba bonga",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-C6",
+    "titulo": "Roble andino",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "ARB-D1",
+    "titulo": "Ceiba",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-D2",
+    "titulo": "Samán",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "ARB-D3",
+    "titulo": "Guayacán amarillo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "ARB-D4",
+    "titulo": "Mangle rojo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-D5",
+    "titulo": "Ceiba bonga",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-D6",
+    "titulo": "Roble andino",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "ARB-E1",
+    "titulo": "Ceiba",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-E2",
+    "titulo": "Samán",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Valle del Cauca",
+    "departamento": null,
+    "destinos": [
+      "valle-del-cauca"
+    ]
+  },
+  {
+    "codigo": "ARB-E3",
+    "titulo": "Guayacán amarillo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "ARB-E4",
+    "titulo": "Mangle rojo",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-E5",
+    "titulo": "Ceiba bonga",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Caribe",
+    "departamento": null,
+    "destinos": [
+      "caribe"
+    ]
+  },
+  {
+    "codigo": "ARB-E6",
+    "titulo": "Roble andino",
+    "coleccion": "Árboles emblemáticos",
+    "estilo": "E",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "MAP-A1",
+    "titulo": "Morpho azul",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-A2",
+    "titulo": "Mariposa 88",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-A3",
+    "titulo": "Mariposa cristal",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-A4",
+    "titulo": "Mariposa búho",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-A5",
+    "titulo": "Mariposa heliconia",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-A6",
+    "titulo": "Cola de golondrina",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-B1",
+    "titulo": "Morpho azul",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-B2",
+    "titulo": "Mariposa 88",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-B3",
+    "titulo": "Mariposa cristal",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-B4",
+    "titulo": "Mariposa búho",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-B5",
+    "titulo": "Mariposa heliconia",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-B6",
+    "titulo": "Cola de golondrina",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-C1",
+    "titulo": "Morpho azul",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-C2",
+    "titulo": "Mariposa 88",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-C3",
+    "titulo": "Mariposa cristal",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-C4",
+    "titulo": "Mariposa búho",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-C5",
+    "titulo": "Mariposa heliconia",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-C6",
+    "titulo": "Cola de golondrina",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-D1",
+    "titulo": "Morpho azul",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-D2",
+    "titulo": "Mariposa 88",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-D3",
+    "titulo": "Mariposa cristal",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-D4",
+    "titulo": "Mariposa búho",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-D5",
+    "titulo": "Mariposa heliconia",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-D6",
+    "titulo": "Cola de golondrina",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-E1",
+    "titulo": "Morpho azul",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-E2",
+    "titulo": "Mariposa 88",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-E3",
+    "titulo": "Mariposa cristal",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-E4",
+    "titulo": "Mariposa búho",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-E5",
+    "titulo": "Mariposa heliconia",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAP-E6",
+    "titulo": "Cola de golondrina",
+    "coleccion": "Mariposas de Colombia",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-A1",
+    "titulo": "Mango",
+    "coleccion": "Frutas tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-A2",
+    "titulo": "Guanábana",
+    "coleccion": "Frutas tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-A3",
+    "titulo": "Pitahaya amarilla",
+    "coleccion": "Frutas tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-A4",
+    "titulo": "Lulo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-A5",
+    "titulo": "Maracuyá",
+    "coleccion": "Frutas tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-A6",
+    "titulo": "Mamoncillo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-B1",
+    "titulo": "Mango",
+    "coleccion": "Frutas tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-B2",
+    "titulo": "Guanábana",
+    "coleccion": "Frutas tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-B3",
+    "titulo": "Pitahaya amarilla",
+    "coleccion": "Frutas tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-B4",
+    "titulo": "Lulo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-B5",
+    "titulo": "Maracuyá",
+    "coleccion": "Frutas tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-B6",
+    "titulo": "Mamoncillo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-C1",
+    "titulo": "Mango",
+    "coleccion": "Frutas tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-C2",
+    "titulo": "Guanábana",
+    "coleccion": "Frutas tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-C3",
+    "titulo": "Pitahaya amarilla",
+    "coleccion": "Frutas tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-C4",
+    "titulo": "Lulo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-C5",
+    "titulo": "Maracuyá",
+    "coleccion": "Frutas tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-C6",
+    "titulo": "Mamoncillo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-D1",
+    "titulo": "Mango",
+    "coleccion": "Frutas tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-D2",
+    "titulo": "Guanábana",
+    "coleccion": "Frutas tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-D3",
+    "titulo": "Pitahaya amarilla",
+    "coleccion": "Frutas tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-D4",
+    "titulo": "Lulo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-D5",
+    "titulo": "Maracuyá",
+    "coleccion": "Frutas tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-D6",
+    "titulo": "Mamoncillo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "D",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-E1",
+    "titulo": "Mango",
+    "coleccion": "Frutas tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-E2",
+    "titulo": "Guanábana",
+    "coleccion": "Frutas tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-E3",
+    "titulo": "Pitahaya amarilla",
+    "coleccion": "Frutas tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-E4",
+    "titulo": "Lulo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-E5",
+    "titulo": "Maracuyá",
+    "coleccion": "Frutas tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "FRU-E6",
+    "titulo": "Mamoncillo",
+    "coleccion": "Frutas tropicales",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-A1",
+    "titulo": "Rama de cafeto",
+    "coleccion": "Café y cacao",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-A2",
+    "titulo": "Secado del café",
+    "coleccion": "Café y cacao",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-A3",
+    "titulo": "Tostión del café",
+    "coleccion": "Café y cacao",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-A4",
+    "titulo": "Taza de tinto",
+    "coleccion": "Café y cacao",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-A5",
+    "titulo": "Mazorca de cacao",
+    "coleccion": "Café y cacao",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-A6",
+    "titulo": "Chocolate con molinillo",
+    "coleccion": "Café y cacao",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-B1",
+    "titulo": "Rama de cafeto",
+    "coleccion": "Café y cacao",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-B2",
+    "titulo": "Secado del café",
+    "coleccion": "Café y cacao",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-B3",
+    "titulo": "Tostión del café",
+    "coleccion": "Café y cacao",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-B4",
+    "titulo": "Taza de tinto",
+    "coleccion": "Café y cacao",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-B5",
+    "titulo": "Mazorca de cacao",
+    "coleccion": "Café y cacao",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-B6",
+    "titulo": "Chocolate con molinillo",
+    "coleccion": "Café y cacao",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-C1",
+    "titulo": "Rama de cafeto",
+    "coleccion": "Café y cacao",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-C2",
+    "titulo": "Secado del café",
+    "coleccion": "Café y cacao",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-C3",
+    "titulo": "Tostión del café",
+    "coleccion": "Café y cacao",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-C4",
+    "titulo": "Taza de tinto",
+    "coleccion": "Café y cacao",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-C5",
+    "titulo": "Mazorca de cacao",
+    "coleccion": "Café y cacao",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-C6",
+    "titulo": "Chocolate con molinillo",
+    "coleccion": "Café y cacao",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-D1",
+    "titulo": "Rama de cafeto",
+    "coleccion": "Café y cacao",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-D2",
+    "titulo": "Secado del café",
+    "coleccion": "Café y cacao",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-D3",
+    "titulo": "Tostión del café",
+    "coleccion": "Café y cacao",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-D4",
+    "titulo": "Taza de tinto",
+    "coleccion": "Café y cacao",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-D5",
+    "titulo": "Mazorca de cacao",
+    "coleccion": "Café y cacao",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-D6",
+    "titulo": "Chocolate con molinillo",
+    "coleccion": "Café y cacao",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-E1",
+    "titulo": "Rama de cafeto",
+    "coleccion": "Café y cacao",
+    "estilo": "E",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-E2",
+    "titulo": "Secado del café",
+    "coleccion": "Café y cacao",
+    "estilo": "E",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "CAC-E3",
+    "titulo": "Tostión del café",
+    "coleccion": "Café y cacao",
+    "estilo": "E",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-E4",
+    "titulo": "Taza de tinto",
+    "coleccion": "Café y cacao",
+    "estilo": "E",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-E5",
+    "titulo": "Mazorca de cacao",
+    "coleccion": "Café y cacao",
+    "estilo": "E",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "CAC-E6",
+    "titulo": "Chocolate con molinillo",
+    "coleccion": "Café y cacao",
+    "estilo": "E",
+    "estiloNombre": "Lámina botánica",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
   }
 ]

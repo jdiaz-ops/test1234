@@ -246,3 +246,53 @@ describe("colecciones 26 a 33: religiosas (VIS, SAT, SAC, SAM, SAO, FNV, FOB, FP
     expect(await prisma.productDestination.count({ where: { brandId, slug: "cartagena" } })).toBe(40); // 8 diseños × 5 estilos
   }, 120_000);
 });
+
+const naturaleza = ["AVK", "FLO", "FLT", "FLE", "CFL", "PAL", "ARB", "MAP", "FRU", "CAC"].map((p) => NEW_COLLECTIONS.find((c) => c.prefix === p)!);
+const ESTILOS_NAT = {
+  AVK: ["Lámina de naturalista", "Papel recortado"], FLO: ["Lámina botánica", "Papel recortado"], FLT: ["Lámina botánica", "Papel recortado"], FLE: ["Lámina botánica", "Papel recortado"],
+  CFL: ["Lámina de naturalista", "Papel recortado"], PAL: ["Grabado antiguo", "Papel recortado"], ARB: ["Lámina botánica", "Retablo popular"], MAP: ["Lámina de naturalista", "Papel recortado"],
+  FRU: ["Lámina botánica", "Papel recortado"], CAC: ["Grabado antiguo", "Lámina botánica"],
+} as Record<string, string[]>;
+
+describe("colecciones 37 a 46: naturaleza", () => {
+  it("numeración, nombres, estilos D/E y fotos de cada una", () => {
+    expect(naturaleza.map((c) => c.name)).toEqual(["Aves del Caribe", "Orquídeas de Colombia", "Flores tropicales", "Flores de exportación y silleta", "Colibrí y su flor", "Palmas de Colombia", "Árboles emblemáticos", "Mariposas de Colombia", "Frutas tropicales", "Café y cacao"]);
+    for (const c of naturaleza) {
+      const [d, e] = ESTILOS_NAT[c.prefix];
+      expect(c.group).toBe("Naturaleza");
+      expect(stylesOf(c).map((s) => s.name)).toEqual(["Óleo", "Serigrafía", "Minimal de línea", d, e]);
+      expect(c.designs).toHaveLength(6);
+      expect(Object.keys(c.photos!)).toHaveLength(30);
+      expect(c.photos!.A1).toHaveLength(6);
+      expect(JSON.stringify(c.photos)).not.toMatch(/Regalo/);
+      expect(c.listingPhotos!["E-KIT"]).toHaveLength(11);
+      expect(decodeURIComponent(c.listingPhotos!["D-P36"][0])).toContain(`${c.prefix}-D Surtido ${d}/${c.prefix}-D-S36 Surtido Starter 36 postales.jpg`);
+      const publico = { n: c.name, d: c.description, ds: c.designs, nt: c.designNotes, sl: c.styleLooks };
+      expect(JSON.stringify(publico)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer|mini p|acuarela|gouache|linograbado/i);
+    }
+    expect(naturaleza[1].designs[0]).toBe("Flor de mayo");
+    expect(naturaleza[1].designNotes![0]).toBe("Cattleya trianae.");
+  });
+
+  it.skipIf(!hasDb)("publican 10 × (30 postales + 5 series + 5 surtidos), en Temas → Naturaleza", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    for (const c of naturaleza) expect((await publishCollectionSpec(brandId, c)).products).toBe(40);
+    const productos = await prisma.product.findMany({ where: { brandId, externalId: { in: naturaleza.flatMap((c) => [`lpv-${c.prefix}-A1`, `lpv-${c.prefix}-E6`, `lpv-${c.prefix}-C-KIT`, `lpv-${c.prefix}-C-PACK`]) } } });
+    expect(productos).toHaveLength(40);
+    const visible = JSON.stringify(productos.map((p) => [p.name, p.description, p.attributes, p.slug]));
+    expect(visible).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|ilustr|curada|exclusiva|premium|influencer|acuarela|gouache|linograbado/i);
+    const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
+    expect(temas.children.find((n) => n.label === "Naturaleza")!.children.map((n) => n.label).sort()).toEqual(naturaleza.map((c) => c.name).sort());
+    const attr = async (code: string) => (await prisma.product.findFirstOrThrow({ where: { brandId, externalId: `lpv-${code}` } })).attributes;
+    expect(await attr("FLO-C5")).toMatchObject({ Destino: "San Andrés" });
+    expect(await attr("PAL-A2")).toMatchObject({ Destino: "Caribe" });
+    expect(await attr("ARB-B6")).toMatchObject({ Departamento: "Boyacá" });
+    expect(await attr("FRU-D1")).toMatchObject({ Destino: "Colombia" });
+    expect(await attr("CAC-E2")).toMatchObject({ Destino: "Eje Cafetero" });
+  }, 180_000);
+});
+

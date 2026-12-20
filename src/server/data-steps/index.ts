@@ -46,6 +46,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
         if (result.saved === 0 && result.failed.length === 0) return "later";
       }
@@ -123,6 +124,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) {
           photosDone = skip.length === 0;
           break;
@@ -148,6 +150,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) {
           photosDone = skip.length === 0;
           break;
@@ -173,6 +176,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) {
           photosDone = skip.length === 0;
           break;
@@ -217,6 +221,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) {
           photosDone = skip.length === 0;
           break;
@@ -285,6 +290,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) {
           photosDone = skip.length === 0;
           break;
@@ -320,6 +326,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) {
           done = skip.length === 0;
           break;
@@ -385,6 +392,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) {
           done = skip.length === 0;
           break;
@@ -472,6 +480,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) {
           done = skip.length === 0;
           break;
@@ -506,6 +515,7 @@ export const DATA_STEPS: DataStep[] = [
       while (Date.now() < deadline) {
         const result = await importLaPalmeraPhotos(brandId, { skip, limit: 12, concurrency: 4 });
         skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
         if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
         if (result.saved === 0 && result.failed.length === 0) return "later";
       }
@@ -551,6 +561,7 @@ export const DATA_STEPS: DataStep[] = [
           // 12 fotos por vuelta, 4 a la vez: una colección trae cientos y el copiado debe terminar en el mismo despliegue.
           const result = await importLaPalmeraPhotos(brandId, { skip, limit: 12, concurrency: 4 });
           skip.push(...result.failed);
+        if (result.storageDown) return "later"; // el almacenamiento de fotos no responde: se reintenta en otra corrida
           if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
           if (result.saved === 0 && result.failed.length === 0) return "later";
         }

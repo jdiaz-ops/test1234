@@ -89,7 +89,7 @@ export async function importLaPalmeraPhotos(brandId: string, options: { skip?: s
 
   // 4) Copiar unas pocas fotos a Marcolini.
   const result = await rehostImages(brandId, { limit: options.limit ?? 4, skip: options.skip, concurrency: options.concurrency });
-  return { saved: result.saved.length, failed: result.failed.map((f) => f.url), remaining: result.remaining };
+  return { saved: result.saved.length, failed: result.failed.map((f) => f.url), remaining: result.remaining, storageDown: Boolean(result.storageDown) };
 }
 
 /// Publica las postales, el kit y los packs: los pone Activos con esa
