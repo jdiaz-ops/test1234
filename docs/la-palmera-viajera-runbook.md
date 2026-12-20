@@ -205,3 +205,7 @@ Se quitó de la tienda con todas sus formas (postales sueltas, series de 6 y sur
 ## Copiado de fotos a R2: fotos que se quedaban atrás (2026-12-20)
 
 El copiado (`rehostImages`) solo miraba las primeras 2000 fotos de productos; con miles de fotos propias, las que faltaban (GitHub y Drive: las de Drive salen rotas en el navegador) quedaban fuera y los pasos se daban por terminados. Ahora la consulta excluye las que ya son nuestras (`ownHosts()`) y el paso `038-copiar-fotos-pendientes-a-r2` copia todas las que falten. Para revisar el estado: workflow «Diagnóstico de portada» sobre `catalogo-meta.xml` (líneas `IMG|…` con el estado de cada foto de las series de Santa Marta y de las que no están en R2).
+
+## Tarjetas de colección: marco alargado (2026-12-20)
+
+Las postales se ven en un marco 2:3 que las llena sin franjas (`shape: "postal"`); las series y los surtidos (`Tipo` = «Serie» o «Mayoristas») son tarjetas de ancho completo en celular (`col-span-2 sm:col-span-1`) con la foto 4:5, para destacarlos (son los de mayor compra). La primera foto llena el marco; las demás del carrusel se ven completas. Ver `cardShapeOf` en `product-card.tsx` y `CardPhoto` (`frame`/`fit`).

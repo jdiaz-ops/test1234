@@ -38,6 +38,7 @@ export function CardMedia({
   alt,
   sizes,
   cart,
+  shape,
   children,
 }: {
   productId: string;
@@ -47,6 +48,8 @@ export function CardMedia({
   sizes: string;
   /// Para poner «Agregar al carrito» dentro del visor de zoom.
   cart?: ViewerProduct;
+  /// Forma de la foto: postal (2:3 llena el marco) o serie/surtido (4:5, tarjeta ancha).
+  shape?: "postal" | "listing";
   /// Etiquetas sobre la foto (oferta, agotado).
   children?: ReactNode;
 }) {
@@ -96,7 +99,12 @@ export function CardMedia({
           if (swiped.current) e.preventDefault();
         }}
       >
-        <CardPhoto src={current} alt={alt} sizes={sizes} />
+        <CardPhoto
+          src={current}
+          alt={alt}
+          sizes={shape === "listing" ? "(min-width: 1024px) 400px, 100vw" : sizes}
+          {...(shape ? { frame: shape === "postal" ? "tall" : "portrait", fit: index === 0 ? "cover" : "contain" } : {})}
+        />
         {children}
       </Link>
       {src && (
