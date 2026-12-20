@@ -412,7 +412,7 @@ export async function orderCollection(brandId: string, slug: string) {
   const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: collection.id }, select: { productId: true, product: { select: { externalId: true } } } });
   const letters = STYLES.map((s) => s.letter as string);
   // Orden de las colecciones (el del plan); las demás, al final.
-  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ", "VIR", "AVE", "AVC", "FAN", "FAG", "FAR", "VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB", "FPP", "AVK", "FLO", "FLT", "FLE", "CFL", "PAL", "ARB", "MAP", "FRU", "CAC"];
+  const PLAN = ["SMC", "TYE", "MIS", "SMH", "TYX", "SNA", "SMP", "CSI", "SMU", "TYS", "CSJ", "VIR", "AVE", "AVC", "FAN", "FAG", "FAR", "VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB", "AVK", "FLO", "FLT", "FLE", "CFL", "PAL", "ARB", "MAP", "FRU", "CAC"];
   const planIndex = (prefix: string) => (PLAN.includes(prefix) ? PLAN.indexOf(prefix) : PLAN.length);
   const rank = (externalId: string | null): number[] => {
     const kit = /^lpv-([A-Z]{2,4})-([A-E])-KIT$/.exec(externalId ?? "");

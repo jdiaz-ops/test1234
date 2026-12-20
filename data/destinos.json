@@ -146,9 +146,6 @@
     "VIS-4": [
       "cartagena"
     ],
-    "FPP-4": [
-      "cartagena"
-    ],
     "SAT-6": [
       "santa-marta"
     ],
@@ -179,9 +176,6 @@
     "SAT-4": [
       "boyaca"
     ],
-    "FPP-5": [
-      "boyaca"
-    ],
     "SAO-1": [
       "bogota"
     ],
@@ -206,9 +200,6 @@
     "SAT-5": [
       "bogota"
     ],
-    "FPP-3": [
-      "bogota"
-    ],
     "SAT-1": [
       "zipaquira",
       "cundinamarca"
@@ -219,9 +210,6 @@
     "SAT-3": [
       "popayan"
     ],
-    "FPP-1": [
-      "buga"
-    ],
     "VIS-1": [
       "santander"
     ],
@@ -230,9 +218,6 @@
     ],
     "VIS-5": [
       "atlantico"
-    ],
-    "FPP-2": [
-      "tolima"
     ],
     "FNV-1": [
       "colombia"
@@ -451,8 +436,6 @@
       "colombia"
     ]
   },
-  "sinDestino": [
-    "FPP-6"
-  ],
+  "sinDestino": [],
   "minimoPostalesParaPagina": 2
 }

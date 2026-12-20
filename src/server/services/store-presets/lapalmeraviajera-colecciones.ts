@@ -246,12 +246,6 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
       designs: ["Rosario y escapulario", "Ex-votos y milagritos", "Veladoras", "Medalla milagrosa", "Estampas y novenas", "Altar doméstico"],
       designNotes: [],
     },
-    {
-      prefix: "FPP", name: "Fiestas y peregrinaciones", slug: "fiestas-y-peregrinaciones", d: "Cartel de fiesta antiguo", e: "Retablo popular",
-      description: "Seis fiestas y peregrinaciones de Colombia, de la romería a Buga a las alfombras de Corpus Christi, en cinco estilos.",
-      designs: ["Romería a Buga", "Fiestas de San Pedro", "Fiesta del Divino Niño", "Virgen del Carmen", "Virgen de Chiquinquirá", "Corpus Christi"],
-      designNotes: ["", "Se celebra en El Espinal.", "Se celebra en Bogotá.", "Se celebra en Cartagena.", "", "Con alfombras de flores."],
-    },
   ].map((c): CollectionSpec => {
     // Colecciones 26 a 33 (religiosas, 2026-12-20): mismos A Óleo, B Serigrafía y C Minimal; D y E cambian por colección.
     const folders = { ...BIRD_STYLE_FOLDER, D: c.d, E: c.e };

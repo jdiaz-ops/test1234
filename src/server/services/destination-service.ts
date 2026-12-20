@@ -106,3 +106,13 @@ export async function ensureDestinationMenu(brandId: string): Promise<number> {
   await add("Ver todos los destinos", "/destinos");
   return created;
 }
+
+/// Quita del menú los destinos que ya no tienen página (por ejemplo, si se
+/// retiró la colección que los hacía llegar a 2 postales). Deja «Ver todos los destinos».
+export async function pruneDestinationMenu(brandId: string): Promise<number> {
+  const items = await prisma.storefrontMenuItem.findMany({ where: { brandId, url: { startsWith: "/destinos/" } }, select: { id: true, url: true } });
+  const stale = items.filter((i) => !DESTINOS_CON_PAGINA.has(i.url.slice("/destinos/".length)));
+  if (stale.length === 0) return 0;
+  await prisma.storefrontMenuItem.deleteMany({ where: { id: { in: stale.map((i) => i.id) } } });
+  return stale.length;
+}

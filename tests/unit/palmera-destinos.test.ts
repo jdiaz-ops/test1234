@@ -8,19 +8,19 @@ describe("destinos de las postales", () => {
   it("el archivo data/postales.json está al día con el catálogo y el mapa de destinos", () => {
     const guardado = JSON.parse(readFileSync("data/postales.json", "utf8"));
     expect(guardado).toEqual(JSON.parse(JSON.stringify(construirPostales())));
-    expect(guardado).toHaveLength(738);
-    expect(new Set(guardado.map((p: { codigo: string }) => p.codigo)).size).toBe(738); // una entrada por postal
+    expect(guardado).toHaveLength(708);
+    expect(new Set(guardado.map((p: { codigo: string }) => p.codigo)).size).toBe(708); // una entrada por postal
   });
 
   it("la lista vigente: Cartagena, Santa Marta junto a SMC, Mompox, Tunja, Boyacá, Bogotá y Cundinamarca", () => {
-    expect(["SAC-1", "SAC-6", "VIS-4", "FPP-4"].map((c) => destinosDeDiseno(c.split("-")[0], Number(c.split("-")[1])))).toEqual([["cartagena"], ["cartagena"], ["cartagena"], ["cartagena"]]);
+    expect(["SAC-1", "SAC-6", "VIS-4"].map((c) => destinosDeDiseno(c.split("-")[0], Number(c.split("-")[1])))).toEqual([["cartagena"], ["cartagena"], ["cartagena"]]);
     expect(destinosDeDiseno("SMC", 3)).toEqual(["santa-marta"]);
     expect(destinosDeDiseno("SAT", 6)).toEqual(["santa-marta"]);
     expect(destinosDeDiseno("SAM", 2)).toEqual(["mompox"]);
     expect(destinosDeDiseno("SAM", 4)).toEqual(["tunja", "boyaca"]);
     expect(destinosDeDiseno("VIS", 3)).toEqual(["tunja", "boyaca"]);
     expect(destinosDeDiseno("SAM", 6)).toEqual(["boyaca"]);
-    expect(destinosDeDiseno("FPP", 3)).toEqual(["bogota"]);
+    expect(destinosDeDiseno("FPP", 3)).toEqual([]); // Fiestas y peregrinaciones se retiró
     expect(destinosDeDiseno("SAT", 1)).toEqual(["zipaquira", "cundinamarca"]);
     expect(destinosDeDiseno("VIS", 6)).toEqual(["cundinamarca"]);
   });
@@ -29,7 +29,8 @@ describe("destinos de las postales", () => {
     const codes = Object.keys(data.porDiseno);
     expect(codes.some((c) => /^(SAB|CRI|FSS)-/.test(c))).toBe(false);
     for (const sin of SIN_DESTINO) expect(codes).not.toContain(sin);
-    expect([...SIN_DESTINO]).toEqual(["FPP-6"]);
+    expect([...SIN_DESTINO]).toEqual([]);
+    expect(codes.some((c) => c.startsWith("FPP-"))).toBe(false);
     for (const slugs of Object.values(data.porDiseno)) for (const s of slugs) expect(DESTINOS[s]).toBeDefined();
     expect(destinosDeDiseno("FNV", 3)).toEqual(["colombia"]);
     expect(destinosDeDiseno("FOB", 6)).toEqual(["colombia"]);

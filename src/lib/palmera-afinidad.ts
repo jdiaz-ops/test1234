@@ -14,7 +14,7 @@ export const AFINIDAD: Record<string, string[]> = {
   aves: ["AVE", "AVC", "AVK"],
   fauna: ["FAN", "FAG", "FAR", "MAP"],
   plantas: ["PAL", "ARB", "FRU", "CAC"],
-  religiosas: ["VIR", "VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB", "FPP"],
+  religiosas: ["VIR", "VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB"],
   destinos: ["SMC"],
 };
 

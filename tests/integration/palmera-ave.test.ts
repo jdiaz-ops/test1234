@@ -191,16 +191,18 @@ describe("colecciones 23, 24 y 25: animales de Colombia (FAN, FAG, FAR)", () => 
   });
 });
 
-const religiosas = ["VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB", "FPP"].map((p) => NEW_COLLECTIONS.find((c) => c.prefix === p)!);
+const religiosas = ["VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB"].map((p) => NEW_COLLECTIONS.find((c) => c.prefix === p)!);
 const ESTILOS_DE = {
   VIS: ["Vitral", "Retablo popular"], SAT: ["Papel recortado", "Lámina de museo"], SAC: ["Grabado antiguo", "Papel recortado"], SAM: ["Grabado antiguo", "Estampita antigua"],
-  SAO: ["Grabado antiguo", "Cartel de fiesta antiguo"], FNV: ["Papel recortado", "Cartel de fiesta antiguo"], FOB: ["Lámina de museo", "Estampita antigua"], FPP: ["Cartel de fiesta antiguo", "Retablo popular"],
+  SAO: ["Grabado antiguo", "Cartel de fiesta antiguo"], FNV: ["Papel recortado", "Cartel de fiesta antiguo"], FOB: ["Lámina de museo", "Estampita antigua"],
 } as Record<string, string[]>;
 
-describe("colecciones 26 a 33: religiosas (VIS, SAT, SAC, SAM, SAO, FNV, FOB, FPP)", () => {
+describe("colecciones 26 a 32: religiosas (VIS, SAT, SAC, SAM, SAO, FNV, FOB)", () => {
   it("cada una trae sus 5 estilos (D y E propios), 6 diseños y las fotos de su carpeta", () => {
-    expect(religiosas.map((c) => c.prefix)).toEqual(["VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB", "FPP"]);
-    expect(religiosas.map((c) => c.name)).toEqual(["Vírgenes de Colombia II", "Santuarios e iglesias I", "Iglesias de Cartagena", "Mompox, Tunja y Boyacá", "Templos de Bogotá", "Navidad", "Objetos de devoción", "Fiestas y peregrinaciones"]);
+    expect(religiosas.map((c) => c.prefix)).toEqual(["VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB"]);
+    // Fiestas y peregrinaciones (FPP) se retiró de la tienda.
+    expect(NEW_COLLECTIONS.find((c) => c.prefix === "FPP")).toBeUndefined();
+    expect(religiosas.map((c) => c.name)).toEqual(["Vírgenes de Colombia II", "Santuarios e iglesias I", "Iglesias de Cartagena", "Mompox, Tunja y Boyacá", "Templos de Bogotá", "Navidad", "Objetos de devoción"]);
     for (const c of religiosas) {
       const [d, e] = ESTILOS_DE[c.prefix];
       expect(stylesOf(c).map((s) => s.name)).toEqual(["Óleo", "Serigrafía", "Minimal de línea", d, e]);
@@ -218,7 +220,7 @@ describe("colecciones 26 a 33: religiosas (VIS, SAT, SAC, SAM, SAO, FNV, FOB, FP
     }
   });
 
-  it.skipIf(!hasDb)("publican 8 × (30 postales + 5 series + 5 surtidos), en Temas → Religiosas y con sus destinos", async () => {
+  it.skipIf(!hasDb)("publican 7 × (30 postales + 5 series + 5 surtidos), en Temas → Religiosas y con sus destinos", async () => {
     await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
     const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
     const brandId = user.brandProfile!.id;
@@ -245,9 +247,8 @@ describe("colecciones 26 a 33: religiosas (VIS, SAT, SAC, SAM, SAO, FNV, FOB, FP
     expect(await attr("SAC-A1")).toMatchObject({ Destino: "Cartagena" });
     expect(await attr("SAO-E6")).toMatchObject({ Destino: "Bogotá" });
     expect(await attr("FNV-C2")).toMatchObject({ Destino: "Colombia" });
-    expect(await attr("FPP-A6")).not.toHaveProperty("Destino");
     expect(await prisma.productDestination.count({ where: { brandId, slug: "colombia" } })).toBe(60);
-    expect(await prisma.productDestination.count({ where: { brandId, slug: "cartagena" } })).toBe(40); // 8 diseños × 5 estilos
+    expect(await prisma.productDestination.count({ where: { brandId, slug: "cartagena" } })).toBe(35); // 7 diseños × 5 estilos
   }, 120_000);
 });
 

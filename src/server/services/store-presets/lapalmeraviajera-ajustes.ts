@@ -727,3 +727,26 @@ export async function applyPalmeraSinParedEnOtrosEstilos(brandId: string, prefix
   }
   return removed;
 }
+
+/// 2026-12-20: se retira una colección completa de la tienda (pedido: Fiestas y
+/// peregrinaciones, FPP): sus postales sueltas, series y surtidos, la colección y
+/// su lugar en el menú. Un producto que ya tuvo pedidos no se borra: queda oculto
+/// (borrador y sin venta) para no perder el historial. No se repite.
+export async function applyPalmeraQuitarColeccion(brandId: string, prefix: string, slug: string) {
+  const products = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: `lpv-${prefix}-` } }, select: { id: true, sku: true } });
+  let deleted = 0;
+  let hidden = 0;
+  for (const product of products) {
+    if ((await prisma.storeOrderItem.count({ where: { productId: product.id } })) === 0) {
+      await prisma.product.delete({ where: { id: product.id } });
+      deleted++;
+    } else {
+      await prisma.product.update({ where: { id: product.id }, data: { status: "DRAFT", available: false, sku: product.sku?.endsWith("-retirado") ? product.sku : `${product.sku ?? product.id}-retirado` } });
+      hidden++;
+    }
+  }
+  const collection = await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug } }, select: { id: true } });
+  if (collection) await prisma.brandCollection.delete({ where: { id: collection.id } });
+  const menu = await prisma.storefrontMenuItem.deleteMany({ where: { brandId, url: `/coleccion/${slug}` } });
+  return { deleted, hidden, collection: collection ? 1 : 0, menu: menu.count };
+}

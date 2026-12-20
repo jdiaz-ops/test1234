@@ -155,3 +155,38 @@ describe("pared de postales solo en Óleo", () => {
     expect(variants.every((v) => v.images.length === 9 && !v.images.includes("PARED"))).toBe(true);
   }, 60_000);
 });
+
+describe("retirar una colección de la tienda", () => {
+  it.skipIf(!hasDb)("borra postales, series, surtidos, colección y menú; oculta lo que tuvo pedidos; limpia destinos sin página y no se repite", async () => {
+    const { applyPalmeraQuitarColeccion } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    const { pruneDestinationMenu } = await import("@/server/services/destination-service");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    const flo = NEW_COLLECTIONS.find((c) => c.prefix === "FLO")!;
+    await publishCollectionSpec(brandId, flo);
+    await prisma.product.updateMany({ where: { brandId, externalId: { startsWith: "lpv-FLO-" } }, data: { status: "ACTIVE", available: true } });
+    // Una postal ya vendida: se oculta en vez de borrarse.
+    const vendida = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-A1" } });
+    const order = await prisma.storeOrder.create({ data: { brandId, reference: `ret_${Date.now()}`, buyerName: "Ana", buyerEmail: "ana@correo.com", buyerPhone: "3000000000", subtotalCents: 600000, totalCents: 600000, paymentMode: "TEST", status: "PAID" } });
+    await prisma.storeOrderItem.create({ data: { orderId: order.id, productId: vendida.id, name: vendida.name, unitPriceCents: 600000, quantity: 1 } });
+    // Un destino que ya no tiene página queda en el menú: se limpia.
+    const { createStorefrontMenuItem } = await import("@/server/services/store-page-service");
+    const root = (await prisma.storefrontMenuItem.findFirst({ where: { brandId, label: "Destinos", parentId: null } })) ?? (await createStorefrontMenuItem(brandId, { label: "Destinos", url: "#", parentId: null }));
+    await createStorefrontMenuItem(brandId, { label: "Buga", url: "/destinos/buga", parentId: root.id });
+
+    const result = await applyPalmeraQuitarColeccion(brandId, "FLO", flo.slug);
+    expect(result).toMatchObject({ hidden: 1, collection: 1 });
+    expect(result.deleted).toBe(39);
+    expect(await prisma.product.count({ where: { brandId, externalId: { startsWith: "lpv-FLO-" } } })).toBe(1);
+    const hidden = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-A1" } });
+    expect([hidden.status, hidden.available, hidden.sku]).toEqual(["DRAFT", false, "FLO-A1-retirado"]);
+    expect(await prisma.brandCollection.count({ where: { brandId, slug: flo.slug } })).toBe(0);
+    expect(await prisma.storefrontMenuItem.count({ where: { brandId, url: `/coleccion/${flo.slug}` } })).toBe(0);
+    expect(await pruneDestinationMenu(brandId)).toBe(1);
+    expect(await prisma.storefrontMenuItem.count({ where: { brandId, url: "/destinos/buga" } })).toBe(0);
+    expect(await applyPalmeraQuitarColeccion(brandId, "FLO", flo.slug)).toMatchObject({ deleted: 0, hidden: 1, collection: 0, menu: 0 });
+  }, 90_000);
+});

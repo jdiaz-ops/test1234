@@ -182,3 +182,7 @@ pisar lo que la marca editó en su panel.
 - **Visor de fotos (`zoom-viewer.tsx`):** pantalla completa con pellizco, doble toque, arrastre, deslizar entre fotos, miniaturas y cierre deslizando hacia abajo. Lo usan la ficha de producto y las tarjetas.
 - **Tarjetas (`card-media.tsx`):** foto deslizable y botón de lupa para ver en grande sin entrar a la ficha. Las fotos extra se piden a `/api/tienda/{slug}/fotos?id=` la primera vez que se toca la tarjeta.
 - **Ficha:** cuadritos de estilo con precio y «Agotado», «Lo esencial», barra Detalles/Explorar/Opiniones, y «Completa tu serie» / «Combínala con otra serie» (sin descuento).
+
+## Colección retirada: Fiestas y peregrinaciones (FPP) (2026-12-20)
+
+Se quitó de la tienda con todas sus formas (postales sueltas, series de 6 y surtidos), su colección y su lugar en el menú. Quedó fuera del catálogo en código (`NEW_COLLECTIONS`), de `data/destinos.json` y de `data/postales.json` (708 postales) y de las familias de afinidad. El paso `037-quitar-fiestas-y-peregrinaciones` (`applyPalmeraQuitarColeccion`) la borra de producción al desplegar: borra lo que no tuvo pedidos y oculta lo que sí (borrador, sin venta, SKU «-retirado»), y `pruneDestinationMenu` quita del menú los destinos que se quedaron sin página. Las menciones a FPP de las secciones anteriores de este documento son históricas. Las fotos de `fotos-fpp/` en la rama de fotos ya no se usan.

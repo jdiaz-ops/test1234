@@ -191,7 +191,7 @@ export function ProductCard({
   return (
     <div className={`flex flex-col ${className}`}>
       <CardMedia productId={product.id} href={href} src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw" cart={product.type === "PHYSICAL" && product.slug ? { id: product.id, slug: product.slug, name: product.name, price: product.price, imageUrl: product.imageUrl, stock: product.stock, type: product.type, hasVariants: withVariants, priceFrom: product.priceFrom } : undefined}>
-        <DiscountBadge price={product.price} compareAtPrice={product.compareAtPrice} />
+        {/* Sin la burbuja «17% OFF» sobre la foto (pedido del 2026-12-20): el precio tachado ya muestra el ahorro. */}
         {!withVariants && product.stock != null && product.stock <= 0 && (
           // Agotado: el producto se sigue viendo (no se esconde), con la
           // etiqueta sobre la foto y el botón deshabilitado — como en
