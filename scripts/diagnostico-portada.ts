@@ -296,6 +296,27 @@ async function main() {
         const extra = (item.match(/<g:additional_image_link>/g) ?? []).length;
         console.log(`ITEM|${tag(item, "g:id")}|${tag(item, "g:title")}|${tag(item, "g:availability")}|${/vercel-storage/.test(image) ? "blob" : /\.r2\.dev/.test(image) ? "r2" : /githubusercontent/.test(image) ? "github" : /drive\.google/.test(image) ? "drive" : "externa"}|${extra}|${tag(item, "g:price")}`);
       }
+      // Fotos que no están en R2 (o que no responden): una línea por foto, para encontrar las rotas.
+      const hostOf = (u: string) => (/vercel-storage/.test(u) ? "blob" : /\.r2\.dev/.test(u) ? "r2" : /githubusercontent/.test(u) ? "github" : /drive\.google/.test(u) ? "drive" : "externa");
+      let checked = 0;
+      for (const item of items) {
+        const all = [tag(item, "g:image_link"), ...(item.match(/<g:additional_image_link>([\s\S]*?)<\/g:additional_image_link>/g) ?? []).map((m) => m.replace(/<\/?g:additional_image_link>/g, "").trim())].filter(Boolean);
+        const title = tag(item, "g:title");
+        const watch = /Santa Marta Cl/.test(title) && /Serie de 6/.test(title);
+        for (const [i, u] of all.entries()) {
+          const host = hostOf(u);
+          if (host === "r2" && !watch) continue;
+          if (checked++ > 400) break;
+          let status = "?";
+          try {
+            const r = await fetch(u, { method: "GET", headers: { Range: "bytes=0-64" }, signal: AbortSignal.timeout(8000) });
+            status = `${r.status} ${r.headers.get("content-type") ?? ""}`;
+          } catch (err) {
+            status = `error ${(err as Error).message}`;
+          }
+          console.log(`IMG|${title}|${i}|${host}|${status}|${u}`);
+        }
+      }
       console.log("---- fin ----");
       return;
     }
