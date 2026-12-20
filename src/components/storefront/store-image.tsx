@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "@/components/storefront/optimized-image";
 
 /// Foto de la vitrina servida en el tamaño justo para cada pantalla y en
 /// formato moderno (WebP), vía la optimización de imágenes de Next. Una
@@ -53,20 +53,5 @@ export function StoreImage({
       />
     );
   }
-  if (natural) {
-    // El ancho y alto son solo la proporción de reserva mientras carga;
-    // al cargar, la foto toma su proporción real (h-auto).
-    return (
-      <Image
-        src={src}
-        alt={alt}
-        width={2000}
-        height={1000}
-        sizes={sizes}
-        priority={priority}
-        className={`w-full h-auto block ${className ?? ""}`}
-      />
-    );
-  }
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={className} />;
+  return <OptimizedImage src={src} alt={alt} className={className} sizes={sizes} priority={priority} natural={natural} />;
 }
