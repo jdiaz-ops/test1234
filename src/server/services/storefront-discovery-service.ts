@@ -114,3 +114,33 @@ export async function getCompleteSet(brandId: string, productId: string, options
   const items = rows.filter((r) => r.slug).map((r) => ({ id: r.id, slug: r.slug!, name: r.name, shortName: shortName(r.name), imageUrl: r.imageUrl, price: Number(r.price), stock: r.stock }));
   return items.length === 2 ? { kind: ref.kind, items } : null;
 }
+
+/// Al final de cada colección (pedido del 2026-12-20): «También te puede gustar»
+/// (series de colecciones del mismo motivo) y «Explora otras temáticas» (colecciones
+/// de otros motivos), para que sigan explorando. No aplica a Mayoristas.
+export async function getCollectionRecommendations(brandId: string, collectionSlug: string, options?: StockOptions) {
+  if (collectionSlug === "mayoristas") return { similar: [], explore: [] as ExploreCollection[] };
+  const prefix = prefixBySlug.get(collectionSlug) ?? null;
+  const others = prefix ? prefixesDeAfinidad(prefix).filter((p) => p !== prefix) : [];
+  const rows =
+    prefix && others.length > 0
+      ? await prisma.product.findMany({
+          where: {
+            brandId,
+            manual: true,
+            status: "ACTIVE",
+            available: true,
+            ...NOT_WHOLESALE,
+            ...stockWhere(options),
+            AND: [{ OR: others.map((p) => ({ externalId: { startsWith: `lpv-${p}-` } })) }, { externalId: { endsWith: "-KIT" } }],
+          },
+          select: { ...cardProductSelect, externalId: true },
+          take: 300,
+        })
+      : [];
+  const similar = prefix ? rankRelated({ id: `col-${collectionSlug}`, externalId: `lpv-${prefix}-A-KIT` }, rows, 4) : [];
+  const collections = await getPublicBrandCollections(brandId, options);
+  const pool = collections.filter((c) => !NO_EXPLORAR.has(c.slug) && c.slug !== collectionSlug && c.imageUrl);
+  const explore = pickExplore(pool, (slug) => prefixBySlug.get(slug) ?? null, prefix ? afinidadDe(prefix) : null, `col-${collectionSlug}`, 8);
+  return { similar: similar.length >= 2 ? similar : [], explore };
+}

@@ -186,3 +186,9 @@ pisar lo que la marca editó en su panel.
 ## Colección retirada: Fiestas y peregrinaciones (FPP) (2026-12-20)
 
 Se quitó de la tienda con todas sus formas (postales sueltas, series de 6 y surtidos), su colección y su lugar en el menú. Quedó fuera del catálogo en código (`NEW_COLLECTIONS`), de `data/destinos.json` y de `data/postales.json` (708 postales) y de las familias de afinidad. El paso `037-quitar-fiestas-y-peregrinaciones` (`applyPalmeraQuitarColeccion`) la borra de producción al desplegar: borra lo que no tuvo pedidos y oculta lo que sí (borrador, sin venta, SKU «-retirado»), y `pruneDestinationMenu` quita del menú los destinos que se quedaron sin página. Las menciones a FPP de las secciones anteriores de este documento son históricas. Las fotos de `fotos-fpp/` en la rama de fotos ya no se usan.
+
+## Final de colección y visor (2026-12-20)
+
+- **Al final de cada colección:** «También te puede gustar» (series de otras colecciones del mismo motivo, `rankRelated`) y «Explora otras temáticas» (colecciones de otras familias). Mayoristas no lleva (`getCollectionRecommendations`).
+- **Tarjetas:** sin la burbuja «% OFF» sobre la foto; el precio tachado queda.
+- **Visor de zoom:** copia los colores de la tienda (el visor vive en el `<body>`, fuera de ellos) y el botón de agregar usa el color de botones de la marca, más grande y con sombra.

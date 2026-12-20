@@ -70,3 +70,21 @@ export function ExploreSurtidos({ products, basePath }: { products: Parameters<t
     </section>
   );
 }
+
+/// «También te puede gustar» al final de una colección: productos del mismo motivo.
+export function CollectionSimilar({ products, basePath }: { products: Parameters<typeof toCardProduct>[0][]; basePath: string }) {
+  if (products.length === 0) return null;
+  return (
+    <section className="max-w-[1600px] mx-auto px-4 sm:px-8 pb-12" aria-labelledby="coleccion-similares">
+      <h2 id="coleccion-similares" className="mb-1 font-display text-lg font-semibold text-brand-ink">
+        También te puede gustar
+      </h2>
+      <p className="mb-4 text-sm text-brand-ink-soft">Del mismo motivo, en otras colecciones.</p>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        {products.map((p) => (
+          <ProductCard key={p.id} product={toCardProduct(p)} basePath={basePath} />
+        ))}
+      </div>
+    </section>
+  );
+}

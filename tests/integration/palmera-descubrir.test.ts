@@ -7,7 +7,7 @@ import { applyPalmeraAjustes } from "@/server/services/store-presets/lapalmeravi
 import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 import { getSiblingProducts } from "@/server/services/product-sibling-service";
-import { getCompleteSet, getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
+import { getCollectionRecommendations, getCompleteSet, getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
 import { hasDb } from "./helpers";
 
 describe("afinidad de postales y series", () => {
@@ -93,6 +93,14 @@ describe("la ficha: otros estilos, similares y explorar", () => {
     expect(explore.map((c) => c.slug)).toEqual(expect.arrayContaining(["virgenes-de-colombia", "aves-de-la-sierra-nevada"]));
     expect(explore.some((c) => /flores|orquideas|colibri/.test(c.slug))).toBe(false);
     expect(explore.some((c) => c.slug === "todas-las-postales")).toBe(false);
+
+    // Al final de la colección de orquídeas: series de flores y otras temáticas; Mayoristas no lleva.
+    const rec = await getCollectionRecommendations(brandId, "orquideas-de-colombia");
+    expect(rec.similar).toHaveLength(4);
+    expect(rec.similar.every((r) => /^lpv-FLT-[A-E]-KIT$/.test(r.externalId!))).toBe(true);
+    expect(rec.explore.map((c) => c.slug)).toEqual(expect.arrayContaining(["virgenes-de-colombia", "aves-de-la-sierra-nevada"]));
+    expect(rec.explore.some((c) => /flores|orquideas|colibri/.test(c.slug))).toBe(false);
+    expect(await getCollectionRecommendations(brandId, "mayoristas")).toEqual({ similar: [], explore: [] });
 
     // Completa tu serie: 2 postales más del mismo estilo y colección; de una serie, 2 series parecidas.
     const set = (await getCompleteSet(brandId, postal.id))!;

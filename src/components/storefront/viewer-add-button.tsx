@@ -26,7 +26,7 @@ export function ViewerAddButton({ product, href, onClose, onChooseOption }: { pr
   const [added, setAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const soldOut = product.stock != null && product.stock <= 0;
-  const base = "block w-full px-4 py-3 text-center text-xs font-bold uppercase tracking-wide";
+  const base = "block w-full rounded-lg px-4 py-4 text-center text-sm font-bold uppercase tracking-wide shadow-lg ring-2 ring-white/40";
 
   if (soldOut) return <p className={`${base} bg-white/15 text-white/70`}>Agotado</p>;
 

@@ -9,6 +9,8 @@ import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu
 import { StoreHeader } from "@/components/storefront/store-header";
 import { SurtidoNiveles } from "@/components/storefront/surtido-niveles";
 import { CollectionBrowser } from "@/components/storefront/collection-browser";
+import { CollectionSimilar, ExploreThemes } from "@/components/storefront/explore-themes";
+import { getCollectionRecommendations } from "@/server/services/storefront-discovery-service";
 import { StoreCountdown } from "@/components/storefront/store-countdown";
 import { DEFAULT_COUNTDOWN_TEXT } from "@/lib/countdown";
 import { getStoreBasePath } from "@/lib/store-base-path";
@@ -60,9 +62,10 @@ export default async function StorefrontCollectionPage({
     notFound();
   }
 
-  const [menuItems, basePath] = await Promise.all([
+  const [menuItems, basePath, recommendations] = await Promise.all([
     listStorefrontMenuForShoppers(brand.id),
     getStoreBasePath(slug),
+    getCollectionRecommendations(brand.id, collection.slug, { showSoldOut: theme.productListing.showSoldOut }),
   ]);
 
   const products = collection.products.map((p) => p.product);
@@ -121,6 +124,8 @@ export default async function StorefrontCollectionPage({
           </>
         )}
       </div>
+      <CollectionSimilar products={recommendations.similar} basePath={basePath} />
+      <ExploreThemes collections={recommendations.explore} basePath={basePath} />
     </div>
   );
 }

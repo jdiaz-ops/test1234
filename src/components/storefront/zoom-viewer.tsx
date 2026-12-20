@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { clamp, clampPan, distance, DOUBLE_TAP_SCALE, MAX_SCALE, midpoint, MIN_SCALE, zoomAround } from "@/lib/zoom-math";
 
@@ -29,6 +29,19 @@ export function ZoomViewer({
 }) {
   const [view, setView] = useState<View>(FIT);
   const [touching, setTouching] = useState(false);
+  // El visor vive en el <body>, fuera de los colores de la tienda: se copian de donde se abrió.
+  const probe = useRef<HTMLSpanElement>(null);
+  const [brandVars, setBrandVars] = useState<CSSProperties>({});
+  useEffect(() => {
+    if (!probe.current) return;
+    const computed = getComputedStyle(probe.current);
+    const vars: Record<string, string> = {};
+    for (const name of ["--brand-button", "--brand-button-text", "--brand-accent", "--brand-bg", "--brand-ink"]) {
+      const value = computed.getPropertyValue(name).trim();
+      if (value) vars[name] = value;
+    }
+    setBrandVars(vars as CSSProperties);
+  }, []);
   const viewRef = useRef<View>(FIT);
   const stage = useRef<HTMLDivElement>(null);
   const img = useRef<HTMLImageElement>(null);
@@ -162,8 +175,11 @@ export function ZoomViewer({
 
   const zoomed = view.scale > 1.05;
   // En el body, para que ninguna tarjeta o carrusel con transformaciones lo recorte.
-  return createPortal(
-    <div className="fixed inset-0 z-[100] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label={alt}>
+  return (
+    <>
+      <span ref={probe} hidden />
+      {createPortal(
+    <div className="fixed inset-0 z-[100] flex flex-col bg-black/95" style={brandVars} role="dialog" aria-modal="true" aria-label={alt}>
       <div className="flex items-center justify-between px-4 py-3 text-white">
         <span className="text-sm tabular-nums">
           {index + 1} / {images.length}
@@ -226,5 +242,7 @@ export function ZoomViewer({
       )}
     </div>,
     document.body,
+      )}
+    </>
   );
 }
