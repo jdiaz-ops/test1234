@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { stockWhere, type StockOptions } from "@/lib/product-stock";
 import { GROUP_ATTRIBUTE, readProductAttributes, shortVariantName, variantAxisOf } from "@/lib/product-attributes";
 import { buildSiblingGroups, familyOf } from "@/lib/product-families";
+import { parseLpv, siblingExternalIds } from "@/lib/palmera-afinidad";
 
 /// "Otros tonos" / "otros aromas" / "otros tamaños" de un producto: los
 /// demás productos de su familia, como la relación padre/hijo de Amazon
@@ -80,7 +81,48 @@ function toGroups(group: string, current: Member, members: Member[]): SiblingGro
   return [{ group, axis, current: shortVariantName(current.name), items: members.map((m) => toItem(axis, m)) }];
 }
 
+/// Los estilos de La Palmera Viajera: cada postal (y cada serie) se ofrece en
+/// sus otros estilos (Óleo, Serigrafía, Minimal…). Sale del código del
+/// producto, no del nombre: así funciona en todas las colecciones.
+async function getStyleSiblings(brandId: string, product: ProductLike, options?: StockOptions): Promise<SiblingGroup[] | null> {
+  const mine = await prisma.product.findUnique({ where: { id: product.id }, select: { externalId: true } });
+  const ref = parseLpv(mine?.externalId);
+  if (!ref || ref.kind === "surtido") return null;
+  const rows = await prisma.product.findMany({
+    where: { brandId, manual: true, status: "ACTIVE", available: true, externalId: { in: siblingExternalIds(ref) }, ...stockWhere(options) },
+    select: { ...SELECT, externalId: true },
+  });
+  const members = rows
+    .filter((r) => r.slug || r.id === product.id)
+    .map((r) => ({ row: r, ref: parseLpv(r.externalId) }))
+    .filter((m): m is { row: (typeof rows)[number]; ref: NonNullable<ReturnType<typeof parseLpv>> } => m.ref != null)
+    .sort((a, b) => a.ref.letter.localeCompare(b.ref.letter));
+  if (members.length < 2 || !members.some((m) => m.row.id === product.id)) return null;
+  const styleOf = (attrs: unknown, letter: string) => readProductAttributes(attrs)["Estilo"] || letter;
+  const parts = product.name.split(" · ");
+  const group = ref.kind === "postal" ? (parts[0] ?? product.name).replace(/^Postal\s+/i, "") : (parts[1] ?? parts[0] ?? product.name);
+  return [
+    {
+      group,
+      axis: "Estilo",
+      current: styleOf(product.attributes, ref.letter),
+      items: members.map(({ row, ref: r }) => ({
+        id: row.id,
+        slug: row.slug ?? "",
+        name: row.name,
+        value: styleOf(row.attributes, r.letter),
+        imageUrl: row.imageUrl,
+        price: Number(row.price),
+        soldOut: row.stock != null && row.stock <= 0,
+        current: row.id === product.id,
+      })),
+    },
+  ];
+}
+
 export async function getSiblingProducts(brandId: string, product: ProductLike, options?: StockOptions): Promise<SiblingGroup[]> {
+  const styles = await getStyleSiblings(brandId, product, options);
+  if (styles) return styles;
   const attributes = readProductAttributes(product.attributes);
   const group = attributes[GROUP_ATTRIBUTE];
   const where = {

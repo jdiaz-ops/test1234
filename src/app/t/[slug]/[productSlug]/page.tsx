@@ -26,6 +26,8 @@ import { getKitOption, getSiblingProducts } from "@/server/services/product-sibl
 import { codeColor } from "@/lib/variant-colors";
 import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
 import { KitOnly, SiblingProducts } from "@/components/storefront/sibling-products";
+import { ExploreThemes } from "@/components/storefront/explore-themes";
+import { getExploreCollections, getThematicRelated } from "@/server/services/storefront-discovery-service";
 import { TRUST_ICON_OPTIONS } from "@/lib/brand-theme";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
@@ -94,14 +96,15 @@ export default async function StorefrontProductPage({
   const isDigital = product.type === "DIGITAL";
   const theme = await getStorefrontTheme(brand.id);
   const stock = { showSoldOut: theme.productListing.showSoldOut };
-  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom] = await Promise.all([
+  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom, exploreCollections] = await Promise.all([
     getStoreBasePath(slug),
     listStorefrontMenuForShoppers(brand.id),
-    getRelatedProducts(brand.id, product.id, 4, stock),
+    getThematicRelated(brand.id, product.id, 4, stock).then((thematic) => thematic ?? getRelatedProducts(brand.id, product.id, 4, stock)),
     REVIEWS_ENABLED ? getProductReviews(product.id) : null,
     getSiblingProducts(brand.id, product, stock),
     getKitOption(brand.id, product.id),
     product.type === "PHYSICAL" ? getFreeShippingThreshold(brand.id) : null,
+    getExploreCollections(brand.id, product.id, 8, stock),
   ]);
   const { productDetail } = theme;
   const savedAmountPercent =
@@ -409,6 +412,8 @@ export default async function StorefrontProductPage({
             </div>
           </div>
         )}
+
+        <ExploreThemes collections={exploreCollections} basePath={basePath} />
     </div>
     </PurchaseQuantityProvider>
   );

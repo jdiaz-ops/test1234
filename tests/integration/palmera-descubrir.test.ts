@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { prisma } from "@/lib/prisma";
+import { afinidadDe, parseLpv, pickExplore, rankRelated, siblingExternalIds } from "@/lib/palmera-afinidad";
+import { createBrandManually } from "@/server/services/admin-brand-service";
+import { applyLaPalmeraViajeraPreset, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
+import { applyPalmeraAjustes } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
+import { getSiblingProducts } from "@/server/services/product-sibling-service";
+import { getExploreCollections, getThematicRelated } from "@/server/services/storefront-discovery-service";
+import { hasDb } from "./helpers";
+
+describe("afinidad de postales y series", () => {
+  it("lee el código de postales, series y surtidos", () => {
+    expect(parseLpv("lpv-A3")).toEqual({ prefix: "SMC", letter: "A", kind: "postal", n: 3 });
+    expect(parseLpv("lpv-FLO-C5")).toEqual({ prefix: "FLO", letter: "C", kind: "postal", n: 5 });
+    expect(parseLpv("lpv-FLO-B-KIT")).toMatchObject({ kind: "serie", letter: "B" });
+    expect(parseLpv("lpv-FLO-B-PACK")).toMatchObject({ kind: "surtido" });
+    expect(parseLpv("otro")).toBeNull();
+  });
+
+  it("los otros estilos de una postal y de una serie", () => {
+    expect(siblingExternalIds(parseLpv("lpv-FLO-B2")!)).toEqual(["A", "B", "C", "D", "E"].map((l) => `lpv-FLO-${l}2`));
+    expect(siblingExternalIds(parseLpv("lpv-A1")!)[2]).toBe("lpv-C1");
+    expect(siblingExternalIds(parseLpv("lpv-FLO-B-KIT")!)[4]).toBe("lpv-FLO-E-KIT");
+  });
+
+  it("flores con flores, vírgenes con vírgenes", () => {
+    expect(afinidadDe("FLO")).toBe(afinidadDe("CFL"));
+    expect(afinidadDe("FLO")).not.toBe(afinidadDe("VIR"));
+    const pool = ["FLO", "FLT", "VIR", "AVE"].flatMap((p) =>
+      ["A", "B"].flatMap((l) => [1, 2, 3, 4, 5, 6].map((n) => ({ id: `${p}${l}${n}`, externalId: `lpv-${p}-${l}${n}` }))),
+    );
+    const me = { id: "FLOA1", externalId: "lpv-FLO-A1" };
+    const chosen = rankRelated(me, pool, 4);
+    expect(chosen).toHaveLength(4);
+    expect(chosen.every((c) => /^lpv-(FLO|FLT)-/.test(c.externalId))).toBe(true);
+    expect(chosen.some((c) => c.externalId === "lpv-FLO-B1")).toBe(false); // el mismo diseño sale como otro estilo
+    expect(new Set(chosen.map((c) => c.externalId.replace(/-[AB]/, ""))).size).toBe(4); // sin repetir diseño
+    // Otra postal, otros similares.
+    const other = rankRelated({ id: "FLOA4", externalId: "lpv-FLO-A4" }, pool, 4).map((c) => c.id);
+    expect(other).not.toEqual(chosen.map((c) => c.id));
+  });
+
+  it("explorar muestra otras temáticas, alternando, sin la propia", () => {
+    const cols = ["flores-tropicales", "orquideas-de-colombia", "virgenes-de-colombia", "aves-del-caribe", "mamiferos-de-colombia"].map((slug) => ({ slug }));
+    const prefix = (slug: string) => ({ "flores-tropicales": "FLT", "orquideas-de-colombia": "FLO", "virgenes-de-colombia": "VIR", "aves-del-caribe": "AVK", "mamiferos-de-colombia": "FAN" })[slug] ?? null;
+    const picked = pickExplore(cols, prefix, afinidadDe("FLO"), "x", 8).map((c) => c.slug);
+    expect(picked).toHaveLength(3);
+    expect(picked).not.toContain("flores-tropicales");
+    expect(picked).not.toContain("orquideas-de-colombia");
+  });
+});
+
+describe("la ficha: otros estilos, similares y explorar", () => {
+  it.skipIf(!hasDb)("postales y series muestran sus otros estilos; los similares son del mismo motivo; explorar trae otras temáticas", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    for (const prefix of ["FLO", "FLT", "VIR", "AVE"]) await publishCollectionSpec(brandId, NEW_COLLECTIONS.find((c) => c.prefix === prefix)!);
+    await prisma.product.updateMany({ where: { brandId, externalId: { startsWith: "lpv-" } }, data: { status: "ACTIVE", available: true } });
+    await prisma.brandCollection.updateMany({ where: { brandId }, data: { imageUrl: "https://example.com/c.png" } });
+
+    // Postal: sus 5 estilos.
+    const postal = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-B2" } });
+    const groups = await getSiblingProducts(brandId, postal);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].axis).toBe("Estilo");
+    expect(groups[0].items).toHaveLength(5);
+    expect(groups[0].items.filter((i) => i.current)).toHaveLength(1);
+    expect(groups[0].current).toBe("Serigrafía");
+    expect(groups[0].group).not.toMatch(/Postal|·/);
+
+    // Serie de 6: sus estilos también.
+    const serie = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-C-KIT" } });
+    const seriesGroups = await getSiblingProducts(brandId, serie);
+    expect(seriesGroups[0].items).toHaveLength(5);
+    expect(seriesGroups[0].current).toBe("Minimal de línea");
+
+    // Similares: flores con flores.
+    const related = (await getThematicRelated(brandId, postal.id, 4))!;
+    expect(related).toHaveLength(4);
+    const externalIds = related.map((r) => r.externalId!);
+    expect(externalIds.every((id) => /^lpv-(FLO|FLT)-[A-E][1-6]$/.test(id))).toBe(true);
+    const relatedSeries = (await getThematicRelated(brandId, serie.id, 4))!;
+    expect(relatedSeries.every((r) => /^lpv-FLT-[A-E]-KIT$/.test(r.externalId!))).toBe(true);
+
+    // Explorar: otras temáticas, no flores.
+    const explore = await getExploreCollections(brandId, postal.id, 8);
+    expect(explore.length).toBeGreaterThanOrEqual(2);
+    expect(explore.map((c) => c.slug)).toEqual(expect.arrayContaining(["virgenes-de-colombia", "aves-de-la-sierra-nevada"]));
+    expect(explore.some((c) => /flores|orquideas|colibri/.test(c.slug))).toBe(false);
+    expect(explore.some((c) => c.slug === "todas-las-postales")).toBe(false);
+  }, 120_000);
+});
