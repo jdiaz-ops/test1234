@@ -1,6 +1,7 @@
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import crypto from "crypto";
+import { putR2, r2Config } from "@/lib/r2";
 
 export class FileUploadError extends Error {}
 
@@ -68,6 +69,17 @@ export async function uploadAudio(file: File, folder: string): Promise<string> {
 }
 
 async function storeFile(file: File, filename: string, contentType?: string): Promise<string> {
+  const r2 = r2Config();
+  if (r2) {
+    try {
+      const bytes = Buffer.from(await file.arrayBuffer());
+      return await putR2(r2, filename, bytes, contentType || file.type || "application/octet-stream");
+    } catch (err) {
+      throw new FileUploadError(
+        `No se pudo subir el archivo a Cloudflare R2 (${err instanceof Error ? err.message : "error desconocido"}). Revisa las variables R2_* en Vercel.`
+      );
+    }
+  }
   if (process.env.VERCEL) {
     try {
       const { put } = await import("@vercel/blob");

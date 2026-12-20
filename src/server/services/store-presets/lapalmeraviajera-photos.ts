@@ -37,7 +37,7 @@ async function ownLogo(brandId: string) {
 /// Las fotos (ids de Drive) de un producto de la tienda, por su externalId:
 /// la Colección 1 («lpv-A1») o una colección nueva («lpv-TYE-A1»); los kits y
 /// packs llevan la pared de postales de su colección.
-function photosFor(externalId: string): string[] {
+export function photosFor(externalId: string): string[] {
   const code = externalId.replace("lpv-", "");
   if (POSTAL_PHOTOS[code]) return POSTAL_PHOTOS[code];
   const listing = /^lpv-([A-Z]{2,4})-([A-E])-(KIT|P36|P72|P144)$/.exec(externalId);

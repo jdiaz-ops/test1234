@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { optimizeImageUpload } from "@/lib/image-optimize";
 import { uploadFile } from "@/lib/file-upload";
+import { r2PublicHost } from "@/lib/r2";
 import { downloadImage } from "@/server/services/shopify-design-import-service";
 import type { FetchLike } from "@/server/services/shopify-store-reader";
 
@@ -28,6 +29,8 @@ export function isExternalImageUrl(url: string | null | undefined): url is strin
   if (!url || !/^https?:\/\//i.test(url)) return false;
   try {
     const host = new URL(url).hostname.toLowerCase();
+    const r2Host = r2PublicHost();
+    if (r2Host && host === r2Host) return false;
     return !OWN_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
   } catch {
     return false;

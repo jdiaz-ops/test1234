@@ -7,6 +7,8 @@ import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, 
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
+import { countBlobPhotos, recoverBlobPhotos } from "@/server/services/store-presets/lapalmeraviajera-recuperar";
+import { r2Config } from "@/lib/r2";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
 /// La lista de pasos, en orden. Se agregan al final; ninguno se edita
@@ -532,6 +534,27 @@ export const DATA_STEPS: DataStep[] = [
       await tagAllDestinations(brandId);
       await ensureDestinationMenu(brandId);
       return "done";
+    },
+  },
+  {
+    // 2026-12-20: Vercel Blob se pausó por el límite gratis. Con Cloudflare R2 listo, las fotos rotas vuelven a su origen
+    // (GitHub / Drive) y se copian a R2. No corre hasta que estén las variables R2_* en Vercel.
+    id: "lapalmeraviajera:035-fotos-a-cloudflare-r2",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      if (!r2Config()) return "later";
+      await recoverBlobPhotos(brandId);
+      const skip: string[] = [];
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip, limit: 12, concurrency: 4 });
+        skip.push(...result.failed);
+        if (result.storageDown) return "later";
+        if (result.remaining === 0) return skip.length === 0 && (await countBlobPhotos(brandId)) === 0 ? "done" : "later";
+        if (result.saved === 0 && result.failed.length === 0) return "later";
+      }
+      return "later";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
