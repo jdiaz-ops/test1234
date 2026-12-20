@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { clamp, clampPan, distance, DOUBLE_TAP_SCALE, MAX_SCALE, midpoint, MIN_SCALE, zoomAround } from "@/lib/zoom-math";
 
@@ -17,12 +17,15 @@ export function ZoomViewer({
   onIndexChange,
   onClose,
   alt,
+  footer,
 }: {
   images: string[];
   index: number;
   onIndexChange: (next: number) => void;
   onClose: () => void;
   alt: string;
+  /// Algo fijo abajo, como el botón de agregar al carrito.
+  footer?: ReactNode;
 }) {
   const [view, setView] = useState<View>(FIT);
   const [touching, setTouching] = useState(false);
@@ -200,6 +203,7 @@ export function ZoomViewer({
           </>
         )}
       </div>
+      {footer && <div className="px-4 pt-2">{footer}</div>}
       <p className="px-4 pb-1 pt-2 text-center text-[11px] text-white/60">{zoomed ? "Arrastra para mover · toca dos veces para alejar" : "Pellizca o toca dos veces para acercar · desliza para ver más"}</p>
       {images.length > 1 && (
         <div className="flex gap-2 overflow-x-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

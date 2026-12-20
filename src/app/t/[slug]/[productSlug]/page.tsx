@@ -178,6 +178,7 @@ export default async function StorefrontProductPage({
               }
               alt={product.name}
               productId={product.id}
+              cart={isService || isDigital || outOfStock ? undefined : { id: product.id, slug: product.slug ?? "", name: product.name, price: Number(product.price), imageUrl: product.imageUrl, stock: product.stock, type: product.type, hasVariants: product.hasVariants, priceFrom: product.hasVariants }}
             />
           </div>
           <div className="flex flex-col gap-4">

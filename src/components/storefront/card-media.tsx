@@ -5,6 +5,7 @@ import Link from "@/components/storefront/store-link";
 import { CardPhoto } from "@/components/storefront/card-photo";
 import { useCart } from "@/components/storefront/cart-context";
 import { ZoomViewer } from "@/components/storefront/zoom-viewer";
+import { ViewerAddButton, type ViewerProduct } from "@/components/storefront/viewer-add-button";
 
 /// Las fotos de cada producto, pedidas una sola vez y guardadas mientras la
 /// página siga abierta.
@@ -36,6 +37,7 @@ export function CardMedia({
   src,
   alt,
   sizes,
+  cart,
   children,
 }: {
   productId: string;
@@ -43,6 +45,8 @@ export function CardMedia({
   src: string | null;
   alt: string;
   sizes: string;
+  /// Para poner «Agregar al carrito» dentro del visor de zoom.
+  cart?: ViewerProduct;
   /// Etiquetas sobre la foto (oferta, agotado).
   children?: ReactNode;
 }) {
@@ -126,7 +130,7 @@ export function CardMedia({
           </button>
         </>
       )}
-      {viewer && images.length > 0 && <ZoomViewer images={images} index={Math.min(index, images.length - 1)} onIndexChange={setIndex} onClose={() => setViewer(false)} alt={alt} />}
+      {viewer && images.length > 0 && <ZoomViewer images={images} index={Math.min(index, images.length - 1)} onIndexChange={setIndex} onClose={() => setViewer(false)} alt={alt} footer={cart && <ViewerAddButton product={cart} href={href} onClose={() => setViewer(false)} />} />}
     </div>
   );
 }

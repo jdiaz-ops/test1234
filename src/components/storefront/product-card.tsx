@@ -190,7 +190,7 @@ export function ProductCard({
   const buttonClass = `${CARD_BUTTON_CLASS} ${CARD_PRIMARY_BUTTON_CLASS}`;
   return (
     <div className={`flex flex-col ${className}`}>
-      <CardMedia productId={product.id} href={href} src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw">
+      <CardMedia productId={product.id} href={href} src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw" cart={product.type === "PHYSICAL" && product.slug ? { id: product.id, slug: product.slug, name: product.name, price: product.price, imageUrl: product.imageUrl, stock: product.stock, type: product.type, hasVariants: withVariants, priceFrom: product.priceFrom } : undefined}>
         <DiscountBadge price={product.price} compareAtPrice={product.compareAtPrice} />
         {!withVariants && product.stock != null && product.stock <= 0 && (
           // Agotado: el producto se sigue viendo (no se esconde), con la

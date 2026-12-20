@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { StoreImage } from "@/components/storefront/store-image";
 import { ZoomViewer } from "@/components/storefront/zoom-viewer";
+import { ViewerAddButton, type ViewerProduct } from "@/components/storefront/viewer-add-button";
 import { useSelectedVariantGallery, useSelectedVariantImage } from "@/components/storefront/selected-variant-store";
 
 /// Galería simple: foto grande + tira de miniaturas debajo (clic para
@@ -14,6 +15,7 @@ export function ProductGallery({
   alt,
   productId,
   portrait = false,
+  cart,
 }: {
   images: string[];
   alt: string;
@@ -22,6 +24,8 @@ export function ProductGallery({
   /// cuadro de la foto grande tiene esa forma y no deja franjas blancas a
   /// los lados.
   portrait?: boolean;
+  /// Para poner «Agregar al carrito» dentro del visor de zoom.
+  cart?: ViewerProduct;
 }) {
   const variantImage = useSelectedVariantImage(productId);
   // Una variante con sus propias fotos (cada pack de La Palmera Viajera) las
@@ -151,7 +155,25 @@ export function ProductGallery({
           )}
         </div>
       )}
-      {zoomOpen && <ZoomViewer images={images} index={active} onIndexChange={setActive} onClose={() => setZoomOpen(false)} alt={alt} />}
+      {zoomOpen && (
+        <ZoomViewer
+          images={images}
+          index={active}
+          onIndexChange={setActive}
+          onClose={() => setZoomOpen(false)}
+          alt={alt}
+          footer={
+            cart && (
+              <ViewerAddButton
+                product={cart}
+                href=""
+                onClose={() => setZoomOpen(false)}
+                onChooseOption={() => setTimeout(() => document.getElementById("pdp-cta-sentinel")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50)}
+              />
+            )
+          }
+        />
+      )}
     </div>
   );
 }
