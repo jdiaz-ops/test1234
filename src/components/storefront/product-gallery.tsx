@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { StoreImage } from "@/components/storefront/store-image";
+import { ZoomViewer } from "@/components/storefront/zoom-viewer";
 import { useSelectedVariantGallery, useSelectedVariantImage } from "@/components/storefront/selected-variant-store";
 
 /// Galería simple: foto grande + tira de miniaturas debajo (clic para
@@ -52,15 +53,11 @@ export function ProductGallery({
   // siguiente, a la derecha a la anterior. El deslizado vertical sigue
   // moviendo la página (touch-action: pan-y).
   const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
-  // Zoom (pedido del 2026-12-18): tocar la foto grande la abre a pantalla
-  // completa para ver los detalles de la obra; tocar otra vez acerca, y se
-  // recorre con el dedo. También se desliza entre fotos y se cierra con X o Esc.
+  // Zoom: tocar la foto grande abre el visor a pantalla completa (zoom-viewer.tsx),
+  // donde se acerca con dos dedos o tocando dos veces.
   const [zoomOpen, setZoomOpen] = useState(false);
-  const [zoomed, setZoomed] = useState(false);
   const justSwiped = useRef(false);
-  const scroller = useRef<HTMLDivElement>(null);
   const go = (delta: number) => {
-    setZoomed(false);
     setActive((i) => (i + delta + images.length) % images.length);
   };
   function onTouchEnd(e: React.TouchEvent) {
@@ -73,38 +70,6 @@ export function ProductGallery({
     setTimeout(() => (justSwiped.current = false), 350);
     go(dx < 0 ? 1 : -1);
   }
-  useEffect(() => {
-    if (!zoomOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setZoomOpen(false);
-      else if (e.key === "ArrowRight" && images.length > 1) go(1);
-      else if (e.key === "ArrowLeft" && images.length > 1) go(-1);
-    };
-    document.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [zoomOpen, images.length]);
-  function toggleZoom(e: React.MouseEvent<HTMLImageElement>) {
-    const box = scroller.current;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const fx = (e.clientX - rect.left) / rect.width;
-    const fy = (e.clientY - rect.top) / rect.height;
-    const next = !zoomed;
-    setZoomed(next);
-    // Al acercar, queda centrado donde se tocó.
-    if (next && box) {
-      requestAnimationFrame(() => {
-        box.scrollLeft = fx * box.scrollWidth - box.clientWidth / 2;
-        box.scrollTop = fy * box.scrollHeight - box.clientHeight / 2;
-      });
-    }
-  }
-
   if (images.length === 0) {
     return <div className={`w-full ${portrait ? "aspect-[4/5]" : "aspect-square"} bg-brand-accent-soft rounded-2xl`} />;
   }
@@ -122,10 +87,7 @@ export function ProductGallery({
           onTouchStart={(e) => setTouchStart({ x: e.touches[0].clientX, y: e.touches[0].clientY })}
           onTouchEnd={onTouchEnd}
           onClick={() => {
-            if (!justSwiped.current) {
-              setZoomed(false);
-              setZoomOpen(true);
-            }
+            if (!justSwiped.current) setZoomOpen(true);
           }}
           role="button"
           tabIndex={0}
@@ -141,7 +103,7 @@ export function ProductGallery({
             priority={active === 0}
           />
           <span className="pointer-events-none absolute bottom-2 right-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white">
-            Toca para ampliar
+            Toca para ampliar y acercar
           </span>
         </div>
       </div>
@@ -176,7 +138,6 @@ export function ProductGallery({
               type="button"
               onClick={() => {
                 setActive(6);
-                setZoomed(false);
                 setZoomOpen(true);
               }}
               aria-label={`Ver las ${images.length - 6} fotos restantes`}
@@ -190,47 +151,7 @@ export function ProductGallery({
           )}
         </div>
       )}
-      {zoomOpen && (
-        <div className="fixed inset-0 z-[100] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label={alt}>
-          <div className="flex items-center justify-between px-4 py-3 text-white">
-            <span className="text-sm tabular-nums">
-              {active + 1} / {images.length}
-            </span>
-            <span className="hidden text-xs text-white/70 sm:inline">{zoomed ? "Toca para alejar" : "Toca la foto para acercar"}</span>
-            <button type="button" onClick={() => setZoomOpen(false)} className="rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium hover:bg-white/25" aria-label="Cerrar">
-              Cerrar ✕
-            </button>
-          </div>
-          <div
-            ref={scroller}
-            className="relative min-h-0 flex-1 overflow-auto"
-            style={{ touchAction: zoomed ? "pan-x pan-y pinch-zoom" : "pan-y pinch-zoom" }}
-            onTouchStart={(e) => !zoomed && setTouchStart({ x: e.touches[0].clientX, y: e.touches[0].clientY })}
-            onTouchEnd={(e) => !zoomed && onTouchEnd(e)}
-          >
-            <div className={zoomed ? "w-[250%] sm:w-[200%]" : "flex h-full w-full items-center justify-center"}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- foto a tamaño completo para el zoom */}
-              <img
-                src={images[active] ?? images[0]}
-                alt={alt}
-                onClick={toggleZoom}
-                draggable={false}
-                className={zoomed ? "block h-auto w-full cursor-zoom-out" : "max-h-full max-w-full cursor-zoom-in object-contain"}
-              />
-            </div>
-            {images.length > 1 && !zoomed && (
-              <>
-                <button type="button" onClick={() => go(-1)} aria-label="Foto anterior" className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/20 px-3 py-2 text-xl text-white hover:bg-white/30">
-                  ‹
-                </button>
-                <button type="button" onClick={() => go(1)} aria-label="Foto siguiente" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/20 px-3 py-2 text-xl text-white hover:bg-white/30">
-                  ›
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {zoomOpen && <ZoomViewer images={images} index={active} onIndexChange={setActive} onClose={() => setZoomOpen(false)} alt={alt} />}
     </div>
   );
 }

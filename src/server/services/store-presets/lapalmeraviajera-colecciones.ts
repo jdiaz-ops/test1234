@@ -33,8 +33,9 @@ const virListingPhotos = Object.fromEntries(
     // Archivos con el vocabulario nuevo (2026-12-20): VIR-A-SERIE-1..4 y VIR-A-S36, S72, S144.
     const serie = [1, 2, 3, 4].map((n) => `${VIR_RAW}/VIR-${s}-SERIE-${n}.png`);
     return [
-      [`${s}-KIT`, [...serie, virPared, ...portadas]],
-      ...[["P36", "S36"], ["P72", "S72"], ["P144", "S144"]].map(([t, file]) => [`${s}-${t}`, [`${VIR_RAW}/VIR-${s}-${file}.png`, serie[2], serie[3], virPared, ...portadas]]),
+      // La pared de postales es solo del estilo Óleo (A): en los demás estilos no va (mostraba postales de otro estilo).
+      [`${s}-KIT`, [...serie, ...(s === "A" ? [virPared] : []), ...portadas]],
+      ...[["P36", "S36"], ["P72", "S72"], ["P144", "S144"]].map(([t, file]) => [`${s}-${t}`, [`${VIR_RAW}/VIR-${s}-${file}.png`, serie[2], serie[3], ...(s === "A" ? [virPared] : []), ...portadas]]),
     ];
   }),
 );
@@ -68,8 +69,9 @@ function repoPhotos(prefix: string, fotos: string[] = BIRD_FOTOS, folders: Recor
       const portadas = [1, 2, 3, 4, 5, 6].map((n) => serie(`${prefix}-${l}${n} portada.jpg`));
       const fotosSerie = [serie(`${prefix}-${l} Serie foto 1 Portada.jpg`), serie(`${prefix}-${l} Serie foto 2 Qué incluye.jpg`), serie(`${prefix}-${l} Serie foto 3 Frente y reverso.jpg`), serie(`${prefix}-${l} Serie foto 4 Escritorio.jpg`)];
       return [
-        [`${l}-KIT`, [...fotosSerie, pared, ...portadas]],
-        ...BIRD_TAMANOS.map((t) => [`${l}-${t.code}`, [url(`3 Surtidos mayoristas/${prefix}-${l} Surtido ${folders[l]}/${prefix}-${l}-${t.file}.jpg`), fotosSerie[2], fotosSerie[3], pared, ...portadas]]),
+        // La pared de postales es solo del estilo Óleo (A): en los demás estilos no va (mostraba postales de otro estilo).
+        [`${l}-KIT`, [...fotosSerie, ...(l === "A" ? [pared] : []), ...portadas]],
+        ...BIRD_TAMANOS.map((t) => [`${l}-${t.code}`, [url(`3 Surtidos mayoristas/${prefix}-${l} Surtido ${folders[l]}/${prefix}-${l}-${t.file}.jpg`), fotosSerie[2], fotosSerie[3], ...(l === "A" ? [pared] : []), ...portadas]]),
       ];
     }),
   );

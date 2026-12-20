@@ -34,8 +34,9 @@ describe("fotos de la Colección 12 (VIR)", () => {
       const files = urls.map((u) => decodeURIComponent(fileOf(u)));
       // Serie: 4 fotos + pared + 6 portadas. Surtido: su imagen + frente y reverso y escritorio de la serie + pared + 6 portadas.
       expect(files.slice(0, kind === "KIT" ? 4 : 1)).toEqual(kind === "KIT" ? [1, 2, 3, 4].map((n) => `VIR-${letter}-SERIE-${n}.png`) : [`VIR-${letter}-${kind.replace("P", "S")}.png`]);
-      expect(files).toHaveLength(kind === "KIT" ? 11 : 10);
-      expect(files.filter((f) => f.endsWith("pared de postales.jpg"))).toEqual(["4 Pared de la coleccion/VIR-A pared de postales.jpg"]);
+      // La pared de postales es del estilo Óleo (A): solo ahí va.
+      expect(files).toHaveLength((kind === "KIT" ? 10 : 9) + (letter === "A" ? 1 : 0));
+      expect(files.filter((f) => f.endsWith("pared de postales.jpg"))).toEqual(letter === "A" ? ["4 Pared de la coleccion/VIR-A pared de postales.jpg"] : []);
       expect(files.filter((f) => f.endsWith(" portada.jpg"))).toHaveLength(6);
     }
   });
@@ -68,7 +69,7 @@ describe("fotos de la Colección 12 (VIR)", () => {
     const kits = await prisma.product.findMany({ where: { brandId, sku: { endsWith: "-KIT" }, externalId: { startsWith: "lpv-VIR-" } }, include: { images: { orderBy: { position: "asc" } } } });
     expect(kits).toHaveLength(5);
     for (const k of kits) {
-      expect(k.images).toHaveLength(11);
+      expect(k.images).toHaveLength(k.sku === "VIR-A-KIT" ? 11 : 10);
       expect(k.images.slice(0, 4).map((i) => fileOf(i.url))).toEqual([1, 2, 3, 4].map((n) => `${k.sku!.replace("-KIT", "-SERIE")}-${n}.png`));
       expect(k.imageUrl).toBe(k.images[0].url);
     }
@@ -78,11 +79,11 @@ describe("fotos de la Colección 12 (VIR)", () => {
     for (const pack of packs) {
       expect(pack.variants).toHaveLength(3);
       for (const v of pack.variants) {
-        expect(v.images).toHaveLength(10);
+        expect(v.images).toHaveLength(pack.externalId === "lpv-VIR-A-PACK" ? 10 : 9);
         expect(fileOf(v.images[0])).toBe(`${v.sku!.replace("-P", "-S")}.png`);
         expect(fileOf(v.imageUrl!)).toBe(`${v.sku!.replace("-P", "-S")}.png`);
       }
-      expect(pack.images).toHaveLength(10);
+      expect(pack.images).toHaveLength(pack.externalId === "lpv-VIR-A-PACK" ? 10 : 9);
       expect(fileOf(pack.images[0].url)).toBe(`${pack.variants[0].sku!.replace("-P", "-S")}.png`);
     }
     // Ningún producto de la colección sin foto.
@@ -95,7 +96,7 @@ describe("fotos de la Colección 12 (VIR)", () => {
     expect(await prisma.product.count({ where: { brandId, externalId: { startsWith: "lpv-VIR-" }, status: "ACTIVE" } })).toBe(40);
   });
 
-  it.skipIf(!hasDb)("las fotos de apoyo se agregan a lo que ya estaba publicado (postal 1→6, serie 4→11, surtido 1→10) sin duplicar", async () => {
+  it.skipIf(!hasDb)("las fotos de apoyo se agregan a lo que ya estaba publicado (postal 1→6, serie 4→10, surtido 1→9) sin duplicar", async () => {
     await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
     const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
     const brandId = user.brandProfile!.id;
@@ -115,10 +116,10 @@ describe("fotos de la Colección 12 (VIR)", () => {
     await applyPalmeraFotosApoyoVirgenes(brandId, vir);
     const count = (where: object) => prisma.productImage.count({ where: { product: { brandId, ...where } } });
     expect(await count({ sku: "VIR-C4" })).toBe(6);
-    expect(await count({ externalId: "lpv-VIR-C-KIT" })).toBe(11);
-    expect(await count({ externalId: "lpv-VIR-C-PACK" })).toBe(10);
+    expect(await count({ externalId: "lpv-VIR-C-KIT" })).toBe(10);
+    expect(await count({ externalId: "lpv-VIR-C-PACK" })).toBe(9);
     const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-VIR-C-PACK" }, include: { variants: { orderBy: { position: "asc" } } } });
-    expect(pack.variants.map((v) => v.images.length)).toEqual([10, 10, 10]);
+    expect(pack.variants.map((v) => v.images.length)).toEqual([9, 9, 9]);
     expect(decodeURIComponent(pack.variants[2].images[0])).toContain("VIR-C-S144.png");
     const orden = (await prisma.productImage.findMany({ where: { product: { brandId, sku: "VIR-C4" } }, orderBy: { position: "asc" } })).map((i) => decodeURIComponent(i.url));
     expect(orden[0]).toContain("postales/VIR-C4.png");

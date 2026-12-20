@@ -7,7 +7,7 @@ import { applyPalmeraAjustes } from "@/server/services/store-presets/lapalmeravi
 import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 import { getSiblingProducts } from "@/server/services/product-sibling-service";
-import { getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
+import { getCompleteSet, getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
 import { hasDb } from "./helpers";
 
 describe("afinidad de postales y series", () => {
@@ -94,6 +94,17 @@ describe("la ficha: otros estilos, similares y explorar", () => {
     expect(explore.some((c) => /flores|orquideas|colibri/.test(c.slug))).toBe(false);
     expect(explore.some((c) => c.slug === "todas-las-postales")).toBe(false);
 
+    // Completa tu serie: 2 postales más del mismo estilo y colección; de una serie, 2 series parecidas.
+    const set = (await getCompleteSet(brandId, postal.id))!;
+    expect(set.kind).toBe("postal");
+    expect(set.items).toHaveLength(2);
+    const setIds = (await prisma.product.findMany({ where: { id: { in: set.items.map((i) => i.id) } }, select: { externalId: true } })).map((p) => p.externalId!);
+    expect(setIds.every((id) => /^lpv-FLO-B[1-6]$/.test(id) && id !== "lpv-FLO-B2")).toBe(true);
+    expect(set.items[0].shortName).not.toMatch(/Postal|·/);
+    const serieSet = (await getCompleteSet(brandId, serie.id))!;
+    expect(serieSet.kind).toBe("serie");
+    expect((await prisma.product.findMany({ where: { id: { in: serieSet.items.map((i) => i.id) } }, select: { externalId: true } })).every((p) => /^lpv-FLT-[A-E]-KIT$/.test(p.externalId!))).toBe(true);
+
     // Mayoristas: la misma lógica, pero solo con surtidos (nunca postales sueltas).
     const surtido = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-B-PACK" } });
     const surtidoGroups = await getSiblingProducts(brandId, surtido);
@@ -112,5 +123,35 @@ describe("la ficha: otros estilos, similares y explorar", () => {
     expect(prefixes.some((p) => p === "FLO" || p === "FLT")).toBe(false);
     // En una postal, explorar no trae surtidos.
     expect(await getExploreSurtidos(brandId, postal.id, 8)).toEqual([]);
+    expect(await getCompleteSet(brandId, surtido.id)).toBeNull(); // los surtidos no llevan el combo
   }, 120_000);
+});
+
+describe("pared de postales solo en Óleo", () => {
+  it.skipIf(!hasDb)("el paso quita la pared de las series y surtidos de B a E y no se repite", async () => {
+    const { applyPalmeraSinParedEnOtrosEstilos } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await publishCollectionSpec(brandId, NEW_COLLECTIONS.find((c) => c.prefix === "FLO")!);
+    // Como estaba publicado antes: serie con 11 (pared en el lugar 5) y surtido con 10 (pared en el 4).
+    const kit = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-B-KIT" } });
+    const pack = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-B-PACK" }, include: { variants: true } });
+    const antesKit = ["s1", "s2", "s3", "s4", "PARED", "p1", "p2", "p3", "p4", "p5", "p6"];
+    const antesPack = ["t", "s3", "s4", "PARED", "p1", "p2", "p3", "p4", "p5", "p6"];
+    await prisma.productImage.deleteMany({ where: { productId: { in: [kit.id, pack.id] } } });
+    await prisma.productImage.createMany({ data: [...antesKit.map((url, position) => ({ productId: kit.id, url, position })), ...antesPack.map((url, position) => ({ productId: pack.id, url, position }))] });
+    for (const v of pack.variants) await prisma.productVariant.update({ where: { id: v.id }, data: { images: antesPack } });
+
+    expect(await applyPalmeraSinParedEnOtrosEstilos(brandId, ["FLO"])).toBeGreaterThanOrEqual(5);
+    expect(await applyPalmeraSinParedEnOtrosEstilos(brandId, ["FLO"])).toBe(0);
+    const imgs = async (id: string) => (await prisma.productImage.findMany({ where: { productId: id }, orderBy: { position: "asc" } })).map((i) => [i.url, i.position]);
+    expect((await imgs(kit.id)).map((i) => i[0])).toEqual(["s1", "s2", "s3", "s4", "p1", "p2", "p3", "p4", "p5", "p6"]);
+    expect((await imgs(kit.id)).map((i) => i[1])).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect((await imgs(pack.id)).map((i) => i[0])).toEqual(["t", "s3", "s4", "p1", "p2", "p3", "p4", "p5", "p6"]);
+    const variants = await prisma.productVariant.findMany({ where: { productId: pack.id } });
+    expect(variants.every((v) => v.images.length === 9 && !v.images.includes("PARED"))).toBe(true);
+  }, 60_000);
 });

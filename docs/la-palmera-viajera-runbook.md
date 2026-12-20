@@ -175,3 +175,10 @@ pisar lo que la marca editó en su panel.
 - **Otros estilos:** cada postal y cada serie muestra sus otros estilos (Óleo, Serigrafía…) como cuadritos, sacados del código del producto (`lpv-…`), no del nombre (`product-sibling-service.ts`).
 - **Productos similares:** del mismo motivo (misma colección y las de su familia: flores, aves, fauna, plantas, religiosas), del mismo estilo si se puede y sin repetir diseño; varían de una ficha a otra. Las familias están en `src/lib/palmera-afinidad.ts`: al agregar una colección nueva, se suma su prefijo a su familia.
 - **Explorar otras temáticas:** debajo de los similares, colecciones de otras familias (`storefront-discovery-service.ts`, `explore-themes.tsx`).
+
+## Fotos y visor (2026-12-20)
+
+- **Pared de postales:** es la foto del estilo Óleo (A). Solo va en las series y surtidos del estilo A; en B a E no (mostraba postales de otro estilo). El paso `036-sin-pared-en-otros-estilos` la quitó de lo ya publicado. Al agregar una colección, la pared solo se enlaza al estilo A (ver `repoPhotos` en `lapalmeraviajera-colecciones.ts`).
+- **Visor de fotos (`zoom-viewer.tsx`):** pantalla completa con pellizco, doble toque, arrastre, deslizar entre fotos, miniaturas y cierre deslizando hacia abajo. Lo usan la ficha de producto y las tarjetas.
+- **Tarjetas (`card-media.tsx`):** foto deslizable y botón de lupa para ver en grande sin entrar a la ficha. Las fotos extra se piden a `/api/tienda/{slug}/fotos?id=` la primera vez que se toca la tarjeta.
+- **Ficha:** cuadritos de estilo con precio y «Agotado», «Lo esencial», barra Detalles/Explorar/Opiniones, y «Completa tu serie» / «Combínala con otra serie» (sin descuento).

@@ -27,7 +27,12 @@ import { codeColor } from "@/lib/variant-colors";
 import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
 import { KitOnly, SiblingProducts } from "@/components/storefront/sibling-products";
 import { ExploreSurtidos, ExploreThemes } from "@/components/storefront/explore-themes";
-import { getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
+import { CompleteSet } from "@/components/storefront/complete-set";
+import { ProductHighlights } from "@/components/storefront/product-highlights";
+import { SectionNav } from "@/components/storefront/section-nav";
+import { parseLpv } from "@/lib/palmera-afinidad";
+import { readProductAttributes } from "@/lib/product-attributes";
+import { getCompleteSet, getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
 import { TRUST_ICON_OPTIONS } from "@/lib/brand-theme";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
@@ -96,7 +101,7 @@ export default async function StorefrontProductPage({
   const isDigital = product.type === "DIGITAL";
   const theme = await getStorefrontTheme(brand.id);
   const stock = { showSoldOut: theme.productListing.showSoldOut };
-  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom, exploreCollections, exploreSurtidos] = await Promise.all([
+  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom, exploreCollections, exploreSurtidos, completeSet] = await Promise.all([
     getStoreBasePath(slug),
     listStorefrontMenuForShoppers(brand.id),
     getThematicRelated(brand.id, product.id, 4, stock).then((thematic) => thematic ?? getRelatedProducts(brand.id, product.id, 4, stock)),
@@ -106,8 +111,30 @@ export default async function StorefrontProductPage({
     product.type === "PHYSICAL" ? getFreeShippingThreshold(brand.id) : null,
     getExploreCollections(brand.id, product.id, 8, stock),
     getExploreSurtidos(brand.id, product.id, 8, stock),
+    getCompleteSet(brand.id, product.id, stock),
   ]);
   const { productDetail } = theme;
+  // «Lo esencial» de las postales, series y surtidos de La Palmera Viajera.
+  const lpv = parseLpv(product.externalId);
+  const attrs = readProductAttributes(product.attributes);
+  const highlightRows = lpv
+    ? [
+        lpv.kind === "postal"
+          ? { label: "Qué es", value: "Postal vertical de 10 × 15 cm, para decorar, guardar o regalar" }
+          : lpv.kind === "serie"
+            ? { label: "Qué incluye", value: "6 postales de 10 × 15 cm, una de cada diseño" }
+            : { label: "Qué incluye", value: "Surtido de 36, 72 o 144 postales de 10 × 15 cm, repartidas en los 6 diseños" },
+        attrs["Estilo"] ? { label: "Estilo", value: attrs["Estilo"] } : null,
+        attrs["Colección"] ? { label: "Colección", value: attrs["Colección"] } : null,
+        attrs["Destino"] || attrs["Tema"] ? { label: attrs["Destino"] ? "Destino" : "Tema", value: (attrs["Destino"] ?? attrs["Tema"])! } : null,
+        lpv.kind === "surtido" ? { label: "Para", value: "Hoteles, hostales y tiendas" } : null,
+      ].filter((r): r is { label: string; value: string } => r != null)
+    : [];
+  const navItems = [
+    ...(highlightRows.length > 0 || product.description ? [{ id: "detalles", label: "Detalles" }] : []),
+    ...(relatedProducts.length > 0 || exploreCollections.length > 0 || exploreSurtidos.length > 0 ? [{ id: "explorar", label: "Explorar" }] : []),
+    ...(reviewData ? [{ id: "opiniones", label: "Opiniones" }] : []),
+  ];
   const savedAmountPercent =
     productDetail.showSavedAmount && product.compareAtPrice && !product.hasVariants
       ? Math.round(
@@ -352,6 +379,20 @@ export default async function StorefrontProductPage({
           </div>
         </div>
 
+        {completeSet && (
+          <CompleteSet
+            kind={completeSet.kind}
+            self={{ id: product.id, slug: product.slug ?? "", name: product.name, shortName: product.name.replace(/^Postal\s+/i, "").replace(/^Serie de 6 postales · /, "").split(" · ")[0], imageUrl: product.imageUrl, price: Number(product.price), stock: product.stock }}
+            items={completeSet.items}
+            basePath={basePath}
+          />
+        )}
+
+        <SectionNav items={navItems} />
+        <div id="detalles" className="scroll-mt-14">
+          <ProductHighlights rows={highlightRows} />
+        </div>
+
         {/* La descripción va debajo de foto + compra, a todo el ancho y con
             el título centrado — como en la tienda Shopify de referencia
             (la marca: "y debajo la caja de descripción"). Antes iba en la
@@ -401,6 +442,7 @@ export default async function StorefrontProductPage({
           />
         )}
 
+        <div id="explorar" className="scroll-mt-14">
         {relatedProducts.length > 0 && (
           <div className="max-w-[1600px] mx-auto px-4 sm:px-8 pb-14">
             <h2 className="font-display text-lg font-semibold text-brand-ink mb-4">
@@ -416,6 +458,7 @@ export default async function StorefrontProductPage({
 
         <ExploreThemes collections={exploreCollections} basePath={basePath} />
         <ExploreSurtidos products={exploreSurtidos} basePath={basePath} />
+        </div>
     </div>
     </PurchaseQuantityProvider>
   );

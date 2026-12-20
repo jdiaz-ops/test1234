@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { cardProductSelect } from "@/lib/card-product-select";
 import { stockWhere, type StockOptions } from "@/lib/product-stock";
-import { afinidadDe, LPV_LETTERS, lpvExternalId, parseLpv, pickExplore, pickExploreSurtidos, prefixesDeAfinidad, rankRelated } from "@/lib/palmera-afinidad";
+import { afinidadDe, LPV_LETTERS, lpvExternalId, parseLpv, pickExplore, pickExploreSurtidos, prefixesDeAfinidad, rankRelated, seeded } from "@/lib/palmera-afinidad";
 import { getPublicBrandCollections } from "@/server/services/brand-collection-service";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
@@ -74,4 +74,43 @@ export async function getExploreSurtidos(brandId: string, productId: string, lim
     take: 500,
   });
   return pickExploreSurtidos({ id: productId, externalId: me.externalId }, rows, limit);
+}
+
+export type SetItem = { id: string; slug: string; name: string; shortName: string; imageUrl: string | null; price: number; stock: number | null };
+
+/// «Completa tu serie» (postal: otras 2 del mismo estilo y colección) y «Combínala
+/// con otra serie» (serie: 2 series de colecciones parecidas): se agregan juntas
+/// con un solo botón, al precio de cada una (sin descuento). Pedido del 2026-12-20.
+export async function getCompleteSet(brandId: string, productId: string, options?: StockOptions): Promise<{ kind: "postal" | "serie"; items: SetItem[] } | null> {
+  const me = await prisma.product.findUnique({ where: { id: productId }, select: { externalId: true } });
+  const ref = parseLpv(me?.externalId);
+  if (!me?.externalId || !ref || ref.kind === "surtido") return null;
+  const select = { id: true, slug: true, name: true, imageUrl: true, price: true, stock: true, externalId: true } as const;
+  const base = { brandId, manual: true, status: "ACTIVE" as const, available: true, id: { not: productId }, ...stockWhere(options) };
+  const shortName = (name: string) => (ref.kind === "postal" ? name.replace(/^Postal\s+/i, "").split(" · ")[0] : name.replace(/^Serie de 6 postales · /, "").split(" · ")[0]);
+  let rows: { id: string; slug: string | null; name: string; imageUrl: string | null; price: unknown; stock: number | null; externalId: string | null }[];
+  if (ref.kind === "postal") {
+    const same = await prisma.product.findMany({
+      where: { ...base, externalId: { startsWith: ref.prefix === "SMC" ? `lpv-${ref.letter}` : `lpv-${ref.prefix}-${ref.letter}` } },
+      select,
+    });
+    const candidates = same.filter((r) => {
+      const other = parseLpv(r.externalId);
+      return other?.kind === "postal" && other.prefix === ref.prefix && other.letter === ref.letter && other.n !== ref.n;
+    });
+    rows = candidates
+      .map((r) => ({ r, k: seeded(`${productId}|${r.id}`) }))
+      .sort((a, b) => a.k - b.k)
+      .slice(0, 2)
+      .map((x) => x.r);
+  } else {
+    const pool = await prisma.product.findMany({
+      where: { ...base, externalId: { endsWith: "-KIT" }, ...NOT_WHOLESALE },
+      select,
+      take: 800,
+    });
+    rows = rankRelated({ id: productId, externalId: me.externalId }, pool, 2);
+  }
+  const items = rows.filter((r) => r.slug).map((r) => ({ id: r.id, slug: r.slug!, name: r.name, shortName: shortName(r.name), imageUrl: r.imageUrl, price: Number(r.price), stock: r.stock }));
+  return items.length === 2 ? { kind: ref.kind, items } : null;
 }

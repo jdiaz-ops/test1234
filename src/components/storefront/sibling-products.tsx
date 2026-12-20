@@ -1,4 +1,5 @@
 import Link from "@/components/storefront/store-link";
+import { formatCOP } from "@/components/storefront/catalog-templates/types";
 import type { KitOption, SiblingGroup } from "@/server/services/product-sibling-service";
 
 /// "Tono: FACILITA · ¿Buscas otro tono de Salmón y Naranjas?" — los demás
@@ -80,6 +81,7 @@ export function SiblingProducts({ siblings, basePath, kit }: { siblings: Sibling
               <span className={`mt-1 block text-center text-[11px] leading-tight ${item.current ? "font-semibold text-brand-ink" : "text-brand-ink-soft"}`}>
                 {item.value}
               </span>
+              <span className="block text-center text-[11px] leading-tight text-brand-ink-soft">{item.soldOut ? "Agotado" : formatCOP(item.price)}</span>
             </div>
           );
         })}

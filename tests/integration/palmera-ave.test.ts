@@ -26,7 +26,10 @@ describe("colección 21: Aves de la Sierra Nevada (AVE)", () => {
     expect(listings).toHaveLength(20);
     expect(ave.listingPhotos!["A-KIT"]).toHaveLength(11); // 4 de la serie + pared + 6 portadas
     expect(ave.listingPhotos!["A-KIT"][1]).toContain("Qu%C3%A9%20incluye");
-    expect(ave.listingPhotos!["D-P72"]).toHaveLength(10);
+    expect(ave.listingPhotos!["D-P72"]).toHaveLength(9); // sin la pared: es solo del estilo Óleo
+    expect(ave.listingPhotos!["A-P72"]).toHaveLength(10);
+    expect(JSON.stringify(ave.listingPhotos!["B-KIT"])).not.toMatch(/pared/);
+    expect(JSON.stringify(ave.listingPhotos!["A-KIT"])).toMatch(/pared/);
     expect(ave.listingPhotos!["D-P72"][0]).toContain("L%C3%A1mina%20de%20naturalista/AVE-D-S72%20Surtido%20Tienda%2072%20postales.jpg");
     expect(JSON.stringify(ave)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b/);
   });
@@ -54,7 +57,7 @@ describe("colección 21: Aves de la Sierra Nevada (AVE)", () => {
     const serieD = series.find((p) => p.sku === "AVE-D-KIT")!;
     expect(serieD.name).toBe("Serie de 6 postales · Aves de la Sierra Nevada · Lámina de naturalista");
     expect([Number(serieD.price), Number(serieD.compareAtPrice)]).toEqual([30000, 36000]);
-    expect(serieD.images).toHaveLength(11);
+    expect(serieD.images).toHaveLength(10);
     expect(serieD.description).toContain("como láminas de naturalista");
     expect(serieD.stock).toBe(100);
 
@@ -64,9 +67,9 @@ describe("colección 21: Aves de la Sierra Nevada (AVE)", () => {
     expect(surtidoE.name).toBe("Aves de la Sierra Nevada · Papel recortado");
     expect(surtidoE.optionNames).toEqual(["Tamaño"]);
     expect(surtidoE.variants.map((v) => [v.option1Value, Number(v.price), v.images.length])).toEqual([
-      ["Surtido de 36 (6 de cada diseño)", 90000, 10],
-      ["Surtido de 72 (12 de cada diseño)", 165600, 10],
-      ["Surtido de 144 (24 de cada diseño)", 302400, 10],
+      ["Surtido de 36 (6 de cada diseño)", 90000, 9],
+      ["Surtido de 72 (12 de cada diseño)", 165600, 9],
+      ["Surtido de 144 (24 de cada diseño)", 302400, 9],
     ]);
     expect(surtidoE.variants[1].images[0]).toContain("S72%20Surtido%20Tienda");
     expect(surtidoE.images[0].url).toContain("S36%20Surtido%20Starter");
@@ -94,7 +97,7 @@ describe("colección 22: Aves emblemáticas de Colombia (AVC)", () => {
     expect(Object.keys(avc.photos!)).toHaveLength(30);
     expect(avc.photos!.C3[0]).toContain("/fotos-avc/postales/AVC-C3.png");
     expect(avc.photos!.C3).toHaveLength(7);
-    expect(avc.listingPhotos!["E-KIT"]).toHaveLength(11);
+    expect(avc.listingPhotos!["E-KIT"]).toHaveLength(10);
     expect(avc.listingPhotos!["B-P144"][0]).toContain("AVC-B-S144%20Surtido%20Mayorista%20144%20postales.jpg");
     expect(avc.wall).toContain("/fotos-avc/4%20Pared%20de%20la%20coleccion/AVC-A%20pared%20de%20postales.jpg");
     const publico = { name: avc.name, description: avc.description, designs: avc.designs, designNotes: avc.designNotes, styleNames: avc.styleNames, styleLooks: avc.styleLooks };
@@ -148,8 +151,8 @@ describe("colecciones 23, 24 y 25: animales de Colombia (FAN, FAG, FAR)", () => 
       expect(c.photos!.E6).toHaveLength(6); // la postal + 5 fotos
       expect(c.photos!.E6[0]).toContain(`/fotos-${c.prefix.toLowerCase()}/postales/${c.prefix}-E6.png`);
       expect(JSON.stringify(c.photos)).not.toMatch(/Regalo/);
-      expect(c.listingPhotos!["C-KIT"]).toHaveLength(11);
-      expect(c.listingPhotos!["C-P72"]).toHaveLength(10);
+      expect(c.listingPhotos!["C-KIT"]).toHaveLength(10);
+      expect(c.listingPhotos!["C-P72"]).toHaveLength(9);
       const publico = { n: c.name, d: c.description, ds: c.designs, nt: c.designNotes };
       expect(JSON.stringify(publico)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer|mini p/i);
     }
@@ -206,8 +209,9 @@ describe("colecciones 26 a 33: religiosas (VIS, SAT, SAC, SAM, SAO, FNV, FOB, FP
       expect(c.photos!.E6).toHaveLength(6);
       expect(c.photos!.E6[0]).toContain(`/fotos-${c.prefix.toLowerCase()}/postales/${c.prefix}-E6.png`);
       expect(JSON.stringify(c.photos)).not.toMatch(/Regalo/);
-      expect(c.listingPhotos!["D-KIT"]).toHaveLength(11);
-      expect(decodeURIComponent(c.listingPhotos!["D-KIT"][4])).toContain(`${c.prefix}-A pared de postales.jpg`);
+      expect(c.listingPhotos!["D-KIT"]).toHaveLength(10);
+      expect(decodeURIComponent(c.listingPhotos!["A-KIT"][4])).toContain(`${c.prefix}-A pared de postales.jpg`);
+      expect(decodeURIComponent(c.listingPhotos!["D-KIT"][4])).toContain(" portada.jpg"); // sin pared: es solo del Óleo
       expect(decodeURIComponent(c.listingPhotos!["E-P144"][0])).toContain(`${c.prefix}-E Surtido ${e}/${c.prefix}-E-S144 Surtido Mayorista 144 postales.jpg`);
       const publico = { n: c.name, d: c.description, ds: c.designs, nt: c.designNotes, sl: c.styleLooks };
       expect(JSON.stringify(publico)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer|mini p|acuarela|gouache|linograbado/i);
@@ -265,7 +269,7 @@ describe("colecciones 37 a 46: naturaleza", () => {
       expect(Object.keys(c.photos!)).toHaveLength(30);
       expect(c.photos!.A1).toHaveLength(6);
       expect(JSON.stringify(c.photos)).not.toMatch(/Regalo/);
-      expect(c.listingPhotos!["E-KIT"]).toHaveLength(11);
+      expect(c.listingPhotos!["E-KIT"]).toHaveLength(10);
       expect(decodeURIComponent(c.listingPhotos!["D-P36"][0])).toContain(`${c.prefix}-D Surtido ${d}/${c.prefix}-D-S36 Surtido Starter 36 postales.jpg`);
       const publico = { n: c.name, d: c.description, ds: c.designs, nt: c.designNotes, sl: c.styleLooks };
       expect(JSON.stringify(publico)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer|mini p|acuarela|gouache|linograbado/i);

@@ -12,6 +12,8 @@ import {
 import { readCart, writeCart, cartLineKey, type CartItem } from "@/lib/storefront-cart";
 
 type CartContextValue = {
+  /// La tienda de este carrito (para pedir datos a /api/tienda/{slug}/…).
+  brandSlug: string;
   items: CartItem[];
   count: number;
   subtotal: number;
@@ -169,6 +171,7 @@ export function CartProvider({
 
   const value = useMemo(
     () => ({
+      brandSlug,
       items,
       count,
       subtotal,
@@ -183,6 +186,7 @@ export function CartProvider({
       closeDrawer,
     }),
     [
+      brandSlug,
       items,
       count,
       subtotal,

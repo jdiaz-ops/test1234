@@ -695,3 +695,35 @@ export async function applyPalmeraFotosApoyoVirgenes(brandId: string, spec: { ph
     }
   }
 }
+
+/// 2026-12-20: la «pared de postales» (la foto con las 6 postales colgadas) es
+/// solo del estilo Óleo, pero estaba también en las series y los surtidos de
+/// los otros estilos y mostraba postales de otro estilo. Se quita de B, C, D
+/// y E (el estilo A la conserva). Solo se toca lo que todavía tiene la
+/// cantidad de fotos de antes (serie: 11 con la pared en el lugar 5; surtido:
+/// 10 con la pared en el lugar 4), así que no se repite ni pisa fotos nuevas.
+export async function applyPalmeraSinParedEnOtrosEstilos(brandId: string, prefixes: string[]) {
+  let removed = 0;
+  for (const prefix of prefixes) {
+    for (const letter of ["B", "C", "D", "E"]) {
+      const kit = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-${prefix}-${letter}-KIT` }, select: { id: true } });
+      const pack = await prisma.product.findFirst({ where: { brandId, externalId: `lpv-${prefix}-${letter}-PACK` }, select: { id: true, variants: { select: { id: true, images: true } } } });
+      for (const [product, wallAt, total] of [[kit, 4, 11], [pack, 3, 10]] as const) {
+        if (!product) continue;
+        const images = await prisma.productImage.findMany({ where: { productId: product.id }, orderBy: { position: "asc" }, select: { id: true } });
+        if (images.length !== total) continue;
+        await prisma.$transaction([
+          prisma.productImage.delete({ where: { id: images[wallAt].id } }),
+          ...images.slice(wallAt + 1).map((img, i) => prisma.productImage.update({ where: { id: img.id }, data: { position: wallAt + i } })),
+        ]);
+        removed++;
+      }
+      for (const variant of pack?.variants ?? []) {
+        if (variant.images.length !== 10) continue;
+        await prisma.productVariant.update({ where: { id: variant.id }, data: { images: variant.images.filter((_, i) => i !== 3) } });
+        removed++;
+      }
+    }
+  }
+  return removed;
+}

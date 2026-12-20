@@ -1,7 +1,7 @@
 import Link from "@/components/storefront/store-link";
 import { AddToCartButton } from "@/components/storefront/add-to-cart-button";
 import { CardVariantPicker } from "@/components/storefront/card-variant-picker";
-import { CardPhoto } from "@/components/storefront/card-photo";
+import { CardMedia } from "@/components/storefront/card-media";
 import { DiscountPill } from "@/components/storefront/discount-badge";
 import { formatCOP } from "@/components/storefront/catalog-templates/types";
 import { priceRange } from "@/lib/product-price";
@@ -190,8 +190,7 @@ export function ProductCard({
   const buttonClass = `${CARD_BUTTON_CLASS} ${CARD_PRIMARY_BUTTON_CLASS}`;
   return (
     <div className={`flex flex-col ${className}`}>
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block bg-brand-accent-soft">
-        <CardPhoto src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw" />
+      <CardMedia productId={product.id} href={href} src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw">
         <DiscountBadge price={product.price} compareAtPrice={product.compareAtPrice} />
         {!withVariants && product.stock != null && product.stock <= 0 && (
           // Agotado: el producto se sigue viendo (no se esconde), con la
@@ -201,7 +200,7 @@ export function ProductCard({
             Agotado
           </span>
         )}
-      </Link>
+      </CardMedia>
       <div className="pt-3 flex flex-col gap-1.5 flex-1">
         <Link href={href}>
           {product.type === "SERVICE" && (
