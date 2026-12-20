@@ -1,4 +1,5 @@
 import Link from "@/components/storefront/store-link";
+import { ProductCard, toCardProduct } from "@/components/storefront/product-card";
 import type { ExploreCollection } from "@/server/services/storefront-discovery-service";
 
 /// «Explora otras temáticas»: debajo de los productos similares, otras
@@ -39,6 +40,31 @@ export function ExploreThemes({ collections, basePath }: { collections: ExploreC
             </div>
             <p className="truncate px-2 py-2.5 text-center text-sm font-medium text-brand-ink">{c.name}</p>
           </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/// Lo mismo en la parte mayorista: surtidos de otros motivos.
+export function ExploreSurtidos({ products, basePath }: { products: Parameters<typeof toCardProduct>[0][]; basePath: string }) {
+  if (products.length === 0) return null;
+  return (
+    <section className="max-w-[1600px] mx-auto px-4 sm:px-8 pb-16" aria-labelledby="explorar-surtidos">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="explorar-surtidos" className="font-display text-lg font-semibold text-brand-ink">
+            Explora otras temáticas
+          </h2>
+          <p className="text-sm text-brand-ink-soft">Surtidos de otros motivos para tu tienda u hotel.</p>
+        </div>
+        <Link href={`${basePath}/coleccion/mayoristas`} className="text-sm font-medium text-brand-accent hover:underline">
+          Ver todos los surtidos →
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        {products.map((p) => (
+          <ProductCard key={p.id} product={toCardProduct(p)} basePath={basePath} />
         ))}
       </div>
     </section>

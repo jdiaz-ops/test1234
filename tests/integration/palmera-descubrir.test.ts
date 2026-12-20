@@ -7,7 +7,7 @@ import { applyPalmeraAjustes } from "@/server/services/store-presets/lapalmeravi
 import { publishCollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 import { getSiblingProducts } from "@/server/services/product-sibling-service";
-import { getExploreCollections, getThematicRelated } from "@/server/services/storefront-discovery-service";
+import { getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
 import { hasDb } from "./helpers";
 
 describe("afinidad de postales y series", () => {
@@ -93,5 +93,24 @@ describe("la ficha: otros estilos, similares y explorar", () => {
     expect(explore.map((c) => c.slug)).toEqual(expect.arrayContaining(["virgenes-de-colombia", "aves-de-la-sierra-nevada"]));
     expect(explore.some((c) => /flores|orquideas|colibri/.test(c.slug))).toBe(false);
     expect(explore.some((c) => c.slug === "todas-las-postales")).toBe(false);
+
+    // Mayoristas: la misma lógica, pero solo con surtidos (nunca postales sueltas).
+    const surtido = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-B-PACK" } });
+    const surtidoGroups = await getSiblingProducts(brandId, surtido);
+    expect(surtidoGroups[0].axis).toBe("Estilo");
+    expect(surtidoGroups[0].items).toHaveLength(5);
+    expect(surtidoGroups[0].current).toBe("Serigrafía");
+    expect(surtidoGroups[0].group).toBe("Orquídeas de Colombia");
+    const relatedSurtidos = (await getThematicRelated(brandId, surtido.id, 4))!;
+    expect(relatedSurtidos.length).toBeGreaterThanOrEqual(2);
+    expect(relatedSurtidos.every((r) => /^lpv-FLT-[A-E]-PACK$/.test(r.externalId!))).toBe(true);
+    const exploreSurtidos = await getExploreSurtidos(brandId, surtido.id, 8);
+    const prefixes = exploreSurtidos.map((p) => p.externalId!.split("-")[1]);
+    expect(exploreSurtidos.every((p) => p.externalId!.endsWith("-PACK"))).toBe(true);
+    expect(new Set(prefixes).size).toBe(prefixes.length); // uno por colección
+    expect(prefixes).toEqual(expect.arrayContaining(["VIR", "AVE"]));
+    expect(prefixes.some((p) => p === "FLO" || p === "FLT")).toBe(false);
+    // En una postal, explorar no trae surtidos.
+    expect(await getExploreSurtidos(brandId, postal.id, 8)).toEqual([]);
   }, 120_000);
 });

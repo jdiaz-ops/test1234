@@ -26,8 +26,8 @@ import { getKitOption, getSiblingProducts } from "@/server/services/product-sibl
 import { codeColor } from "@/lib/variant-colors";
 import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
 import { KitOnly, SiblingProducts } from "@/components/storefront/sibling-products";
-import { ExploreThemes } from "@/components/storefront/explore-themes";
-import { getExploreCollections, getThematicRelated } from "@/server/services/storefront-discovery-service";
+import { ExploreSurtidos, ExploreThemes } from "@/components/storefront/explore-themes";
+import { getExploreCollections, getExploreSurtidos, getThematicRelated } from "@/server/services/storefront-discovery-service";
 import { TRUST_ICON_OPTIONS } from "@/lib/brand-theme";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
@@ -96,7 +96,7 @@ export default async function StorefrontProductPage({
   const isDigital = product.type === "DIGITAL";
   const theme = await getStorefrontTheme(brand.id);
   const stock = { showSoldOut: theme.productListing.showSoldOut };
-  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom, exploreCollections] = await Promise.all([
+  const [basePath, menuItems, relatedProducts, reviewData, siblings, kit, freeShippingFrom, exploreCollections, exploreSurtidos] = await Promise.all([
     getStoreBasePath(slug),
     listStorefrontMenuForShoppers(brand.id),
     getThematicRelated(brand.id, product.id, 4, stock).then((thematic) => thematic ?? getRelatedProducts(brand.id, product.id, 4, stock)),
@@ -105,6 +105,7 @@ export default async function StorefrontProductPage({
     getKitOption(brand.id, product.id),
     product.type === "PHYSICAL" ? getFreeShippingThreshold(brand.id) : null,
     getExploreCollections(brand.id, product.id, 8, stock),
+    getExploreSurtidos(brand.id, product.id, 8, stock),
   ]);
   const { productDetail } = theme;
   const savedAmountPercent =
@@ -414,6 +415,7 @@ export default async function StorefrontProductPage({
         )}
 
         <ExploreThemes collections={exploreCollections} basePath={basePath} />
+        <ExploreSurtidos products={exploreSurtidos} basePath={basePath} />
     </div>
     </PurchaseQuantityProvider>
   );

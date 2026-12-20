@@ -87,7 +87,7 @@ function toGroups(group: string, current: Member, members: Member[]): SiblingGro
 async function getStyleSiblings(brandId: string, product: ProductLike, options?: StockOptions): Promise<SiblingGroup[] | null> {
   const mine = await prisma.product.findUnique({ where: { id: product.id }, select: { externalId: true } });
   const ref = parseLpv(mine?.externalId);
-  if (!ref || ref.kind === "surtido") return null;
+  if (!ref) return null;
   const rows = await prisma.product.findMany({
     where: { brandId, manual: true, status: "ACTIVE", available: true, externalId: { in: siblingExternalIds(ref) }, ...stockWhere(options) },
     select: { ...SELECT, externalId: true },
@@ -100,7 +100,7 @@ async function getStyleSiblings(brandId: string, product: ProductLike, options?:
   if (members.length < 2 || !members.some((m) => m.row.id === product.id)) return null;
   const styleOf = (attrs: unknown, letter: string) => readProductAttributes(attrs)["Estilo"] || letter;
   const parts = product.name.split(" · ");
-  const group = ref.kind === "postal" ? (parts[0] ?? product.name).replace(/^Postal\s+/i, "") : (parts[1] ?? parts[0] ?? product.name);
+  const group = ref.kind === "postal" ? (parts[0] ?? product.name).replace(/^Postal\s+/i, "") : ref.kind === "serie" ? (parts[1] ?? parts[0] ?? product.name) : (parts[0] ?? product.name);
   return [
     {
       group,

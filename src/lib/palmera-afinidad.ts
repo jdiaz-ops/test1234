@@ -69,14 +69,14 @@ export function rankRelated<T extends { id: string; externalId: string | null }>
   limit: number,
 ): T[] {
   const mine = parseLpv(me.externalId);
-  if (!mine || mine.kind === "surtido") return [];
+  if (!mine) return [];
   const family = new Set(prefixesDeAfinidad(mine.prefix));
   const scored = candidates.flatMap((c) => {
     const ref = parseLpv(c.externalId);
     if (!ref || c.id === me.id || ref.kind !== mine.kind || !family.has(ref.prefix)) return [];
     // El mismo diseño (u otra colección de la serie) ya sale como «otros estilos».
     if (mine.kind === "postal" && ref.prefix === mine.prefix && ref.n === mine.n) return [];
-    if (mine.kind === "serie" && ref.prefix === mine.prefix) return [];
+    if (mine.kind !== "postal" && ref.prefix === mine.prefix) return [];
     const score = (ref.prefix === mine.prefix ? 0 : 1) + (ref.letter === mine.letter ? 0 : 0.6) + seeded(`${me.id}|${c.id}`) * 0.4;
     return [{ c, ref, score }];
   });
@@ -91,6 +91,28 @@ export function rankRelated<T extends { id: string; externalId: string | null }>
     if (chosen.length >= limit) break;
   }
   return chosen;
+}
+
+/// De los surtidos mayoristas para explorar: de otras familias, uno por colección
+/// (del mismo estilo si se puede) y alternando entre familias.
+export function pickExploreSurtidos<T extends { id: string; externalId: string | null }>(
+  me: { id: string; externalId: string },
+  candidates: T[],
+  limit: number,
+): T[] {
+  const mine = parseLpv(me.externalId);
+  if (!mine) return [];
+  const ownFamily = afinidadDe(mine.prefix);
+  const best = new Map<string, { item: T; score: number }>();
+  for (const c of candidates) {
+    const ref = parseLpv(c.externalId);
+    if (!ref || ref.kind !== "surtido" || afinidadDe(ref.prefix) === ownFamily) continue;
+    const score = (ref.letter === mine.letter ? 0 : 1) + seeded(`${me.id}|${c.id}`) * 0.5;
+    const current = best.get(ref.prefix);
+    if (!current || score < current.score) best.set(ref.prefix, { item: c, score });
+  }
+  const items = [...best.values()].map(({ item }) => ({ slug: item.externalId!, item }));
+  return pickExplore(items, (slug) => parseLpv(slug)?.prefix ?? null, null, me.id, limit).map((x) => x.item);
 }
 
 /// Las colecciones para explorar: de otras familias, alternando entre ellas.
