@@ -123,6 +123,13 @@ describe.skipIf(!hasDb)("pedido mayorista", () => {
     await expect(createStoreOrder(slug, { ...buyer(), items: [{ productId: pack.id, variantId: pack.variants[0].id, quantity: 1 }] })).rejects.toThrow(/carrito mayorista/);
   });
 
+  it("los códigos de descuento no aplican a pedidos mayoristas", async () => {
+    const { brand, smc } = await setup();
+    await expect(
+      createStoreOrder(brand.storefrontSlug!, { ...buyer(), channel: "WHOLESALE", discountCode: "PRIMERA10", items: smc.map((p) => ({ productId: p.id, quantity: 6 })) }),
+    ).rejects.toThrow(/no aplican a pedidos mayoristas/);
+  });
+
   it("la tienda al público no cambia: postal suelta a su precio y el pedido no es mayorista", async () => {
     const { brand, smc } = await setup();
     const { order } = await createStoreOrder(brand.storefrontSlug!, { ...buyer(), items: [{ productId: smc[0].id, quantity: 2 }] });

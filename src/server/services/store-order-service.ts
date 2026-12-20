@@ -574,6 +574,9 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
   /// contar abajo, con la fila bloqueada.
   let storeDiscount: Awaited<ReturnType<typeof resolveDiscountCode>>["storeDiscount"] = null;
   let freeShipping = false;
+  if (wholesale && input.discountCode && input.discountCode.trim()) {
+    throw new StoreOrderError("Los códigos de descuento no aplican a pedidos mayoristas.");
+  }
   if (input.discountCode && input.discountCode.trim()) {
     const resolved = await resolveDiscountCode(brand.id, input.discountCode);
     discountCode = input.discountCode.trim().toUpperCase();

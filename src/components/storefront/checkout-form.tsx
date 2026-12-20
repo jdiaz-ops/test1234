@@ -310,12 +310,13 @@ export function CheckoutForm({
   const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const discountAmount = applied?.percent
+  // Los códigos de descuento no aplican a pedidos mayoristas.
+  const discountAmount = wholesale ? 0 : applied?.percent
     ? Math.round((subtotal * applied.percent) / 100)
     : applied?.amount
       ? Math.min(applied.amount, subtotal)
       : 0;
-  const freeShipping = Boolean(applied?.freeShipping);
+  const freeShipping = !wholesale && Boolean(applied?.freeShipping);
   const afterDiscount = subtotal - discountAmount;
 
   // El envío depende de la zona que cubra el departamento: se cotiza en
@@ -435,7 +436,7 @@ export function CheckoutForm({
           // Colombia es UTC-5 todo el año: offset fijo para que el
           // datetime-local llegue al servidor sin ambigüedad.
           servicePreferredAt: isServiceOrder && servicePreferredAt ? `${servicePreferredAt}:00-05:00` : "",
-          discountCode: applied ? code : "",
+          discountCode: applied && !wholesale ? code : "",
           dataConsent,
           ...(hasId
             ? { billingIdType: idType, billingIdNumber: idNumber, billingName: idType === "NIT" ? companyName : "" }
@@ -589,14 +590,14 @@ export function CheckoutForm({
 
       {/* En computador el código va en el resumen; en el celular, arriba
           del formulario (ver codeBox). */}
-      <div className="hidden lg:block">{codeBox}</div>
+      <div className="hidden lg:block">{!wholesale && codeBox}</div>
 
       {wholesale && <WholesaleProgress quote={wholesale} />}
 
       <div className="space-y-2 text-sm">
         <div className="flex justify-between text-brand-ink">
           <span>
-            Subtotal · {wholesale ? `${wholesale.totalPostales} postales (sin IVA)` : `${itemCount} ${itemCount === 1 ? "artículo" : "artículos"}`}
+            Subtotal · {wholesale ? `${wholesale.totalPostales} postales` : `${itemCount} ${itemCount === 1 ? "artículo" : "artículos"}`}
           </span>
           <span className="tabular-nums">{formatCOP(subtotal)}</span>
         </div>
@@ -666,9 +667,11 @@ export function CheckoutForm({
 
       <div className="bg-brand-surface lg:border-r lg:border-brand-line">
         <form onSubmit={handleSubmit} className="max-w-xl px-4 sm:px-8 py-8 space-y-8 lg:ml-auto lg:pr-12">
-          <div className="lg:hidden rounded-xl border border-brand-line bg-[color-mix(in_srgb,var(--brand-ink)_4%,var(--brand-bg))] p-4">
-            {codeBox}
-          </div>
+          {!wholesale && (
+            <div className="lg:hidden rounded-xl border border-brand-line bg-[color-mix(in_srgb,var(--brand-ink)_4%,var(--brand-bg))] p-4">
+              {codeBox}
+            </div>
+          )}
 
           <Section title="Contacto">
             <Field label="Correo electrónico" type="email" inputMode="email" autoComplete="email" required value={email} onChange={setEmail} />

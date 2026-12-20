@@ -2,7 +2,7 @@ import { copFormat } from "@/lib/pack-pricing";
 import { WHOLESALE_MIN_POSTALES, WHOLESALE_TIERS, type WholesaleQuote } from "@/lib/wholesale-pricing";
 
 /// El resumen del pedido mayorista: cuántas postales lleva, a cuánto sale cada una y cuánto le
-/// falta para el siguiente precio (o para el pedido mínimo). Sin IVA.
+/// falta para el siguiente precio (o para el pedido mínimo).
 export function WholesaleProgress({ quote }: { quote: WholesaleQuote }) {
   if (quote.totalPostales === 0) return null;
   const top = WHOLESALE_TIERS[WHOLESALE_TIERS.length - 1].from;
@@ -11,7 +11,6 @@ export function WholesaleProgress({ quote }: { quote: WholesaleQuote }) {
     <div className="rounded-lg border border-brand-line bg-brand-accent-soft p-3 text-sm" role="status">
       <p className="font-semibold text-brand-ink">
         {quote.totalPostales} postales · {quote.meetsMinimum ? `${copFormat(quote.unit)} cada una` : "pedido mayorista"}
-        <span className="ml-1 text-xs font-normal text-brand-ink-soft">(precios sin IVA)</span>
       </p>
       {!quote.meetsMinimum ? (
         <p className="mt-1 text-brand-ink">
