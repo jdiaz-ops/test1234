@@ -580,6 +580,26 @@ export const DATA_STEPS: DataStep[] = [
       return "done";
     },
   },
+  {
+    // 2026-12-20: el copiado solo veía las primeras 2000 fotos y dejó cientos enlazadas a GitHub y a Drive (las de Drive
+    // salen rotas). Copia a R2 todas las que falten, hasta que no quede ninguna.
+    id: "lapalmeraviajera:038-copiar-fotos-pendientes-a-r2",
+    independent: true,
+    async run({ deadline }) {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      if (!r2Config()) return "later";
+      const skip: string[] = [];
+      while (Date.now() < deadline) {
+        const result = await importLaPalmeraPhotos(brandId, { skip, limit: 12, concurrency: 4 });
+        skip.push(...result.failed);
+        if (result.storageDown) return "later";
+        if (result.remaining === 0) return skip.length === 0 ? "done" : "later";
+        if (result.saved === 0 && result.failed.length === 0) return "later";
+      }
+      return "later";
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.flatMap((spec): DataStep[] => [

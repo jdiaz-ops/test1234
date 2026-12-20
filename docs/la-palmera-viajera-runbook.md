@@ -201,3 +201,7 @@ Se quitó de la tienda con todas sus formas (postales sueltas, series de 6 y sur
 - **Carritos:** el del público y el mayorista no se mezclan (el segundo producto de otro tipo se rechaza con un mensaje). El carrito mayorista muestra la barra «Te faltan X postales para pagar $N cada una» y no deja pagar bajo 36.
 - **Ventas por diseño:** `postalSalesReport` abre surtidos y series en las postales que llevan; página `/admin/postales-vendidas` (por diseño, colección y estilo, público y mayorista). Solo pedidos pagados en producción.
 - **Decidido con Juan:** sin la frase «sin IVA» en ningún texto (el total no suma IVA aparte); el envío mayorista usa las mismas zonas y tarifas que el público (envío gratis desde $120.000 incluido); los códigos de descuento NO aplican a pedidos mayoristas (el checkout esconde la casilla y el servidor lo rechaza).
+
+## Copiado de fotos a R2: fotos que se quedaban atrás (2026-12-20)
+
+El copiado (`rehostImages`) solo miraba las primeras 2000 fotos de productos; con miles de fotos propias, las que faltaban (GitHub y Drive: las de Drive salen rotas en el navegador) quedaban fuera y los pasos se daban por terminados. Ahora la consulta excluye las que ya son nuestras (`ownHosts()`) y el paso `038-copiar-fotos-pendientes-a-r2` copia todas las que falten. Para revisar el estado: workflow «Diagnóstico de portada» sobre `catalogo-meta.xml` (líneas `IMG|…` con el estado de cada foto de las series de Santa Marta y de las que no están en R2).

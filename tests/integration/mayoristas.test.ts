@@ -137,3 +137,24 @@ describe.skipIf(!hasDb)("pedido mayorista", () => {
     expect(order.wholesale).toBe(false);
   });
 });
+
+describe.skipIf(!hasDb)("copiado de fotos a nuestro almacenamiento", () => {
+  it("ve las fotos externas aunque haya miles de fotos propias antes (antes solo miraba las primeras 2000)", async () => {
+    const { countExternalImages } = await import("@/server/services/image-rehost-service");
+    process.env.R2_PUBLIC_URL = "https://pub-prueba.r2.dev";
+    try {
+      const brand = await createSellingBrand();
+      const product = await prisma.product.create({ data: { brandId: brand.id, externalId: "lpv-A1", manual: true, name: "Postal", price: 6000, url: "/t/x", slug: "p", status: "ACTIVE", available: true } });
+      await prisma.productImage.createMany({ data: Array.from({ length: 2100 }, (_, i) => ({ productId: product.id, url: `https://pub-prueba.r2.dev/marcas/x/${i}.webp`, position: i })) });
+      await prisma.productImage.createMany({
+        data: [
+          { productId: product.id, url: "https://drive.google.com/uc?export=download&id=abc", position: 2100 },
+          { productId: product.id, url: "https://raw.githubusercontent.com/a/b/c.png", position: 2101 },
+        ],
+      });
+      expect((await countExternalImages(brand.id)).total).toBe(2);
+    } finally {
+      delete process.env.R2_PUBLIC_URL;
+    }
+  }, 60_000);
+});

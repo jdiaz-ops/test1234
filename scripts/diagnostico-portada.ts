@@ -300,7 +300,7 @@ async function main() {
       const hostOf = (u: string) => (/vercel-storage/.test(u) ? "blob" : /\.r2\.dev/.test(u) ? "r2" : /githubusercontent/.test(u) ? "github" : /drive\.google/.test(u) ? "drive" : "externa");
       let checked = 0;
       for (const item of items) {
-        const all = [tag(item, "g:image_link"), ...(item.match(/<g:additional_image_link>([\s\S]*?)<\/g:additional_image_link>/g) ?? []).map((m) => m.replace(/<\/?g:additional_image_link>/g, "").trim())].filter(Boolean);
+        const all = [tag(item, "g:image_link"), ...(item.match(/<g:additional_image_link>([\s\S]*?)<\/g:additional_image_link>/g) ?? []).map((m) => m.replace(/<\/?g:additional_image_link>/g, "").trim())].filter(Boolean).map((u) => u.replace(/&amp;/g, "&"));
         const title = tag(item, "g:title");
         const watch = /Santa Marta Cl/.test(title) && /Serie de 6/.test(title);
         for (const [i, u] of all.entries()) {

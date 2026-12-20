@@ -25,6 +25,12 @@ const OWN_HOST_SUFFIXES = ["vercel-storage.com", "marcolini.lat"];
 const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_SCAN = 2000;
 
+/// Los nombres de servidor que cuentan como «propios» (para no volver a copiar sus fotos).
+function ownHosts(): string[] {
+  const r2Host = r2PublicHost();
+  return [...OWN_HOST_SUFFIXES, ...(r2Host ? [r2Host] : [])];
+}
+
 export function isExternalImageUrl(url: string | null | undefined): url is string {
   if (!url || !/^https?:\/\//i.test(url)) return false;
   try {
@@ -67,8 +73,14 @@ export function imageUrlsInHtml(html: string): string[] {
 /// intentaron y fallaron en esta pasada.
 async function findExternalImages(brandId: string, exclude: Set<string>) {
   const [images, products, variants, variantGalleries, collections, sections, pages, descriptions, theme] = await Promise.all([
+    // Solo las que NO están ya en nuestro almacenamiento: con miles de fotos propias, mirar solo
+    // las primeras 2000 dejaba fuera a las que faltaban y el copiado daba todo por terminado.
     prisma.productImage.findMany({
-      where: { product: { brandId }, url: { startsWith: "http" } },
+      where: {
+        product: { brandId },
+        url: { startsWith: "http" },
+        AND: ownHosts().map((host) => ({ NOT: { url: { contains: host } } })),
+      },
       select: { url: true },
       orderBy: { createdAt: "asc" },
       take: MAX_SCAN,
