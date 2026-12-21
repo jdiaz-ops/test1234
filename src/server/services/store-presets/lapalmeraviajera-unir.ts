@@ -115,3 +115,118 @@ export async function organizeMenuV3(brandId: string): Promise<void> {
     for (const [position, k] of kidsR.entries()) if (k.position !== position) await db.update({ where: { id: k.id }, data: { position } });
   }
 }
+
+/// Colecciones «de todo» para los «Ver todo…» del menú (pedido del 2026-12-21): reúnen las postales,
+/// series y surtidos de varias colecciones SIN quitárselas. No salen en «Todas las categorías».
+export type GroupPlan = { name: string; sources: string[] };
+export const GROUP_PLANS: GroupPlan[] = [
+  { name: "Todo lo religioso", sources: ["Vírgenes de Colombia", "Santuarios e iglesias", "Santuarios e iglesias I", "Iglesias de Cartagena", "Mompox, Tunja y Boyacá", "Templos de Bogotá", "Navidad", "Objetos de devoción"] },
+  { name: "Todas las aves y animales", sources: ["Aves de Colombia", "Mamíferos de Colombia", "Reptiles y anfibios de Colombia", "Vida de agua dulce y mar de Colombia", "Mariposas de Colombia"] },
+  {
+    name: "Toda la naturaleza",
+    sources: ["Aves de Colombia", "Mamíferos de Colombia", "Reptiles y anfibios de Colombia", "Vida de agua dulce y mar de Colombia", "Mariposas de Colombia", "Flores de Colombia", "Árboles y palmas de Colombia", "Frutas, café y cacao", "Mar y aguas de Colombia"],
+  },
+];
+
+export async function groupStoreCollections(brandId: string, plans: GroupPlan[] = GROUP_PLANS): Promise<{ created: number; added: number }> {
+  let created = 0;
+  let added = 0;
+  for (const plan of plans) {
+    const sources = await prisma.brandCollection.findMany({ where: { brandId, name: { in: plan.sources } } });
+    if (sources.length === 0) continue;
+    let target = await prisma.brandCollection.findFirst({ where: { brandId, name: plan.name } });
+    if (!target) {
+      target = await createBrandCollection(brandId, { name: plan.name });
+      created++;
+    }
+    if (target.showInCategories || !target.imageUrl) {
+      const image = sources.find((s) => s.imageUrl)?.imageUrl ?? null;
+      target = await prisma.brandCollection.update({ where: { id: target.id }, data: { showInCategories: false, ...(target.imageUrl || !image ? {} : { imageUrl: image }) } });
+    }
+    let next = await prisma.productBrandCollection.count({ where: { collectionId: target.id } });
+    const have = new Set((await prisma.productBrandCollection.findMany({ where: { collectionId: target.id }, select: { productId: true } })).map((r) => r.productId));
+    for (const source of plan.sources.flatMap((n) => sources.filter((s) => s.name === n))) {
+      const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: source.id }, orderBy: { position: "asc" } });
+      for (const row of rows) {
+        if (have.has(row.productId)) continue;
+        have.add(row.productId);
+        await prisma.productBrandCollection.create({ data: { productId: row.productId, collectionId: target.id, position: next++ } });
+        added++;
+      }
+    }
+  }
+  return { created, added };
+}
+
+/// Menú en orden alfabético con «Ver todo…» primero en cada submenú (pedido del 2026-12-21). «Aves y
+/// animales» pasa dentro de «Naturaleza» (el menú llega a tres niveles: sus colecciones van sueltas).
+/// «Destinos» lleva «Ver todos los destinos» de primero. No se repite.
+export async function organizeMenuV4(brandId: string): Promise<void> {
+  const db = prisma.storefrontMenuItem;
+  const temas = await temasMenuRoot(brandId);
+  const destinos = await destinosMenuRoot(brandId);
+  const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, "es", { sensitivity: "base" });
+  const kidsOf = (parentId: string) => db.findMany({ where: { brandId, parentId }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
+  const slugOf = async (name: string) => (await prisma.brandCollection.findFirst({ where: { brandId, name }, select: { slug: true } }))?.slug ?? null;
+  const setOrder = async (ids: string[]) => {
+    for (const [position, id] of ids.entries()) await db.update({ where: { id }, data: { position } });
+  };
+  /// Pone «Ver todo…» (si la colección existe) primero y el resto por orden alfabético.
+  const arrange = async (parentId: string, verTodo: { label: string; name: string }[]) => {
+    const heads: string[] = [];
+    for (const v of verTodo) {
+      const slug = await slugOf(v.name);
+      if (!slug) continue;
+      const url = `/coleccion/${slug}`;
+      let item = await db.findFirst({ where: { brandId, url } });
+      if (item) item = await db.update({ where: { id: item.id }, data: { parentId, label: v.label } });
+      else item = await createStorefrontMenuItem(brandId, { label: v.label, url, parentId });
+      heads.push(item.id);
+    }
+    const rest = (await kidsOf(parentId)).filter((k) => !heads.includes(k.id));
+    const verTodos = rest.filter((k) => k.url === "/destinos");
+    await setOrder([...heads, ...verTodos.map((k) => k.id), ...rest.filter((k) => k.url !== "/destinos").sort(byLabel).map((k) => k.id)]);
+  };
+
+  // «Aves y animales» entra a «Naturaleza» (sus colecciones, sueltas).
+  const group = (label: string) => db.findFirst({ where: { brandId, label, url: "#", parentId: temas.id } });
+  const naturaleza = await group("Naturaleza");
+  const aves = await group("Aves y animales");
+  if (naturaleza) {
+    if (aves) {
+      await db.updateMany({ where: { parentId: aves.id }, data: { parentId: naturaleza.id } });
+      await db.delete({ where: { id: aves.id } });
+    }
+    await arrange(naturaleza.id, [
+      { label: "Ver toda la naturaleza", name: "Toda la naturaleza" },
+      { label: "Ver todas las aves y animales", name: "Todas las aves y animales" },
+    ]);
+  }
+  const religiosas = await group("Religiosas");
+  if (religiosas) await arrange(religiosas.id, [{ label: "Ver todo lo religioso", name: "Todo lo religioso" }]);
+  await arrange(destinos.id, []);
+
+  // «Temas»: sus submenús en orden alfabético.
+  const temaKids = await kidsOf(temas.id);
+  await setOrder(temaKids.sort(byLabel).map((k) => k.id));
+}
+
+/// Las cuatro colecciones de iglesias pasan a una sola (pedido del 2026-12-21).
+export const MERGE_PLANS_IGLESIAS: MergePlan[] = [
+  { name: "Santuarios e iglesias", sources: ["santuarios-e-iglesias-i", "iglesias-de-cartagena", "mompox-tunja-y-boyaca", "templos-de-bogota"] },
+];
+
+/// Menú después de juntar las iglesias: fuera las cuatro, y «Santuarios e iglesias» dentro de «Religiosas».
+export async function organizeMenuIglesias(brandId: string): Promise<void> {
+  const db = prisma.storefrontMenuItem;
+  const temas = await temasMenuRoot(brandId);
+  const religiosas = await db.findFirst({ where: { brandId, label: "Religiosas", url: "#", parentId: temas.id } });
+  const plan = MERGE_PLANS_IGLESIAS[0];
+  await db.deleteMany({ where: { brandId, url: { in: plan.sources.map((s) => `/coleccion/${s}`) } } });
+  const target = await prisma.brandCollection.findFirst({ where: { brandId, name: plan.name }, select: { slug: true } });
+  if (!religiosas || !target) return;
+  const url = `/coleccion/${target.slug}`;
+  const existing = await db.findFirst({ where: { brandId, url } });
+  if (existing) await db.update({ where: { id: existing.id }, data: { parentId: religiosas.id, label: plan.name } });
+  else await createStorefrontMenuItem(brandId, { label: plan.name, url, parentId: religiosas.id });
+}

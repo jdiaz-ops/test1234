@@ -408,3 +408,55 @@ describe("Destinos dentro de Temas (2026-12-21)", () => {
     expect(tree[1].children[0].children.map((n) => n.url)).toEqual(["/destinos/cartagena", "/destinos"]);
   }, 60_000);
 });
+
+describe("ver todo y orden alfabético (2026-12-21)", () => {
+  it.skipIf(!hasDb)("Ver todo primero, orden alfabético, Aves y animales dentro de Naturaleza, iglesias en una sola", async () => {
+    const { groupStoreCollections, mergeStoreCollections, organizeMenuIglesias, organizeMenuV4, MERGE_PLANS_IGLESIAS } = await import("@/server/services/store-presets/lapalmeraviajera-unir");
+    const { createStorefrontMenuItem, listStorefrontMenuTree } = await import("@/server/services/store-page-service");
+    const { createBrandCollection } = await import("@/server/services/brand-collection-service");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    const bySlug = (slug: string) => NEW_COLLECTIONS.find((c) => c.slug === slug)!;
+    for (const slug of ["santuarios-e-iglesias-i", "iglesias-de-cartagena", "aves-del-caribe"]) await publishCollectionSpec(brandId, bySlug(slug));
+    await mergeStoreCollections(brandId, MERGE_PLANS_IGLESIAS);
+    // Colecciones ya juntas antes (nombres de hoy), con sus productos.
+    for (const name of ["Aves de Colombia", "Mamíferos de Colombia"]) await createBrandCollection(brandId, { name });
+    const aves = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, name: "Aves de Colombia" } });
+    const caribe = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, slug: "aves-del-caribe" } });
+    for (const row of await prisma.productBrandCollection.findMany({ where: { collectionId: caribe.id } })) await prisma.productBrandCollection.create({ data: { productId: row.productId, collectionId: aves.id, position: row.position } });
+
+    await prisma.storefrontMenuItem.deleteMany({ where: { brandId } });
+    const temas = await createStorefrontMenuItem(brandId, { label: "Temas", url: "#" });
+    const rel = await createStorefrontMenuItem(brandId, { label: "Religiosas", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Navidad", url: "/coleccion/navidad", parentId: rel.id });
+    await createStorefrontMenuItem(brandId, { label: "Vírgenes de Colombia", url: "/coleccion/virgenes-de-colombia", parentId: rel.id });
+    const ig = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, name: "Santuarios e iglesias" } });
+    await createStorefrontMenuItem(brandId, { label: "Santuarios e iglesias I", url: "/coleccion/santuarios-e-iglesias-i", parentId: rel.id });
+    const nat = await createStorefrontMenuItem(brandId, { label: "Naturaleza", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Flores de Colombia", url: "/coleccion/flores-de-colombia", parentId: nat.id });
+    const av = await createStorefrontMenuItem(brandId, { label: "Aves y animales", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Aves de Colombia", url: `/coleccion/${aves.slug}`, parentId: av.id });
+    await createStorefrontMenuItem(brandId, { label: "Mamíferos de Colombia", url: "/coleccion/mamiferos-de-colombia", parentId: av.id });
+    const dest = await createStorefrontMenuItem(brandId, { label: "Destinos", url: "#", parentId: temas.id });
+    for (const s of ["santa-marta", "cartagena", "boyaca"]) await createStorefrontMenuItem(brandId, { label: s === "santa-marta" ? "Santa Marta" : s === "cartagena" ? "Cartagena" : "Boyacá", url: `/destinos/${s}`, parentId: dest.id });
+    await createStorefrontMenuItem(brandId, { label: "Ver todos los destinos", url: "/destinos", parentId: dest.id });
+
+    expect((await groupStoreCollections(brandId)).created).toBe(3);
+    expect((await groupStoreCollections(brandId)).created).toBe(0);
+    await organizeMenuIglesias(brandId);
+    await organizeMenuV4(brandId);
+    await organizeMenuV4(brandId);
+    const tree = await listStorefrontMenuTree(brandId);
+    const t = tree.find((n) => n.label === "Temas")!;
+    expect(t.children.map((n) => n.label)).toEqual(["Destinos", "Naturaleza", "Religiosas"]);
+    expect(t.children[0].children.map((n) => n.label)).toEqual(["Ver todos los destinos", "Boyacá", "Cartagena", "Santa Marta"]);
+    expect(t.children[1].children.map((n) => n.label)).toEqual(["Ver toda la naturaleza", "Ver todas las aves y animales", "Aves de Colombia", "Flores de Colombia", "Mamíferos de Colombia"]);
+    expect(t.children[2].children.map((n) => n.label)).toEqual(["Ver todo lo religioso", "Navidad", "Santuarios e iglesias", "Vírgenes de Colombia"]);
+    expect(ig.slug).toBe("santuarios-e-iglesias");
+    const todo = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, name: "Todas las aves y animales" } });
+    expect(todo.showInCategories).toBe(false);
+  }, 120_000);
+});

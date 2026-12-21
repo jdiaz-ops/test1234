@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
-import { mergeStoreCollections, organizeMenuV3 } from "@/server/services/store-presets/lapalmeraviajera-unir";
+import { groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4 } from "@/server/services/store-presets/lapalmeraviajera-unir";
 import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
 import { createPausedTestCampaign } from "@/server/services/meta-campaigns-service";
 import { moveDestinosIntoTemas, organizeMenuV2, organizeTemasMenu } from "@/server/services/menu-destinos";
@@ -820,6 +820,31 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       await moveDestinosIntoTemas(brandId);
+      return "done";
+    },
+  },
+  {
+    // Colecciones «de todo» (Todo lo religioso, Todas las aves y animales, Toda la naturaleza) y menú en orden alfabético con «Ver todo…» primero; Aves y animales dentro de Naturaleza.
+    id: "lapalmeraviajera:057-ver-todo-y-orden-alfabetico",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await groupStoreCollections(brandId);
+      await organizeMenuV4(brandId);
+      return "done";
+    },
+  },
+  {
+    // Las cuatro colecciones de iglesias (Santuarios e iglesias I, Iglesias de Cartagena, Mompox, Tunja y Boyacá, Templos de Bogotá) pasan a una sola: «Santuarios e iglesias».
+    id: "lapalmeraviajera:058-unir-iglesias",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await mergeStoreCollections(brandId, MERGE_PLANS_IGLESIAS);
+      await organizeMenuIglesias(brandId);
+      await organizeMenuV4(brandId);
       return "done";
     },
   },

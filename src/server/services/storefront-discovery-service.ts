@@ -12,7 +12,7 @@ import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajer
 
 const NOT_WHOLESALE = { NOT: { brandCollections: { some: { collection: { slug: "mayoristas" } } } } } as const;
 const SMC_SLUG = "santa-marta-clasica";
-const NO_EXPLORAR = new Set(["todas-las-postales", "series-de-6", "kits-de-6", "mayoristas", "destinos"]);
+const NO_EXPLORAR = new Set(["todas-las-postales", "series-de-6", "kits-de-6", "mayoristas", "destinos", "todo-lo-religioso", "todas-las-aves-y-animales", "toda-la-naturaleza"]);
 
 export async function getThematicRelated(brandId: string, productId: string, limit = 4, options?: StockOptions) {
   const me = await prisma.product.findUnique({ where: { id: productId }, select: { externalId: true } });
