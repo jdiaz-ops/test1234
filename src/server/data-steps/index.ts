@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
-import { groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5 } from "@/server/services/store-presets/lapalmeraviajera-unir";
+import { applyPalmeraTodoSoloPostales, groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5 } from "@/server/services/store-presets/lapalmeraviajera-unir";
 import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
 import { createPausedTestCampaign } from "@/server/services/meta-campaigns-service";
 import { moveDestinosIntoTemas, organizeMenuV2, organizeTemasMenu } from "@/server/services/menu-destinos";
@@ -8,7 +8,7 @@ import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from 
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraHeroSoloImagen, applyPalmeraPortadaSinFilas } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraHeroSoloImagen, applyPalmeraPortadaSinFilas, applyPalmeraTodasImagen } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -918,6 +918,17 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       await applyPalmeraPortadaSinFilas(brandId);
       return "done";
+    },
+  },
+  {
+    // «Todo lo religioso», «Todas las aves y animales» y «Toda la naturaleza» solo con postales sueltas; y otra foto para el recuadro «Todas las postales».
+    id: "lapalmeraviajera:066-todo-solo-postales-y-foto",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraTodoSoloPostales(brandId);
+      return applyPalmeraTodasImagen(brandId);
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

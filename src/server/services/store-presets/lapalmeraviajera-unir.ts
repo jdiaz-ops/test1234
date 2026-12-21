@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { parseLpv } from "@/lib/palmera-afinidad";
 import { createBrandCollection } from "@/server/services/brand-collection-service";
 import { saveRedirects } from "@/server/services/storefront-redirect-service";
 import { createStorefrontMenuItem } from "@/server/services/store-page-service";
@@ -146,8 +147,10 @@ export async function groupStoreCollections(brandId: string, plans: GroupPlan[] 
     let next = await prisma.productBrandCollection.count({ where: { collectionId: target.id } });
     const have = new Set((await prisma.productBrandCollection.findMany({ where: { collectionId: target.id }, select: { productId: true } })).map((r) => r.productId));
     for (const source of plan.sources.flatMap((n) => sources.filter((s) => s.name === n))) {
-      const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: source.id }, orderBy: { position: "asc" } });
+      // Solo postales sueltas (como «Todas las postales»): las series y los surtidos tienen su propia colección.
+      const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: source.id }, orderBy: { position: "asc" }, include: { product: { select: { externalId: true } } } });
       for (const row of rows) {
+        if (parseLpv(row.product.externalId)?.kind !== "postal") continue;
         if (have.has(row.productId)) continue;
         have.add(row.productId);
         await prisma.productBrandCollection.create({ data: { productId: row.productId, collectionId: target.id, position: next++ } });
@@ -265,4 +268,15 @@ export async function organizeMenuV5(brandId: string): Promise<void> {
   const top = [todas?.id, groups[0]?.id, groups[1]?.id, groups[2]?.id, series?.id, mayoristas?.id].filter((x): x is string => Boolean(x));
   const rest = (await db.findMany({ where: { brandId, parentId: null }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] })).map((r) => r.id).filter((id) => !top.includes(id));
   for (const [position, id] of [...top, ...rest].entries()) await db.update({ where: { id }, data: { position } });
+}
+
+/// Las colecciones «Todo lo religioso», «Todas las aves y animales» y «Toda la naturaleza» llevan solo
+/// postales sueltas (arregla las que ya se habían armado con series). No se repite. Devuelve cuántas quitó.
+export async function applyPalmeraTodoSoloPostales(brandId: string): Promise<number> {
+  const collections = await prisma.brandCollection.findMany({ where: { brandId, name: { in: GROUP_PLANS.map((p) => p.name) } }, select: { id: true } });
+  if (collections.length === 0) return 0;
+  const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: { in: collections.map((c) => c.id) } }, include: { product: { select: { externalId: true } } } });
+  const drop = rows.filter((r) => parseLpv(r.product.externalId)?.kind !== "postal").map((r) => r.id);
+  if (drop.length > 0) await prisma.productBrandCollection.deleteMany({ where: { id: { in: drop } } });
+  return drop.length;
 }

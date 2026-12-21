@@ -491,6 +491,12 @@ describe("ver todo y orden alfabético (2026-12-21)", () => {
     await createStorefrontMenuItem(brandId, { label: "Ver todos los destinos", url: "/destinos", parentId: dest.id });
 
     expect((await groupStoreCollections(brandId)).created).toBe(3);
+    // Las «de todo» llevan solo postales sueltas (nada de series ni surtidos).
+    const { applyPalmeraTodoSoloPostales } = await import("@/server/services/store-presets/lapalmeraviajera-unir");
+    const todoRows = await prisma.productBrandCollection.findMany({ where: { collection: { brandId, name: "Toda la naturaleza" } }, include: { product: { select: { externalId: true } } } });
+    expect(todoRows.length).toBeGreaterThan(0);
+    expect(todoRows.every((r) => parseLpv(r.product.externalId)?.kind === "postal")).toBe(true);
+    expect(await applyPalmeraTodoSoloPostales(brandId)).toBe(0);
     expect((await groupStoreCollections(brandId)).created).toBe(0);
     await organizeMenuIglesias(brandId);
     await organizeMenuV4(brandId);

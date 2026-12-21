@@ -509,7 +509,7 @@ export function StoreHeader({
           </div>
           {/* Fila de computadora. */}
           <div
-            className={`hidden sm:flex items-center gap-4 ${desktopCentered ? "sm:grid sm:grid-cols-3" : "justify-between"}`}
+            className={`hidden sm:flex items-center gap-4 ${desktopCentered ? "sm:grid sm:grid-cols-[1fr_auto_1fr]" : "justify-between"}`}
           >
             <div>{logoLink}</div>
             {desktopCentered && <div className="hidden sm:flex justify-center">{desktopNav}</div>}

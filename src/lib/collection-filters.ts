@@ -28,7 +28,7 @@ export type FilterableProduct = {
 
 export type FacetValue = { value: string; count: number };
 export type Facet = { key: string; label: string; values: FacetValue[] };
-/// min incluido, max excluido; max null = sin tope.
+/// min excluido, max incluido (un producto de $30.000 es «Hasta $30.000»); max null = sin tope.
 export type PriceBucket = { key: string; label: string; min: number; max: number | null; count: number };
 
 export type SortKey = "recommended" | "price-asc" | "price-desc" | "name";
@@ -168,7 +168,7 @@ export function priceBuckets(prices: number[]): PriceBucket[] {
   });
   buckets.push({ key: `p${cuts.length}`, label: `Más de ${formatPesos(lower)}`, min: lower, max: null, count: 0 });
   for (const price of prices) {
-    const b = buckets.find((x) => price >= x.min && (x.max == null || price < x.max));
+    const b = buckets.find((x) => price > x.min && (x.max == null || price <= x.max));
     if (b) b.count++;
   }
   return buckets.filter((b) => b.count > 0);
@@ -225,7 +225,7 @@ export function matchesFilters(product: FilterableProduct, state: FilterState, b
   if (state.price.length > 0) {
     const inRange = state.price.some((key) => {
       const b = buckets.find((x) => x.key === key);
-      return b ? product.price >= b.min && (b.max == null || product.price < b.max) : false;
+      return b ? product.price > b.min && (b.max == null || product.price <= b.max) : false;
     });
     if (!inRange) return false;
   }

@@ -164,4 +164,15 @@ describe("filtros fusionados de La Palmera Viajera", () => {
     expect(names).not.toContain("Colombia");
     expect(lugar.values.find((v) => v.value === "Bogotá")!.count).toBe(1);
   });
+
+  it("el tope de un rango de precio es inclusivo: $30.000 es «Hasta $30.000»", () => {
+    const buckets = priceBuckets([6000, 6000, 6000, 6000, 6000, 6000, 30000, 30000]);
+    expect(buckets.map((b) => b.label)).toEqual(["Hasta $ 30.000"]);
+    expect(buckets[0].count).toBe(8);
+    const items = [6000, 30000, 36000].map((price, i) => ({ id: `${i}`, name: `p${i}`, price, stock: 5 }));
+    const b = priceBuckets([6000, 6000, 30000, 30000, 36000, 90000]);
+    const hasta = b.find((x) => x.label.startsWith("Hasta"))!;
+    const mine = applyFilters(items, { ...EMPTY_FILTERS, price: [hasta.key] }, b);
+    expect(mine.map((x) => x.price)).toContain(30000);
+  });
 });

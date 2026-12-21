@@ -717,6 +717,27 @@ export async function applyPalmeraPortadaSinFilas(brandId: string): Promise<numb
   return hide.length;
 }
 
+/// 2026-12-21: el recuadro «Todas las postales» de «Encuentra tu postal» usa una postal sin marco
+/// (la anterior traía un borde beige y se veía más chica que las otras). No se repite.
+export async function applyPalmeraTodasImagen(brandId: string): Promise<"done" | "later"> {
+  const sec = (await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Encuentra tu postal");
+  if (!sec) return "later";
+  const config = sec.config as { items?: { imageUrl?: string; link?: string }[] };
+  const items = config.items ?? [];
+  const idx = items.findIndex((i) => /todas-las-postales/.test(i.link ?? ""));
+  if (idx < 0) return "later";
+  const used = new Set(items.map((i, n) => (n === idx ? "" : i.imageUrl ?? "")));
+  for (const externalId of ["lpv-AVE-A1", "lpv-MED-A1", "lpv-FAN-A1", "lpv-PAL-A1", "lpv-FLO-A2"]) {
+    const p = await prisma.product.findFirst({ where: { brandId, externalId, status: "ACTIVE" }, select: { imageUrl: true } });
+    if (p?.imageUrl && p.imageUrl.includes(".r2.dev/") && !used.has(p.imageUrl)) {
+      const next = items.map((i, n) => (n === idx ? { ...i, imageUrl: p.imageUrl! } : i));
+      await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, items: next } as Prisma.InputJsonValue } });
+      return "done";
+    }
+  }
+  return "later";
+}
+
 /// 2026-12-21: la fila de series de la portada muestra una serie de cada colección (Óleo primero),
 /// alternando familias, en vez de las mismas 3 colecciones en todos sus estilos. Solo cambia el orden.
 export async function applyPalmeraSeriesVariadas(brandId: string): Promise<number> {
