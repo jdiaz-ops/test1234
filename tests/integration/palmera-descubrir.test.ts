@@ -254,7 +254,7 @@ describe("menú: Temas ordenado", () => {
     const tree = await listStorefrontMenuTree(brandId);
     expect(tree.map((n) => n.label)).toEqual(["Temas", "Mayoristas"]);
     const kids = tree[0].children;
-    expect(kids.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 · ahorras 17%", "Destinos", "Aves", "Animales"]);
+    expect(kids.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 postales", "Destinos", "Aves", "Animales"]);
     expect(kids.map((n) => n.url)).toEqual(["/coleccion/todas-las-postales", "/coleccion/series-de-6", "#", "#", "#"]);
     // Sin el grupo «Santa Marta»: la colección cuelga de Destinos.
     expect(kids[2].children.map((n) => n.label)).toEqual(["Santa Marta Clásica", "Ciudades"]);

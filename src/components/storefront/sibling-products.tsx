@@ -44,7 +44,7 @@ function KitTile({ kit, basePath, tall, saving }: { kit: KitOption; basePath: st
           // eslint-disable-next-line @next/next/no-img-element -- foto del kit
           <img src={kit.imageUrl} alt={kit.name} className="h-20 w-20 object-cover" />
         ) : (
-          <span className="flex h-20 w-20 items-center justify-center px-1 text-center text-[10px] leading-tight text-brand-ink">Serie de 6</span>
+          <span className="flex h-20 w-20 items-center justify-center px-1 text-center text-[10px] leading-tight text-brand-ink">Serie de 6 postales</span>
         )}
       </Link>
       <span className="mt-1 block text-center text-[11px] font-semibold leading-tight text-brand-accent">Colección completa de 6</span>

@@ -51,7 +51,7 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     const tree = await listStorefrontMenuTree(brandId);
     // «Destinos» va dentro de «Temas»; arriba de todo, «Ver todas las postales» y las series de 6.
     expect(tree.map((n) => n.label)).toEqual(["Temas", "Mayoristas"]);
-    expect(tree[0].children.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 · ahorras 17%", "Destinos"]);
+    expect(tree[0].children.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 postales", "Destinos"]);
     expect(tree[0].children.map((n) => n.url)).toEqual(["/coleccion/todas-las-postales", "/coleccion/kits-de-6", "#"]);
     expect(tree[0].children[2].children.map((n) => n.url)).toEqual(["/coleccion/santa-marta-clasica"]);
 
@@ -156,7 +156,7 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     await publishCollectionSpec(brandId, { ...TAYRONA, prefix: "AVS", name: "Aves de la Sierra Nevada", slug: "aves-de-la-sierra-nevada", kind: "tema", group: "Aves", designs: ["Cotorra", "Estrellita", "Ala de sable", "Tucán", "Guacamaya", "Cóndor"] });
     await publishCollectionSpec(brandId, { ...TAYRONA, prefix: "HAB", name: "Hablar costeño", slug: "hablar-costeno", kind: "tema", group: undefined, designs: ["Ajá", "Mi llave", "Qué hubo", "Eche", "Ve", "Sabroso"] });
     const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
-    expect(temas.children.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 · ahorras 17%", "Destinos", "Aves", "Hablar costeño"]);
+    expect(temas.children.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 postales", "Destinos", "Aves", "Hablar costeño"]);
     expect(temas.children[3].children.map((n) => n.label)).toEqual(["Aves de la Sierra Nevada"]);
 
     // La postal ofrece el kit de su colección, en su estilo.

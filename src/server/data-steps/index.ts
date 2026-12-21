@@ -681,6 +681,18 @@ export const DATA_STEPS: DataStep[] = [
       return "done";
     },
   },
+  {
+    // Menú: «Series de 6 postales», sin «ahorras 17%». Paso nuevo: el 041 ya había corrido.
+    id: "lapalmeraviajera:045-menu-series-sin-ahorro",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await prisma.brandCollection.updateMany({ where: { brandId, slug: { in: ["series-de-6", "kits-de-6"] } }, data: { name: "Series de 6 postales" } });
+      await organizeTemasMenu(brandId);
+      return "done";
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.flatMap((spec): DataStep[] => [

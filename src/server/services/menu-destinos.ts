@@ -56,7 +56,7 @@ export async function moveDestinosIntoTemas(brandId: string): Promise<boolean> {
 }
 
 export const MENU_VER_TODAS = "Ver todas las postales";
-export const MENU_SERIES = "Series de 6 · ahorras 17%";
+export const MENU_SERIES = "Series de 6 postales";
 
 /// El orden de «Temas» (pedido del 2026-12-21): primero «Ver todas las postales» (la colección de
 /// postales sueltas), luego las series de 6, luego «Destinos» y después los demás temas. Las dos
