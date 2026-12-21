@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
 import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
+import { createPausedTestCampaign } from "@/server/services/meta-campaigns-service";
 import { organizeTemasMenu } from "@/server/services/menu-destinos";
 import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from "@/server/services/destination-service";
 import type { DataStep } from "@/server/data-steps/runner";
@@ -742,6 +743,17 @@ export const DATA_STEPS: DataStep[] = [
       const { missingSets } = await syncMetaAudiences({ catalogId, token, accountId, pixelId });
       // Sets que aún no existen (el paso 048 los crea): se reintenta en la próxima corrida.
       return missingSets > 0 ? "later" : "done";
+    },
+  },
+  {
+    // Prueba de permisos: una campaña vacía y APAGADA («Prueba de permisos»), sin presupuesto ni anuncios. Si Meta la rechaza, el error queda en Pasos de datos.
+    id: "lapalmeraviajera:050-prueba-campana-apagada",
+    independent: true,
+    async run() {
+      const { META_CATALOG_TOKEN: token, META_AD_ACCOUNT_ID: accountId } = process.env;
+      if (!token || !accountId) return "skip";
+      await createPausedTestCampaign({ accountId, token, name: "Prueba de permisos · apagada" });
+      return "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
