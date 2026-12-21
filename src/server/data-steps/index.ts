@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
-import { groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4 } from "@/server/services/store-presets/lapalmeraviajera-unir";
+import { groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5 } from "@/server/services/store-presets/lapalmeraviajera-unir";
 import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
 import { createPausedTestCampaign } from "@/server/services/meta-campaigns-service";
 import { moveDestinosIntoTemas, organizeMenuV2, organizeTemasMenu } from "@/server/services/menu-destinos";
@@ -8,7 +8,7 @@ import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from 
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraHeroSoloImagen } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -876,6 +876,37 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       return applyPalmeraExploraTodas(brandId);
+    },
+  },
+  {
+    // Portada: «Encuentra tu postal» con una postal por recuadro (Religiosas, Naturaleza, Destinos, Todas las postales).
+    id: "lapalmeraviajera:062-encuentra-tu-postal",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      return applyPalmeraEncuentraTuPostal(brandId);
+    },
+  },
+  {
+    // Menú sin «Temas»: Destinos, Naturaleza y Religiosas arriba; nombres cortos y «Ver todo…» primero.
+    id: "lapalmeraviajera:063-menu-sin-temas",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await organizeMenuV5(brandId);
+      return "done";
+    },
+  },
+  {
+    // Arregla el 060: los banners del carrusel (16:9 con el texto pintado) van sin texto ni botón; con texto se cortan en el celular.
+    id: "lapalmeraviajera:064-carrusel-solo-imagen",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      return applyPalmeraHeroSoloImagen(brandId);
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

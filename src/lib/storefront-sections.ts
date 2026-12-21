@@ -271,7 +271,7 @@ export type ProductCatalogConfig = z.infer<typeof productCatalogConfigSchema>;
 /// marca lo edita como cualquier otra sección, o lo agrega a mano. Pedido
 /// del 2026-10-19: "si la sección o bloque no existe, que lo cree la IA y
 /// lo agregue al editor. Todo debe ser personalizable."
-export const CUSTOM_BLOCK_LAYOUTS = ["text", "image-text", "cards", "accordion", "quotes", "hero", "tiles", "values"] as const;
+export const CUSTOM_BLOCK_LAYOUTS = ["text", "image-text", "cards", "accordion", "quotes", "hero", "tiles", "values", "postcards"] as const;
 export type CustomBlockLayout = (typeof CUSTOM_BLOCK_LAYOUTS)[number];
 export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   text: "Texto con botón",
@@ -282,6 +282,7 @@ export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   hero: "Carrusel de portada (foto vertical con texto abajo, o banner horizontal 16:9 si no hay texto)",
   tiles: "Bloques grandes de colección (foto cuadrada con nombre)",
   values: "Frase de marca con puntos de confianza (envío, pagos, guía)",
+  postcards: "Una postal por recuadro, con el nombre debajo",
 };
 
 /// Vacío = el color del tema.

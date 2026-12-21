@@ -230,3 +230,39 @@ export async function organizeMenuIglesias(brandId: string): Promise<void> {
   if (existing) await db.update({ where: { id: existing.id }, data: { parentId: religiosas.id, label: plan.name } });
   else await createStorefrontMenuItem(brandId, { label: plan.name, url, parentId: religiosas.id });
 }
+
+/// Menú sin «Temas» (pedido del 2026-12-21): Destinos, Naturaleza y Religiosas suben al primer nivel,
+/// con nombres cortos y sin «de Colombia»; cada submenú con «Ver todo…» primero y en orden alfabético.
+/// Primer nivel: Todas las postales · Destinos · Naturaleza · Religiosas · Series de 6 postales · Mayoristas.
+export async function organizeMenuV5(brandId: string): Promise<void> {
+  const db = prisma.storefrontMenuItem;
+  const temas = await db.findFirst({ where: { brandId, label: "Temas", url: "#", parentId: null } });
+  const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, "es", { sensitivity: "base" });
+  const short = (label: string) => label.replace(/\s+de Colombia$/i, "");
+  const group = async (label: string) =>
+    (await db.findFirst({ where: { brandId, label, url: "#", parentId: null } })) ?? (temas ? await db.findFirst({ where: { brandId, label, url: "#", parentId: temas.id } }) : null);
+  const groups = [await group("Destinos"), await group("Naturaleza"), await group("Religiosas")];
+  for (const g of groups) {
+    if (!g) continue;
+    await db.update({ where: { id: g.id }, data: { parentId: null } });
+    const kids = await db.findMany({ where: { brandId, parentId: g.id }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
+    const heads = kids.filter((k) => /^Ver (todo|toda|todos|todas)\b/i.test(k.label));
+    const rest = kids.filter((k) => !heads.includes(k));
+    const ordered = [
+      ...heads.sort((a, b) => (a.url === "/destinos" ? 0 : 1) - (b.url === "/destinos" ? 0 : 1)),
+      ...rest.map((k) => ({ ...k, label: short(k.label) })).sort(byLabel),
+    ];
+    for (const [position, k] of ordered.entries()) await db.update({ where: { id: k.id }, data: { label: heads.some((h) => h.id === k.id) ? k.label : short(k.label), position } });
+  }
+  if (temas) await db.delete({ where: { id: temas.id } }); // ya sin hijos
+  const take = async (urls: string[], label: string) => {
+    const found = await db.findFirst({ where: { brandId, url: { in: urls } }, orderBy: { createdAt: "asc" } });
+    return found ? db.update({ where: { id: found.id }, data: { label, parentId: null } }) : null;
+  };
+  const todas = await take(["/coleccion/todas-las-postales"], "Todas las postales");
+  const series = await take(["/coleccion/series-de-6", "/coleccion/kits-de-6"], "Series de 6 postales");
+  const mayoristas = await db.findFirst({ where: { brandId, parentId: null, label: "Mayoristas" } });
+  const top = [todas?.id, groups[0]?.id, groups[1]?.id, groups[2]?.id, series?.id, mayoristas?.id].filter((x): x is string => Boolean(x));
+  const rest = (await db.findMany({ where: { brandId, parentId: null }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] })).map((r) => r.id).filter((id) => !top.includes(id));
+  for (const [position, id] of [...top, ...rest].entries()) await db.update({ where: { id }, data: { position } });
+}

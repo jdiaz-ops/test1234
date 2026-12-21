@@ -641,6 +641,7 @@ const ITEM_LABELS: Record<CustomBlockLayout, { item: string; title: string; text
   hero: { item: "Imagen de portada", title: "Título", text: "Texto corto", image: true, button: true },
   tiles: { item: "Bloque", title: "Nombre de la colección", text: "Palabra de arriba (ej. Colección)", image: true, button: true },
   values: { item: "Punto de confianza", title: "Título corto (ej. Envío gratis)", text: "Detalle", image: false, button: false },
+  postcards: { item: "Recuadro", title: "Nombre (ej. Religiosas)", text: "Línea de apoyo", image: true, button: false },
 };
 
 const EMPTY_ITEM: CustomBlockItem = { imageUrl: "", title: "", text: "", buttonText: "", link: "", icon: "" };

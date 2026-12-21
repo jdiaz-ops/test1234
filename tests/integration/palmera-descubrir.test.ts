@@ -352,6 +352,15 @@ describe("reforma del menú y la portada (2026-12-21)", () => {
     const exploraCfg = (await prisma.storefrontSection.findMany({ where: { brandId } })).find((x) => (x.config as { name?: string }).name === "Explora a tu manera")!.config as { items: { title: string; link: string }[] };
     expect(exploraCfg.items.map((i) => i.title)).toEqual(["Por tema", "Por destino", "Series de 6 postales", "Todas las postales"]);
     expect(exploraCfg.items.filter((i) => /todas-las-postales/.test(i.link))).toHaveLength(1);
+    const { applyPalmeraEncuentraTuPostal } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    expect(await applyPalmeraEncuentraTuPostal(brandId)).toBe("later");
+    await prisma.product.updateMany({ where: { brandId, externalId: { in: ["lpv-FLO-A1", "lpv-FLO-A2", "lpv-FLO-A3", "lpv-FLO-A4", "lpv-A1"] } }, data: { imageUrl: "https://pub-x.r2.dev/fotos/postal.webp", status: "ACTIVE" } });
+    expect(await applyPalmeraEncuentraTuPostal(brandId)).toBe("done");
+    expect(await applyPalmeraEncuentraTuPostal(brandId)).toBe("done");
+    const enc = (await prisma.storefrontSection.findMany({ where: { brandId } })).find((x) => (x.config as { name?: string }).name === "Encuentra tu postal")!.config as { layout: string; title: string; items: { title: string }[] };
+    expect(enc.layout).toBe("postcards");
+    expect(enc.title).toBe("Encuentra tu postal");
+    expect(enc.items.map((i) => i.title)).toEqual(["Religiosas", "Naturaleza", "Destinos", "Todas las postales"]);
     const { applyPalmeraHeroTextos } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
     expect(await applyPalmeraHeroTextos(brandId)).toBe("done");
     expect(await applyPalmeraHeroTextos(brandId)).toBe("done");
@@ -359,6 +368,12 @@ describe("reforma del menú y la portada (2026-12-21)", () => {
     expect(heroCfg.items[0].link).toMatch(/series-de-6|kits-de-6/);
     expect(JSON.stringify(heroCfg)).not.toMatch(/ilustr|\$30\.000|36\.000/);
     expect(heroCfg.items.map((i) => i.buttonText)).toEqual(["Ver las series", "Ver las vírgenes", "Ver Santa Marta"]);
+    // Y el arreglo: los banners vuelven a ir sin texto ni botón (la imagen ya los trae pintados).
+    const { applyPalmeraHeroSoloImagen } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    expect(await applyPalmeraHeroSoloImagen(brandId)).toBe("done");
+    const solo = (await prisma.storefrontSection.findMany({ where: { brandId } })).find((x) => (x.config as { name?: string }).name === "Carrusel de portada")!.config as { items: { link: string; text: string; buttonText: string }[] };
+    expect(solo.items.every((i) => i.text === "" && i.buttonText === "")).toBe(true);
+    expect(solo.items[0].link).toMatch(/series-de-6|kits-de-6/);
 
     await applyPalmeraTextosGoogle(brandId);
     const brand = await prisma.brandProfile.findUniqueOrThrow({ where: { id: brandId }, select: { description: true } });
@@ -479,6 +494,15 @@ describe("ver todo y orden alfabético (2026-12-21)", () => {
     expect(t.children[1].children.map((n) => n.label)).toEqual(["Ver toda la naturaleza", "Ver todas las aves y animales", "Aves de Colombia", "Flores de Colombia", "Mamíferos de Colombia"]);
     expect(t.children[2].children.map((n) => n.label)).toEqual(["Ver todo lo religioso", "Navidad", "Santuarios e iglesias", "Vírgenes de Colombia"]);
     expect(ig.slug).toBe("santuarios-e-iglesias");
+    // Sin «Temas»: tres grupos arriba, nombres cortos y Ver todo primero.
+    const { organizeMenuV5 } = await import("@/server/services/store-presets/lapalmeraviajera-unir");
+    await organizeMenuV5(brandId);
+    await organizeMenuV5(brandId);
+    const t5 = await listStorefrontMenuTree(brandId);
+    expect(t5.map((n) => n.label)).toEqual(["Destinos", "Naturaleza", "Religiosas"]);
+    expect(t5[1].children.map((n) => n.label)).toEqual(["Ver toda la naturaleza", "Ver todas las aves y animales", "Aves", "Flores", "Mamíferos"]);
+    expect(t5[2].children.map((n) => n.label)).toEqual(["Ver todo lo religioso", "Navidad", "Santuarios e iglesias", "Vírgenes"]);
+    expect(t5[0].children[0].label).toBe("Ver todos los destinos");
     const todo = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, name: "Todas las aves y animales" } });
     expect(todo.showInCategories).toBe(false);
   }, 120_000);

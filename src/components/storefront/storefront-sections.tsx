@@ -798,6 +798,47 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
       </section>
     );
   }
+  // Una postal por recuadro (pedido del 2026-12-21): la postal sobre un fondo suave y el nombre debajo,
+  // sin tapar la imagen. En celular, dos por fila.
+  if (layout === "postcards") {
+    const cards = items.filter((i) => i.imageUrl);
+    if (cards.length === 0) return null;
+    return (
+      <section className="mx-auto max-w-[1600px] px-4 py-8 sm:px-8 sm:py-12">
+        {(config.title || config.text) && (
+          <div className="mx-auto mb-6 max-w-2xl text-center">
+            {config.title && <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">{config.title}</h2>}
+            {config.text && <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">{config.text}</p>}
+          </div>
+        )}
+        <div className={`grid grid-cols-2 gap-3 sm:gap-5 ${cards.length >= 4 ? "lg:grid-cols-4" : cards.length === 3 ? "lg:grid-cols-3" : ""}`}>
+          {cards.map((card, i) => {
+            const href = resolveLink(card.link, basePath);
+            const body = (
+              <div className="flex flex-col items-center gap-3 text-center">
+                <div className="flex w-full justify-center rounded-xl bg-brand-accent-soft py-5 sm:py-7">
+                  <div className="relative aspect-[2/3] w-[46%] overflow-hidden rounded-sm shadow-lg">
+                    <StoreImage src={card.imageUrl} alt={card.title} className="object-cover" sizes="(min-width: 1024px) 12vw, 25vw" />
+                  </div>
+                </div>
+                <div>
+                  <p className="font-display text-lg font-semibold leading-tight text-brand-ink sm:text-xl">{card.title}</p>
+                  {card.text && <p className="mt-0.5 text-xs text-brand-ink-soft sm:text-sm">{card.text}</p>}
+                </div>
+              </div>
+            );
+            return href ? (
+              <Link key={i} href={href} className="block hover:opacity-90" aria-label={card.title}>
+                {body}
+              </Link>
+            ) : (
+              <div key={i}>{body}</div>
+            );
+          })}
+        </div>
+      </section>
+    );
+  }
   // Bloques grandes de colección: foto cuadrada con «Colección / Nombre» en
   // blanco sobre el cuarto de abajo, que la foto deja libre.
   if (layout === "tiles") {

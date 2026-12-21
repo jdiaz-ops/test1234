@@ -654,6 +654,57 @@ export async function applyPalmeraExploraTodas(brandId: string): Promise<"done" 
   return "done";
 }
 
+/// 2026-12-21: «Encuentra tu postal» (antes «Explora a tu manera»): una postal por recuadro con el nombre
+/// debajo (Religiosas, Naturaleza, Destinos, Todas las postales). No se repite.
+export async function applyPalmeraEncuentraTuPostal(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
+  const sec = sections.find((x) => ["Explora a tu manera", "Encuentra tu postal"].includes((x.config as { name?: string } | null)?.name ?? ""));
+  if (!sec) return "later";
+  const photo = async (ids: string[]) => {
+    for (const externalId of ids) {
+      const p = await prisma.product.findFirst({ where: { brandId, externalId, status: "ACTIVE" }, select: { imageUrl: true } });
+      if (p?.imageUrl && p.imageUrl.includes(".r2.dev/")) return p.imageUrl;
+    }
+    return null;
+  };
+  const [religiosas, naturaleza, destinos, todas] = await Promise.all([
+    photo(["lpv-VIR-A1", "lpv-VIR-A2", "lpv-VIR-A3", "lpv-FLO-A3"]),
+    photo(["lpv-FLO-A1", "lpv-AVE-A1", "lpv-FLT-A1"]),
+    photo(["lpv-CTG-A1", "lpv-CTG-A2", "lpv-A1", "lpv-FLO-A4"]),
+    photo(["lpv-A1", "lpv-A2", "lpv-FLO-A2"]),
+  ]);
+  if (!religiosas || !naturaleza || !destinos || !todas) return "later";
+  const old = sec.config as Record<string, unknown>;
+  const config = {
+    ...old,
+    name: "Encuentra tu postal",
+    layout: "postcards",
+    title: "Encuentra tu postal",
+    text: "Elige por dónde quieres empezar",
+    items: [
+      { imageUrl: religiosas, title: "Religiosas", text: "Vírgenes, santuarios, Navidad", buttonText: "", link: "/coleccion/todo-lo-religioso" },
+      { imageUrl: naturaleza, title: "Naturaleza", text: "Aves, flores, árboles, mar", buttonText: "", link: "/coleccion/toda-la-naturaleza" },
+      { imageUrl: destinos, title: "Destinos", text: "Santa Marta, Cartagena, Bogotá", buttonText: "", link: "/destinos" },
+      { imageUrl: todas, title: "Todas las postales", text: "Más de mil diseños", buttonText: "", link: "/coleccion/todas-las-postales" },
+    ],
+  };
+  await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: config as Prisma.InputJsonValue } });
+  return "done";
+}
+
+/// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
+/// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
+/// Se conserva el orden (series primero). No se repite.
+export async function applyPalmeraHeroSoloImagen(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
+  const hero = sections.find((x) => (x.config as { name?: string } | null)?.name === "Carrusel de portada");
+  if (!hero) return "later";
+  const config = hero.config as { items?: Record<string, unknown>[] };
+  const items = (config.items ?? []).map((i) => ({ ...i, text: "", buttonText: "" }));
+  await prisma.storefrontSection.update({ where: { id: hero.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
+  return "done";
+}
+
 /// 2026-12-21: la fila de series de la portada muestra una serie de cada colección (Óleo primero),
 /// alternando familias, en vez de las mismas 3 colecciones en todos sus estilos. Solo cambia el orden.
 export async function applyPalmeraSeriesVariadas(brandId: string): Promise<number> {
