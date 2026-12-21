@@ -134,7 +134,7 @@ describe("filtros fusionados de La Palmera Viajera", () => {
     expect(keys).not.toContain("destino");
     expect(keys).not.toContain("departamento");
     const lugar = facets.find((f) => f.key === "lugar")!;
-    expect(lugar.values.map((v) => v.value)).toEqual(expect.arrayContaining(["Cartagena", "Bolívar", "Antioquia", "Guatapé", "Colombia"]));
+    expect(lugar.values.map((v) => v.value)).toEqual(expect.arrayContaining(["Cartagena", "Bolívar", "Antioquia", "Guatapé", "Toda Colombia"]));
     expect(lugar.values.find((v) => v.value === "Antioquia")!.count).toBe(2);
     const tema = facets.find((f) => f.key === "tema")!;
     expect(tema.values.map((v) => v.value).sort()).toEqual(["Aves y animales", "Religiosas"]);
@@ -148,5 +148,20 @@ describe("filtros fusionados de La Palmera Viajera", () => {
     expect(antioquia.map((x) => x.id)).toEqual(["2", "3"]);
     const aves = applyFilters(products, { ...EMPTY_FILTERS, values: { tema: ["Aves y animales"] } }, buckets);
     expect(aves.map((x) => x.id)).toEqual(["1", "2"]);
+  });
+
+  it("une «Bogotá D.C.» con «Bogotá» y lee «Colombia» como «Toda Colombia»", () => {
+    const items = [
+      p("a", { Destino: "Bogotá", Departamento: "Bogotá D.C." }),
+      p("b", { Destino: "Colombia" }),
+      p("c", { Destino: "Cartagena", Departamento: "Bolívar" }),
+    ];
+    const lugar = buildFacets(items).facets.find((f) => f.key === "lugar")!;
+    const names = lugar.values.map((v) => v.value);
+    expect(names).toContain("Bogotá");
+    expect(names).toContain("Toda Colombia");
+    expect(names).not.toContain("Bogotá D.C.");
+    expect(names).not.toContain("Colombia");
+    expect(lugar.values.find((v) => v.value === "Bogotá")!.count).toBe(1);
   });
 });

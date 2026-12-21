@@ -58,7 +58,7 @@ describe.skipIf(!hasDb)("destinos de las postales", () => {
     await ensureDestinationMenu(brandId);
     expect(await ensureDestinationMenu(brandId)).toBe(0);
     const menu = await prisma.storefrontMenuItem.findMany({ where: { brandId, url: { startsWith: "/destinos" } } });
-    expect(menu.map((m) => m.url).sort()).toEqual(["/destinos", "/destinos/bogota", "/destinos/boyaca", "/destinos/cundinamarca", "/destinos/popayan", "/destinos/santa-marta"]);
+    expect(menu.map((m) => m.url).sort()).toEqual(["/destinos", "/destinos/bogota", "/destinos/boyaca", "/destinos/santa-marta"]);
 
     // El buscador encuentra por destino y por colección.
     expect((await searchStorefrontProducts(brandId, "Zipaquirá")).map((p) => p.name).sort()).toEqual(["Postal Catedral de Sal · Minimal de línea".replace("Minimal de línea", "Serigrafía"), "Postal Catedral de Sal · Óleo"].sort());

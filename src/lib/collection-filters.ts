@@ -86,6 +86,9 @@ export function detectSize(name: string): string | null {
 /// son «Aves y animales»; los temas «Ciudades y regiones» y «Pueblos y puertas»
 /// son lugares y ya salen en «Lugar».
 export const PLACE_LABEL = "Lugar";
+/// «Bogotá D.C.» es «Bogotá»; «Colombia» (las postales de todo el país) se lee «Toda Colombia».
+const PLACE_ALIASES: Record<string, string> = { "bogota d.c.": "Bogotá", "bogota d. c.": "Bogotá", colombia: "Toda Colombia" };
+const placeName = (value: string) => PLACE_ALIASES[fold(value.trim())] ?? value;
 const MERGED_THEMES: Record<string, string | null> = {
   aves: "Aves y animales",
   animales: "Aves y animales",
@@ -109,7 +112,7 @@ export function productFacetValues(product: FilterableProduct): Map<string, { la
   for (const [label, value] of Object.entries(product.attributes ?? {})) {
     if (typeof value !== "string") continue;
     const key = facetKey(label);
-    if (key === "destino" || key === "departamento") add(PLACE_LABEL, value);
+    if (key === "destino" || key === "departamento") add(PLACE_LABEL, placeName(value));
     else if (key === "tema") {
       const theme = MERGED_THEMES[facetKey(value)];
       if (theme !== null) add(label, theme ?? value);

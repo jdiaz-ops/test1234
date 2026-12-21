@@ -2,12 +2,12 @@ import { prisma } from "@/lib/prisma";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
 import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
 import { createPausedTestCampaign } from "@/server/services/meta-campaigns-service";
-import { organizeTemasMenu } from "@/server/services/menu-destinos";
+import { organizeMenuV2, organizeTemasMenu } from "@/server/services/menu-destinos";
 import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from "@/server/services/destination-service";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -753,6 +753,49 @@ export const DATA_STEPS: DataStep[] = [
       const { META_CATALOG_TOKEN: token, META_AD_ACCOUNT_ID: accountId } = process.env;
       if (!token || !accountId) return "skip";
       await createPausedTestCampaign({ accountId, token, name: "Prueba de permisos · apagada" });
+      return "done";
+    },
+  },
+  {
+    // Menú de la reforma: Todas las postales · Temas · Destinos · Series de 6 postales · Mayoristas; «Aves y animales» juntos; sin «Ciudades y regiones»; Destinos con solo 6 ciudades y «Ver todos».
+    id: "lapalmeraviajera:051-menu-reforma",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await organizeMenuV2(brandId);
+      return "done";
+    },
+  },
+  {
+    // Texto para Google y WhatsApp (sin «ilustradas») y «Explorar» en la barra de abajo del celular.
+    id: "lapalmeraviajera:052-textos-google-y-barra",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraTextosGoogle(brandId);
+      return "done";
+    },
+  },
+  {
+    // Portada: «Explora a tu manera» después del carrusel, frase de marca después de los productos, sin precios en el texto de las series.
+    id: "lapalmeraviajera:053-portada-explora",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      return applyPalmeraPortadaV2(brandId);
+    },
+  },
+  {
+    // Fila de series de la portada con una serie de cada colección (en vez de las mismas 3 en todos los estilos).
+    id: "lapalmeraviajera:054-series-variadas",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraSeriesVariadas(brandId);
       return "done";
     },
   },

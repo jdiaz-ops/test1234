@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { serieYSurtido, slugSerieYSurtido } from "@/lib/palmera-vocabulario";
 import { saveRedirects } from "@/server/services/storefront-redirect-service";
 import { parseThemeConfig } from "@/lib/brand-theme";
+import { afinidadDe, parseLpv } from "@/lib/palmera-afinidad";
 import type { Prisma } from "@prisma/client";
 import { organizeTemasMenu } from "@/server/services/menu-destinos";
 import { addCollectionToMenu, KIT_COMPARE_PRICE, LISTINGS, MENU_ROOTS, packOptionLabel, packDescription, kitDescription } from "@/server/services/store-presets/lapalmeraviajera-catalog";
@@ -513,6 +514,113 @@ export async function applyPalmeraValorOpciones(brandId: string) {
   const config = sec.config as { items?: { icon?: string; title: string; text: string }[] };
   const items = (config.items ?? []).map((i) => (i.icon === "crecen" ? { ...i, title: "Cientos de opciones", text: "Docenas de temas y estilos. Seguro hay algo que te va a encantar" } : i));
   await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
+}
+
+/// 2026-12-21: textos que ve Google y WhatsApp (sin «ilustradas», y ya no solo Caribe) y la barra de
+/// abajo del celular: «Explorar» en vez de «Ver categorías».
+export const PALMERA_DESCRIPCION =
+  "Postales de lugares y cosas que encontré por Colombia: temas, destinos y estilos para decorar, guardar y regalar. Envío gratis desde $120.000.";
+export async function applyPalmeraTextosGoogle(brandId: string) {
+  await prisma.brandProfile.update({ where: { id: brandId }, data: { description: PALMERA_DESCRIPCION } });
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const items = parsed.mobileNav.items.map((item, i) => (i === 1 ? { ...item, label: "Explorar" } : item));
+    const config = { ...parsed, mobileNav: { ...parsed.mobileNav, items } } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
+}
+
+/// 2026-12-21: orden de la portada. Después del carrusel va «Explora a tu manera» (por tema, por
+/// destino y las series); la frase de marca baja a después de los productos; la fila de series no
+/// lleva precios en el texto. No se repite.
+export async function applyPalmeraPortadaV2(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const nameOf = (sec: { config: unknown }) => (sec.config as { name?: string } | null)?.name;
+  const titleOf = (sec: { config: unknown }) => (sec.config as { title?: string } | null)?.title ?? "";
+  const hero = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Carrusel de portada");
+  if (!hero) return "later";
+  const frase = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === PALMERA_VALORES_NOMBRE);
+  const series = sections.find((x) => x.type === "FEATURED_COLLECTION" && /serie|kit/i.test(titleOf(x)));
+  const postales = sections.find((x) => x.type === "FEATURED_COLLECTION" && titleOf(x) === "Postales");
+  if (series) {
+    const cfg = series.config as Record<string, unknown>;
+    await prisma.storefrontSection.update({ where: { id: series.id }, data: { config: { ...cfg, title: "Series de 6 postales", subtitle: "Una postal de cada diseño." } as Prisma.InputJsonValue } });
+  }
+  // «Explora a tu manera»: tres recuadros con fotos que ya están en Cloudflare.
+  let explora = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Explora a tu manera");
+  if (!explora) {
+    const photo = async (ids: string[]) => {
+      for (const externalId of ids) {
+        const p = await prisma.product.findFirst({ where: { brandId, externalId, status: "ACTIVE" }, select: { imageUrl: true } });
+        if (p?.imageUrl && p.imageUrl.includes(".r2.dev/")) return p.imageUrl;
+      }
+      return null;
+    };
+    const [tema, destino, serie] = await Promise.all([photo(["lpv-VIR-A-KIT", "lpv-FLO-A-KIT"]), photo(["lpv-CTG-A-KIT", "lpv-SMC-A-KIT", "lpv-FLO-A-KIT"]), photo(["lpv-SMC-A-KIT", "lpv-VIR-A-KIT", "lpv-FLO-A-KIT"])]);
+    if (!tema || !destino || !serie) return "later";
+    const blank = { name: "", title: "", text: "", buttonText: "", buttonLink: "", imageUrl: "", imagePosition: "left", columns: 3, align: "center", background: "", textColor: "", items: [] as unknown[] };
+    explora = await prisma.storefrontSection.create({
+      data: {
+        brandId,
+        position: sections.length,
+        enabled: true,
+        type: "CUSTOM_BLOCK",
+        config: {
+          ...blank,
+          name: "Explora a tu manera",
+          title: "Explora a tu manera",
+          layout: "tiles",
+          items: [
+            { imageUrl: tema, title: "Por tema", text: "Religiosas, aves, naturaleza…", buttonText: "", link: "/coleccion" },
+            { imageUrl: destino, title: "Por destino", text: "Santa Marta, Cartagena, Bogotá…", buttonText: "", link: "/destinos" },
+            { imageUrl: serie, title: "Series de 6 postales", text: "Una de cada diseño", buttonText: "", link: "/coleccion/series-de-6" },
+          ],
+        } as Prisma.InputJsonValue,
+      },
+    });
+  }
+  const first = [hero, explora, series, postales, frase].filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const all = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const ordered = [...first, ...all.filter((x) => !first.some((f) => f.id === x.id))];
+  for (const [position, sec] of ordered.entries()) {
+    if (sec.position !== position) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { position } });
+  }
+  return "done";
+}
+
+/// 2026-12-21: la fila de series de la portada muestra una serie de cada colección (Óleo primero),
+/// alternando familias, en vez de las mismas 3 colecciones en todos sus estilos. Solo cambia el orden.
+export async function applyPalmeraSeriesVariadas(brandId: string): Promise<number> {
+  const collection = await prisma.brandCollection.findFirst({ where: { brandId, slug: { in: ["series-de-6", "kits-de-6"] } }, select: { id: true } });
+  if (!collection) return 0;
+  const rows = await prisma.productBrandCollection.findMany({ where: { collectionId: collection.id }, include: { product: { select: { externalId: true } } } });
+  type Row = (typeof rows)[number] & { ref: NonNullable<ReturnType<typeof parseLpv>> };
+  const withRef = rows.flatMap((r) => {
+    const ref = parseLpv(r.product.externalId);
+    return ref && ref.kind === "serie" ? [{ ...r, ref } as Row] : [];
+  });
+  const byLetter = new Map<string, Row[]>();
+  for (const r of withRef) byLetter.set(r.ref.letter, [...(byLetter.get(r.ref.letter) ?? []), r]);
+  const ordered: Row[] = [];
+  for (const letter of [...byLetter.keys()].sort()) {
+    // Alterna entre familias (religiosas, aves, flores…) dentro de cada estilo.
+    const byFamily = new Map<string, Row[]>();
+    for (const r of (byLetter.get(letter) ?? []).sort((a, b) => a.ref.prefix.localeCompare(b.ref.prefix))) byFamily.set(afinidadDe(r.ref.prefix), [...(byFamily.get(afinidadDe(r.ref.prefix)) ?? []), r]);
+    const lists = [...byFamily.values()];
+    for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) ordered.push(l[i]);
+  }
+  const others = rows.filter((r) => !ordered.some((o) => o.id === r.id));
+  let changed = 0;
+  for (const [position, r] of [...ordered, ...others].entries()) {
+    if (r.position !== position) {
+      await prisma.productBrandCollection.update({ where: { id: r.id }, data: { position } });
+      changed++;
+    }
+  }
+  return changed;
 }
 
 /// 2026-12-19: vocabulario nuevo. Para el público «serie» (antes «kit») y para

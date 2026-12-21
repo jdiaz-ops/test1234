@@ -4,7 +4,7 @@ import { DESTINOS, DESTINOS_CON_PAGINA, PREFIJOS_CON_DESTINO, destinoPrincipal, 
 import { postalExternalId } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { cardProductSelect } from "@/lib/card-product-select";
 import { createStorefrontMenuItem } from "@/server/services/store-page-service";
-import { destinosMenuRoot } from "@/server/services/menu-destinos";
+import { MENU_DESTINOS_CURADOS, destinosMenuRoot } from "@/server/services/menu-destinos";
 
 /// Destinos de las postales (pedido del 2026-12-20): cada postal vive en su
 /// colección y se muestra además en la página de cada uno de sus destinos
@@ -92,8 +92,10 @@ export async function getDestinationPage(brandId: string, slug: string) {
 /// destinos». No repite una entrada que ya exista (por enlace o por nombre).
 export async function ensureDestinationMenu(brandId: string): Promise<number> {
   const withProducts = await prisma.productDestination.groupBy({ by: ["slug"], where: { brandId } });
-  const wanted = withProducts.map((g) => g.slug).filter((slug) => DESTINOS_CON_PAGINA.has(slug) && DESTINOS[slug]);
-  if (wanted.length === 0) return 0;
+  const withPage = withProducts.map((g) => g.slug).filter((slug) => DESTINOS_CON_PAGINA.has(slug) && DESTINOS[slug]);
+  if (withPage.length === 0) return 0;
+  // Al menú solo van los destinos curados; el resto se llega por «Ver todos los destinos».
+  const wanted = withPage.filter((slug) => MENU_DESTINOS_CURADOS.includes(slug));
   const root = await destinosMenuRoot(brandId);
   let created = 0;
   const add = async (label: string, url: string) => {

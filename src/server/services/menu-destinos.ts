@@ -82,3 +82,63 @@ export async function organizeTemasMenu(brandId: string): Promise<void> {
     await prisma.storefrontMenuItem.update({ where: { id }, data: { position } });
   }
 }
+
+/// Los destinos que salen en el menú (el resto se encuentra en «Ver todos los destinos»).
+export const MENU_DESTINOS_CURADOS = ["santa-marta", "cartagena", "bogota", "medellin", "eje-cafetero", "boyaca"];
+
+/// Menú de la reforma del 2026-12-21: arriba «Todas las postales», «Temas», «Destinos», «Series de 6
+/// postales» y «Mayoristas»; «Aves» y «Animales» son un solo grupo; «Ciudades y regiones» desaparece
+/// del menú (esas colecciones se encuentran en su destino); «Destinos» queda con un puñado de ciudades
+/// y «Ver todos los destinos» al final. No borra páginas ni colecciones, solo ítems del menú. No se repite.
+export async function organizeMenuV2(brandId: string): Promise<void> {
+  const db = prisma.storefrontMenuItem;
+  const temas = await temasMenuRoot(brandId);
+  const destinos = await destinosMenuRoot(brandId);
+
+  // Aves + Animales → «Aves y animales».
+  const aves = await db.findFirst({ where: { brandId, label: "Aves", url: "#" } });
+  const animales = await db.findFirst({ where: { brandId, label: "Animales", url: "#" } });
+  if (aves && animales) {
+    await db.updateMany({ where: { parentId: animales.id }, data: { parentId: aves.id } });
+    await db.delete({ where: { id: animales.id } });
+  }
+  if (aves) await db.update({ where: { id: aves.id }, data: { label: "Aves y animales" } });
+  else if (animales) await db.update({ where: { id: animales.id }, data: { label: "Aves y animales" } });
+
+  // «Ciudades y regiones» sale del menú.
+  const ciudades = await db.findFirst({ where: { brandId, label: "Ciudades y regiones", url: "#" } });
+  if (ciudades) await db.delete({ where: { id: ciudades.id } });
+
+  // «Destinos»: solo los destinos curados, y «Ver todos los destinos» al final.
+  const kids = await db.findMany({ where: { brandId, parentId: destinos.id }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
+  const keep = new Map<string, string>();
+  const drop: string[] = [];
+  for (const k of kids) {
+    const slug = k.url.startsWith("/destinos/") ? k.url.slice("/destinos/".length) : null;
+    if (slug && MENU_DESTINOS_CURADOS.includes(slug)) keep.set(slug, k.id);
+    else if (k.url !== "/destinos") drop.push(k.id);
+  }
+  if (drop.length > 0) await db.deleteMany({ where: { id: { in: drop } } });
+  let verTodos = kids.find((k) => k.url === "/destinos");
+  if (!verTodos) verTodos = await createStorefrontMenuItem(brandId, { label: "Ver todos los destinos", url: "/destinos", parentId: destinos.id });
+  const orderedDest = [...MENU_DESTINOS_CURADOS.flatMap((slug) => (keep.has(slug) ? [keep.get(slug)!] : [])), verTodos.id];
+  for (const [position, id] of orderedDest.entries()) await db.update({ where: { id }, data: { position } });
+
+  // Primer nivel: Todas las postales · Temas · Destinos · Series de 6 postales · Mayoristas.
+  const takeRoot = async (urls: string[], label: string) => {
+    const found = await db.findFirst({ where: { brandId, url: { in: urls } }, orderBy: { createdAt: "asc" } });
+    if (!found) return null;
+    return db.update({ where: { id: found.id }, data: { label, parentId: null } });
+  };
+  const todas = await takeRoot(["/coleccion/todas-las-postales"], "Todas las postales");
+  const series = await takeRoot(["/coleccion/series-de-6", "/coleccion/kits-de-6"], MENU_SERIES);
+  await db.update({ where: { id: destinos.id }, data: { parentId: null } });
+  const mayoristas = await db.findFirst({ where: { brandId, parentId: null, label: "Mayoristas" } });
+  const top = [todas?.id, temas.id, destinos.id, series?.id, mayoristas?.id].filter((x): x is string => Boolean(x));
+  const rest = (await db.findMany({ where: { brandId, parentId: null }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] })).map((r) => r.id).filter((id) => !top.includes(id));
+  for (const [position, id] of [...top, ...rest].entries()) await db.update({ where: { id }, data: { position } });
+
+  // Dentro de «Temas»: sin los dos primeros que subieron; el resto en su orden.
+  const temaKids = await db.findMany({ where: { brandId, parentId: temas.id }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
+  for (const [position, k] of temaKids.entries()) if (k.position !== position) await db.update({ where: { id: k.id }, data: { position } });
+}

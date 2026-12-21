@@ -35,3 +35,10 @@ export function storeShare(
     ...(image ? { images: [{ url: image }] } : {}),
   };
 }
+
+/// Título de la portada de una tienda en Google y en la pestaña (pedido del 2026-12-21): si la marca
+/// tiene uno propio, ese; si no, «{nombre} en Marcolini», como siempre.
+const HOME_TITLES: Record<string, string> = { lapalmeraviajera: "La Palmera Viajera · Postales de Colombia" };
+export function storeHomeTitle(brand: { companyName: string; storefrontSlug: string | null }) {
+  return (brand.storefrontSlug && HOME_TITLES[brand.storefrontSlug]) || `${brand.companyName} en Marcolini`;
+}

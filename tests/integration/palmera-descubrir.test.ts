@@ -278,3 +278,68 @@ describe("Barra móvil con «Ver categorías»", () => {
     expect(nav.items.map((i) => [i.enabled, i.label, i.url])).toEqual([[true, "Inicio", "/"], [true, "Ver categorías", "/coleccion"], [true, "Carrito", "/carrito"]]);
   }, 90_000);
 });
+
+describe("reforma del menú y la portada (2026-12-21)", () => {
+  it.skipIf(!hasDb)("menú: arriba cinco ítems, Aves y animales juntos, sin Ciudades y regiones, Destinos corto; no se repite", async () => {
+    const { organizeMenuV2 } = await import("@/server/services/menu-destinos");
+    const { createStorefrontMenuItem, listStorefrontMenuTree } = await import("@/server/services/store-page-service");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await prisma.storefrontMenuItem.deleteMany({ where: { brandId } });
+    const temas = await createStorefrontMenuItem(brandId, { label: "Temas", url: "#" });
+    await createStorefrontMenuItem(brandId, { label: "Ver todas las postales", url: "/coleccion/todas-las-postales", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Series de 6 postales", url: "/coleccion/series-de-6", parentId: temas.id });
+    const destinos = await createStorefrontMenuItem(brandId, { label: "Destinos", url: "#", parentId: temas.id });
+    for (const s of ["cartagena", "tunja", "boyaca", "popayan", "santa-marta"]) await createStorefrontMenuItem(brandId, { label: s, url: `/destinos/${s}`, parentId: destinos.id });
+    await createStorefrontMenuItem(brandId, { label: "Ver todos los destinos", url: "/destinos", parentId: destinos.id });
+    const aves = await createStorefrontMenuItem(brandId, { label: "Aves", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Aves emblemáticas", url: "/coleccion/aves-emblematicas", parentId: aves.id });
+    const animales = await createStorefrontMenuItem(brandId, { label: "Animales", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Mamíferos", url: "/coleccion/mamiferos", parentId: animales.id });
+    const ciudades = await createStorefrontMenuItem(brandId, { label: "Ciudades y regiones", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Cartagena I", url: "/coleccion/cartagena-i", parentId: ciudades.id });
+    await createStorefrontMenuItem(brandId, { label: "Mayoristas", url: "/pagina/mayoristas" });
+
+    await organizeMenuV2(brandId);
+    await organizeMenuV2(brandId);
+    const tree = await listStorefrontMenuTree(brandId);
+    expect(tree.map((n) => n.label)).toEqual(["Todas las postales", "Temas", "Destinos", "Series de 6 postales", "Mayoristas"]);
+    const temasNode = tree[1];
+    expect(temasNode.children.map((n) => n.label)).toEqual(["Aves y animales"]);
+    expect(temasNode.children[0].children.map((n) => n.label)).toEqual(["Aves emblemáticas", "Mamíferos"]);
+    // Destinos: solo los curados que existían (Cartagena, Boyacá, Santa Marta), en su orden, y «Ver todos» al final.
+    expect(tree[2].children.map((n) => n.url)).toEqual(["/destinos/santa-marta", "/destinos/cartagena", "/destinos/boyaca", "/destinos"]);
+    expect(await prisma.storefrontMenuItem.count({ where: { brandId, label: "Cartagena I" } })).toBe(0);
+  }, 60_000);
+
+  it.skipIf(!hasDb)("portada: «Explora a tu manera» tras el carrusel, frase de marca después de los productos, series sin precio; no se repite", async () => {
+    const { applyPalmeraPortada, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraPortadaV2, applyPalmeraTextosGoogle, PALMERA_DESCRIPCION } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await applyPalmeraPortada(brandId);
+    await applyPalmeraValores(brandId);
+    await applyPalmeraFraseDeMarca(brandId);
+    // Sin fotos en Cloudflare todavía: queda para otra corrida.
+    expect(await applyPalmeraPortadaV2(brandId)).toBe("later");
+    await prisma.product.updateMany({ where: { brandId, externalId: { in: ["lpv-VIR-A-KIT", "lpv-FLO-A-KIT", "lpv-CTG-A-KIT", "lpv-SMC-A-KIT"] } }, data: { imageUrl: "https://pub-x.r2.dev/fotos/a.webp" } });
+    await publishCollectionSpec(brandId, NEW_COLLECTIONS.find((c) => c.prefix === "FLO")!);
+    await prisma.product.updateMany({ where: { brandId, externalId: "lpv-FLO-A-KIT" }, data: { imageUrl: "https://pub-x.r2.dev/fotos/a.webp", status: "ACTIVE" } });
+    await prisma.product.updateMany({ where: { brandId, externalId: "lpv-SMC-A-KIT" }, data: { imageUrl: "https://pub-x.r2.dev/fotos/a.webp", status: "ACTIVE" } });
+    expect(await applyPalmeraPortadaV2(brandId)).toBe("done");
+    expect(await applyPalmeraPortadaV2(brandId)).toBe("done");
+    const secs = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+    const names = secs.map((x) => (x.config as { name?: string; title?: string }).name || (x.config as { title?: string }).title);
+    expect(names.slice(0, 5)).toEqual(["Carrusel de portada", "Explora a tu manera", "Series de 6 postales", "Postales", "Frase de marca"]);
+    expect(secs.filter((x) => (x.config as { name?: string }).name === "Explora a tu manera")).toHaveLength(1);
+    expect(JSON.stringify(secs[2].config)).not.toMatch(/\$30\.000|36\.000/);
+
+    await applyPalmeraTextosGoogle(brandId);
+    const brand = await prisma.brandProfile.findUniqueOrThrow({ where: { id: brandId }, select: { description: true } });
+    expect(brand.description).toBe(PALMERA_DESCRIPCION);
+    expect(brand.description).not.toMatch(/ilustr/i);
+  }, 90_000);
+});
