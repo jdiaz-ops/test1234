@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
+import { mergeStoreCollections, organizeMenuV3 } from "@/server/services/store-presets/lapalmeraviajera-unir";
 import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
 import { createPausedTestCampaign } from "@/server/services/meta-campaigns-service";
-import { organizeMenuV2, organizeTemasMenu } from "@/server/services/menu-destinos";
+import { moveDestinosIntoTemas, organizeMenuV2, organizeTemasMenu } from "@/server/services/menu-destinos";
 import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from "@/server/services/destination-service";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
@@ -796,6 +797,29 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       await applyPalmeraSeriesVariadas(brandId);
+      return "done";
+    },
+  },
+  {
+    // Junta colecciones (Vírgenes I y II, las tres de aves, flores, árboles y palmas, frutas y café, mar y aguas, pueblos, puertas y ventanas) y arregla el menú: Pueblos y puertas pasa a Destinos.
+    id: "lapalmeraviajera:055-unir-colecciones",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await mergeStoreCollections(brandId);
+      await organizeMenuV3(brandId);
+      return "done";
+    },
+  },
+  {
+    // Decisión de la marca (2026-12-21): «Destinos» es un submenú de «Temas» (primero entre sus hijos), no un ítem de arriba.
+    id: "lapalmeraviajera:056-destinos-dentro-de-temas",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await moveDestinosIntoTemas(brandId);
       return "done";
     },
   },

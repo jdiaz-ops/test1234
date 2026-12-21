@@ -343,3 +343,68 @@ describe("reforma del menú y la portada (2026-12-21)", () => {
     expect(brand.description).not.toMatch(/ilustr/i);
   }, 90_000);
 });
+
+describe("juntar colecciones (2026-12-21)", () => {
+  it.skipIf(!hasDb)("pasa las postales a la colección nueva, redirige las viejas, arregla el menú y no se repite", async () => {
+    const { mergeStoreCollections, organizeMenuV3 } = await import("@/server/services/store-presets/lapalmeraviajera-unir");
+    const { listStorefrontMenuTree, createStorefrontMenuItem } = await import("@/server/services/store-page-service");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    for (const prefix of ["FLO", "FLT"]) await publishCollectionSpec(brandId, NEW_COLLECTIONS.find((c) => c.prefix === prefix)!);
+    const pueblos = await createStorefrontMenuItem(brandId, { label: "Pueblos y puertas", url: "#", parentId: (await prisma.storefrontMenuItem.findFirstOrThrow({ where: { brandId, label: "Temas" } })).id });
+    expect(pueblos.id).toBeTruthy();
+    const count = async (slug: string) => prisma.productBrandCollection.count({ where: { collection: { brandId, slug } } });
+    const before = (await count("orquideas-de-colombia")) + (await count("flores-tropicales"));
+    expect(before).toBeGreaterThan(0);
+
+    const first = await mergeStoreCollections(brandId);
+    expect(first.merged).toBe(1);
+    await organizeMenuV3(brandId);
+    const again = await mergeStoreCollections(brandId);
+    expect(again).toEqual({ merged: 0, moved: 0 });
+    await organizeMenuV3(brandId);
+
+    expect(await prisma.brandCollection.count({ where: { brandId, slug: { in: ["orquideas-de-colombia", "flores-tropicales"] } } })).toBe(0);
+    const flores = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, name: "Flores de Colombia" } });
+    expect(await count(flores.slug)).toBe(before);
+    const red = await prisma.storefrontRedirect.findUnique({ where: { brandId_fromPath: { brandId, fromPath: "/collections/orquideas-de-colombia" } } });
+    expect(red?.toPath).toBe(`/coleccion/${flores.slug}`);
+    const tree = await listStorefrontMenuTree(brandId);
+    const temasNode = tree.find((n) => n.label === "Temas")!;
+    const naturaleza = temasNode.children.find((n) => n.label === "Naturaleza")!;
+    expect(naturaleza.children.map((n) => n.label)).toEqual(["Flores de Colombia"]);
+    expect(temasNode.children.some((n) => n.label === "Pueblos y puertas")).toBe(false);
+  }, 120_000);
+});
+
+describe("Destinos dentro de Temas (2026-12-21)", () => {
+  it.skipIf(!hasDb)("después de la reforma, Destinos vuelve a ser el primer submenú de Temas", async () => {
+    const { organizeMenuV2, moveDestinosIntoTemas } = await import("@/server/services/menu-destinos");
+    const { createStorefrontMenuItem, listStorefrontMenuTree } = await import("@/server/services/store-page-service");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await prisma.storefrontMenuItem.deleteMany({ where: { brandId } });
+    const temas = await createStorefrontMenuItem(brandId, { label: "Temas", url: "#" });
+    await createStorefrontMenuItem(brandId, { label: "Ver todas las postales", url: "/coleccion/todas-las-postales", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Series de 6 postales", url: "/coleccion/series-de-6", parentId: temas.id });
+    const destinos = await createStorefrontMenuItem(brandId, { label: "Destinos", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Cartagena", url: "/destinos/cartagena", parentId: destinos.id });
+    await createStorefrontMenuItem(brandId, { label: "Ver todos los destinos", url: "/destinos", parentId: destinos.id });
+    const rel = await createStorefrontMenuItem(brandId, { label: "Religiosas", url: "#", parentId: temas.id });
+    expect(rel.id).toBeTruthy();
+    await createStorefrontMenuItem(brandId, { label: "Mayoristas", url: "/pagina/mayoristas" });
+
+    await organizeMenuV2(brandId);
+    expect((await listStorefrontMenuTree(brandId)).map((n) => n.label)).toContain("Destinos");
+    await moveDestinosIntoTemas(brandId);
+    await moveDestinosIntoTemas(brandId);
+    const tree = await listStorefrontMenuTree(brandId);
+    expect(tree.map((n) => n.label)).toEqual(["Todas las postales", "Temas", "Series de 6 postales", "Mayoristas"]);
+    expect(tree[1].children.map((n) => n.label)).toEqual(["Destinos", "Religiosas"]);
+    expect(tree[1].children[0].children.map((n) => n.url)).toEqual(["/destinos/cartagena", "/destinos"]);
+  }, 60_000);
+});
