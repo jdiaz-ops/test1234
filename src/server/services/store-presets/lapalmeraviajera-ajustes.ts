@@ -504,6 +504,17 @@ export async function applyPalmeraFraseDeMarca(brandId: string) {
   });
 }
 
+/// 2026-12-21: el cuarto punto de la frase de marca deja de decir «Colecciones
+/// que crecen» y habla de la variedad (cientos de opciones, docenas de temas y estilos).
+export async function applyPalmeraValorOpciones(brandId: string) {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" }, select: { id: true, config: true } });
+  const sec = sections.find((x) => (x.config as { name?: string } | null)?.name === PALMERA_VALORES_NOMBRE);
+  if (!sec) return;
+  const config = sec.config as { items?: { icon?: string; title: string; text: string }[] };
+  const items = (config.items ?? []).map((i) => (i.icon === "crecen" ? { ...i, title: "Cientos de opciones", text: "Docenas de temas y estilos. Seguro hay algo que te va a encantar" } : i));
+  await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
+}
+
 /// 2026-12-19: vocabulario nuevo. Para el público «serie» (antes «kit») y para
 /// mayoristas «surtido» (antes «pack»), en nombres, descripciones, colecciones,
 /// menú, portada y el nombre de la opción. Los enlaces (/coleccion/kits-de-6) y

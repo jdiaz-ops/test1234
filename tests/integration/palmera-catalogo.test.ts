@@ -368,6 +368,11 @@ describe.skipIf(!hasDb)("Texto de la frase de marca", () => {
     expect(config.imageUrl).toBe("palmera");
     expect(config.items.map((i) => i.title)).toEqual(["Envío gratis", "Pago seguro", "Número de guía", "Colecciones que crecen"]);
     expect(JSON.stringify(config)).not.toMatch(/creadoras|dibuj|ilustr|escond|búscame/i);
+    const { applyPalmeraValorOpciones } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    await applyPalmeraValorOpciones(brandId);
+    await applyPalmeraValorOpciones(brandId);
+    const after = (await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string }).name === "Frase de marca");
+    expect((after!.config as { items: { title: string; text: string }[] }).items.map((i) => i.title)).toEqual(["Envío gratis", "Pago seguro", "Número de guía", "Cientos de opciones"]);
   });
 });
 
