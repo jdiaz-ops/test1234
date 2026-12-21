@@ -47,10 +47,10 @@ export function CompleteSet({ kind, self, items, basePath }: { kind: "postal" | 
               <div key={item.id} className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
                 {i > 0 && <span className="text-xl font-light text-brand-ink-soft" aria-hidden="true">+</span>}
                 <label className={`block min-w-0 flex-1 ${soldOut ? "opacity-50" : "cursor-pointer"}`}>
-                  <span className="relative block aspect-[2/3] overflow-hidden rounded-md border border-brand-line bg-brand-accent-soft">
+                  <span className={`relative block ${kind === "postal" ? "aspect-[2/3]" : "aspect-square"} overflow-hidden rounded-md border border-brand-line bg-brand-accent-soft`}>
                     {item.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element -- foto del producto
-                      <img src={item.imageUrl} alt={item.shortName} loading="lazy" className={`h-full w-full object-cover ${on ? "" : "opacity-40"}`} />
+                      <img src={item.imageUrl} alt={item.shortName} loading="lazy" className={`h-full w-full ${kind === "postal" ? "object-cover" : "object-contain"} ${on ? "" : "opacity-40"}`} />
                     )}
                     <input
                       type="checkbox"
