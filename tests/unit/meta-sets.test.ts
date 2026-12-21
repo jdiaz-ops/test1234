@@ -35,8 +35,20 @@ describe("sets de Meta", () => {
       return new Response(JSON.stringify({ id: "x" }), { status: 200 });
     }) as unknown as typeof fetch;
     const first = await syncMetaSets({ catalogId: "123", token: "t", fetchImpl: fakeFetch });
-    expect(first).toEqual({ created: plans.length - 2, updated: 1 });
+    expect(first).toEqual({ created: plans.length - 2, updated: 1, empty: 0 });
     const second = await syncMetaSets({ catalogId: "123", token: "t", fetchImpl: fakeFetch });
-    expect(second).toEqual({ created: 0, updated: 0 });
+    expect(second).toEqual({ created: 0, updated: 0, empty: 0 });
+  });
+
+  it("deja pendientes los sets que Meta rechaza por estar vacíos y crea los demás", async () => {
+    const plans = metaSetPlans();
+    const fakeFetch = (async (_url: string, init?: { method?: string; body?: string }) => {
+      if ((init?.method ?? "GET") === "GET") return new Response(JSON.stringify({ data: [] }), { status: 200 });
+      const name = new URLSearchParams(init!.body).get("name");
+      if (name === plans[0].name) return new Response(JSON.stringify({ error: { message: "Invalid parameter", code: 100, error_subcode: 1798130 } }), { status: 400 });
+      return new Response(JSON.stringify({ id: "x" }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const result = await syncMetaSets({ catalogId: "123", token: "t", fetchImpl: fakeFetch });
+    expect(result).toEqual({ created: plans.length - 1, updated: 0, empty: 1 });
   });
 });

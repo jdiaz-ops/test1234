@@ -28,10 +28,14 @@ export function metaSetPlans(): SetPlan[] {
   ];
 }
 
+/// Meta no deja crear un set sin productos (código 1798130): pasa mientras el
+/// catálogo no se haya vuelto a leer con las etiquetas nuevas.
+export class EmptySetError extends Error {}
+
 type Fetch = typeof fetch;
 
 /// Crea los sets que faltan y corrige el filtro de los que ya existen.
-/// Devuelve cuántos creó y cuántos actualizó.
+/// Devuelve cuántos creó, cuántos actualizó y cuántos quedaron pendientes por estar vacíos.
 export async function syncMetaSets(options: { catalogId: string; token: string; fetchImpl?: Fetch }) {
   const doFetch = options.fetchImpl ?? fetch;
   const base = "https://graph.facebook.com";
@@ -46,6 +50,7 @@ export async function syncMetaSets(options: { catalogId: string; token: string; 
     if (!res.ok || json.error) {
       const e = json.error;
       const what = init ? `POST ${path.split("?")[0].replace(/^\d+/, "…")} ${init.body.name ?? ""}`.trim() : `GET ${path.split("?")[0].replace(/^\d+/, "…")}`;
+      if (e?.error_subcode === 1798130) throw new EmptySetError(what);
       throw new Error(`Meta (${what}): ${e?.message ?? res.status} [código ${e?.code ?? "?"}/${e?.error_subcode ?? "-"}] ${e?.error_user_msg ?? ""}`.trim());
     }
     return json;
@@ -59,16 +64,22 @@ export async function syncMetaSets(options: { catalogId: string; token: string; 
   }
   let created = 0;
   let updated = 0;
+  let empty = 0;
   for (const plan of metaSetPlans()) {
     const filter = JSON.stringify(plan.filter);
     const found = existing.get(plan.name);
-    if (!found) {
-      await call(`${options.catalogId}/product_sets`, { method: "POST", body: { name: plan.name, filter } });
-      created++;
-    } else if (found.filter !== filter) {
-      await call(found.id, { method: "POST", body: { filter } });
-      updated++;
+    try {
+      if (!found) {
+        await call(`${options.catalogId}/product_sets`, { method: "POST", body: { name: plan.name, filter } });
+        created++;
+      } else if (found.filter !== filter) {
+        await call(found.id, { method: "POST", body: { filter } });
+        updated++;
+      }
+    } catch (err) {
+      if (!(err instanceof EmptySetError)) throw err;
+      empty++;
     }
   }
-  return { created, updated };
+  return { created, updated, empty };
 }

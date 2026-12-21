@@ -724,8 +724,9 @@ export const DATA_STEPS: DataStep[] = [
       const token = process.env.META_CATALOG_TOKEN;
       if (!catalogId || !token) return "skip";
       // Si Meta responde con un error se deja subir para que quede escrito en «Pasos de datos» (el mensaje de Meta no lleva la clave).
-      await syncMetaSets({ catalogId, token });
-      return "done";
+      const { empty } = await syncMetaSets({ catalogId, token });
+      // Sets sin productos todavía (Meta no lee aún las etiquetas): se reintenta en la próxima corrida.
+      return empty > 0 ? "later" : "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
