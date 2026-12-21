@@ -34,7 +34,7 @@ export function ArmaTuSurtido({ styles, currentLetter }: { styles: WholesaleStyl
           Arma tu surtido
         </h2>
         <p className="mb-3 text-sm text-brand-ink-soft">
-          Pide solo los diseños que más vendes: paquetes de {WHOLESALE_PACK_SIZE} postales del mismo diseño. Puedes mezclarlos con surtidos y con diseños de otras colecciones y estilos. A más postales en tu pedido, menos pagas por cada una.
+          Pide solo los diseños que más vendes: paquetes de {WHOLESALE_PACK_SIZE} postales del mismo diseño. A más postales en tu pedido, menos pagas por cada una.
         </p>
         <div className="mb-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Estilo">
           {styles.map((s) => (

@@ -3,7 +3,7 @@ import { DESTINOS } from "@/lib/palmera-destinos";
 import { createManualProduct } from "@/server/services/brand-store-product-service";
 import { isExternalImageUrl } from "@/server/services/image-rehost-service";
 import { syncBundleStock } from "@/server/services/bundle-service";
-import { postalExternalId, seriesCollection, collectionBySlug } from "@/server/services/store-presets/lapalmeraviajera-catalog";
+import { postalExternalId, seriesCollection } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
 /// Series por destino (pedido del 2026-12-21): una serie de 6 postales de Cartagena y otra de Bogotá,
@@ -22,7 +22,7 @@ export const DESTINATION_SERIES = [
 ] as const;
 
 export const DESTINATION_SERIES_STYLES = [
-  { letter: "A", name: "Óleo", look: "pintadas al óleo, con colores profundos y mucha luz" },
+  { letter: "A", name: "Óleo", look: "en estilo óleo, con colores profundos y mucha luz" },
   { letter: "B", name: "Serigrafía", look: "en serigrafía, con colores planos y mucho carácter" },
   { letter: "C", name: "Minimal de línea", look: "en línea fina, limpias y minimalistas" },
 ] as const;
@@ -39,7 +39,6 @@ export async function publishDestinationSeries(brandId: string, slug: (typeof DE
   const dest = DESTINATION_SERIES.find((d) => d.slug === slug)!;
   const destName = DESTINOS[slug].nombre;
   const series = await seriesCollection(brandId);
-  const all = await collectionBySlug(brandId, "todas-las-postales", "Todas las postales", "");
 
   // Las 18 postales: a la venta y con la foto ya copiada.
   const postals = new Map<string, { id: string; imageUrl: string | null }>();
@@ -72,7 +71,7 @@ export async function publishDestinationSeries(brandId: string, slug: (typeof DE
       compareAtPrice: 36000,
       sku: `${slug.toUpperCase().slice(0, 4)}-${style.letter}-KIT`,
       status: "ACTIVE",
-      collectionIds: [series.id, all.id],
+      collectionIds: [series.id],
       images: parts.map((p) => p.postal.imageUrl!),
       attributes: { Tipo: "Serie", Estilo: style.name, Colección: destName, Destino: destName },
     });
@@ -81,8 +80,6 @@ export async function publishDestinationSeries(brandId: string, slug: (typeof DE
       data: parts.map((p) => ({ bundleProductId: product.id, bundleVariantId: null, componentProductId: p.postal.id, componentVariantId: null, quantity: 1 })),
     });
     await prisma.productDestination.createMany({ data: [{ brandId, productId: product.id, slug, name: destName, kind: DESTINOS[slug].tipo }], skipDuplicates: true });
-    // Arriba en «Todas las postales», con las demás series.
-    await prisma.productBrandCollection.createMany({ data: [{ productId: product.id, collectionId: all.id, position: 0 }], skipDuplicates: true });
     created++;
   }
   await syncBundleStock(prisma);

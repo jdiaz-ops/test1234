@@ -3,6 +3,7 @@ import { serieYSurtido, slugSerieYSurtido } from "@/lib/palmera-vocabulario";
 import { saveRedirects } from "@/server/services/storefront-redirect-service";
 import { parseThemeConfig } from "@/lib/brand-theme";
 import type { Prisma } from "@prisma/client";
+import { organizeTemasMenu } from "@/server/services/menu-destinos";
 import { addCollectionToMenu, KIT_COMPARE_PRICE, LISTINGS, MENU_ROOTS, packOptionLabel, packDescription, kitDescription } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { createBrandCollection } from "@/server/services/brand-collection-service";
 import { syncBundleStock } from "@/server/services/bundle-service";
@@ -78,9 +79,8 @@ export async function applyPalmeraAjustes(brandId: string) {
   if (menu.length === 2 && menu[0].label === "Postales" && menu[1].label === "Mayoristas") {
     await prisma.storefrontMenuItem.deleteMany({ where: { brandId } });
     await addCollectionToMenu(brandId, { prefix: "SMC", name: "Santa Marta Clásica", slug: "santa-marta-clasica", kind: "destino", group: "Santa Marta", description: "", designs: [] as unknown as string[] });
-    await createStorefrontMenuItem(brandId, { label: MENU_ROOTS.temas, url: "#" });
-    await createStorefrontMenuItem(brandId, { label: "Todas las postales", url: "/coleccion/todas-las-postales" });
-    await createStorefrontMenuItem(brandId, { label: "Kits de 6", url: "/coleccion/kits-de-6" });
+    // Temas: primero «Ver todas las postales», luego las series de 6, luego «Destinos» y los demás temas.
+    await organizeTemasMenu(brandId);
     await createStorefrontMenuItem(brandId, { label: "Mayoristas", url: "/pagina/mayoristas" });
   }
 }
@@ -749,4 +749,18 @@ export async function applyPalmeraQuitarColeccion(brandId: string, prefix: strin
   if (collection) await prisma.brandCollection.delete({ where: { id: collection.id } });
   const menu = await prisma.storefrontMenuItem.deleteMany({ where: { brandId, url: `/coleccion/${slug}` } });
   return { deleted, hidden, collection: collection ? 1 : 0, menu: menu.count };
+}
+
+/// 2026-12-21: «Todas las postales» es solo de postales sueltas. Las series (y los productos únicos
+/// viejos de serie y surtido) salen de esa colección; siguen en la suya y en «Series de 6».
+export async function applyPalmeraTodasSoloSueltas(brandId: string) {
+  const todas = await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug: "todas-las-postales" } }, select: { id: true } });
+  if (!todas) return 0;
+  const removed = await prisma.productBrandCollection.deleteMany({
+    where: {
+      collectionId: todas.id,
+      product: { OR: [{ externalId: { endsWith: "-KIT" } }, { externalId: { in: ["lpv-kit-6", "lpv-pack-mayorista"] } }] },
+    },
+  });
+  return removed.count;
 }

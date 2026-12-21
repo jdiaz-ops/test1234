@@ -49,16 +49,18 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     expect(theme.productDetail.showStock).toBe(false);
 
     const tree = await listStorefrontMenuTree(brandId);
-    expect(tree.map((n) => n.label)).toEqual(["Destinos", "Temas", "Todas las postales", "Kits de 6", "Mayoristas"]);
-    expect(tree[0].children.map((n) => n.label)).toEqual(["Santa Marta"]);
-    expect(tree[0].children[0].children.map((n) => n.url)).toEqual(["/coleccion/santa-marta-clasica"]);
+    // «Destinos» va dentro de «Temas»; arriba de todo, «Ver todas las postales» y las series de 6.
+    expect(tree.map((n) => n.label)).toEqual(["Temas", "Mayoristas"]);
+    expect(tree[0].children.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 · ahorras 17%", "Destinos"]);
+    expect(tree[0].children.map((n) => n.url)).toEqual(["/coleccion/todas-las-postales", "/coleccion/kits-de-6", "#"]);
+    expect(tree[0].children[2].children.map((n) => n.url)).toEqual(["/coleccion/santa-marta-clasica"]);
 
     // Kits y packs en sus colecciones; repetir no duplica nada.
     const kits = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, slug: "kits-de-6" }, include: { products: true } });
     expect(kits.products).toHaveLength(1);
     await applyPalmeraAjustes(brandId);
     expect(await prisma.productBrandCollection.count({ where: { collection: { brandId, slug: "todas-las-postales" } } })).toBe(18);
-    expect((await listStorefrontMenuTree(brandId)).map((n) => n.label)).toHaveLength(5);
+    expect((await listStorefrontMenuTree(brandId)).map((n) => n.label)).toHaveLength(2); // Temas y Mayoristas
   });
 
   it("el orden: kit arriba, luego óleo 1 a 6, serigrafía 1 a 6, minimal 1 a 6, y los packs solo en Mayoristas", async () => {
@@ -140,23 +142,22 @@ describe.skipIf(!hasDb)("catálogo por colecciones de La Palmera Viajera", () =>
     expect(pack.variants.map((v) => [v.sku, Number(v.price), v.stock])).toEqual([["TYE-A-P36", 90000, 6], ["TYE-A-P72", 165600, 3], ["TYE-A-P144", 302400, 1]]);
     expect((await listing("B", "PACK")).variants[0].sku).toBe("TYE-B-P36");
     expect(await prisma.product.count({ where: { brandId, externalId: { in: ["lpv-TYE-A-P36", "lpv-TYE-A-P72"] } } })).toBe(0);
-    // El kit va en la colección, en Kits de 6 y en Todas; los packs solo en Mayoristas.
+    // El kit va en la colección y en Kits de 6 (no en Todas, que es solo de postales sueltas); los packs solo en Mayoristas.
     const slugsOf = async (letter: string, code: string) => (await prisma.productBrandCollection.findMany({ where: { productId: (await listing(letter, code)).id }, include: { collection: true } })).map((r) => r.collection.slug).sort();
-    expect(await slugsOf("A", "KIT")).toEqual(["kits-de-6", "tayrona-esencial", "todas-las-postales"]);
+    expect(await slugsOf("A", "KIT")).toEqual(["kits-de-6", "tayrona-esencial"]);
     expect(await slugsOf("A", "PACK")).toEqual(["mayoristas"]);
 
-    // El menú: Destinos → Tayrona → Tayrona Esencial.
+    // El menú: Temas → Destinos → Tayrona Esencial (los lugares cuelgan directo de Destinos).
     const tree = await listStorefrontMenuTree(brandId);
-    const destinos = tree.find((n) => n.label === "Destinos")!;
-    expect(destinos.children.map((n) => n.label)).toEqual(["Santa Marta", "Tayrona"]);
-    expect(destinos.children[1].children.map((n) => n.label)).toEqual(["Tayrona Esencial"]);
+    const destinos = tree.find((n) => n.label === "Temas")!.children.find((n) => n.label === "Destinos")!;
+    expect(destinos.children.map((n) => n.label)).toEqual(["Santa Marta Clásica", "Tayrona Esencial"]);
 
     // Un tema con familia: Temas → Aves → la colección; sin familia, directo en Temas.
     await publishCollectionSpec(brandId, { ...TAYRONA, prefix: "AVS", name: "Aves de la Sierra Nevada", slug: "aves-de-la-sierra-nevada", kind: "tema", group: "Aves", designs: ["Cotorra", "Estrellita", "Ala de sable", "Tucán", "Guacamaya", "Cóndor"] });
     await publishCollectionSpec(brandId, { ...TAYRONA, prefix: "HAB", name: "Hablar costeño", slug: "hablar-costeno", kind: "tema", group: undefined, designs: ["Ajá", "Mi llave", "Qué hubo", "Eche", "Ve", "Sabroso"] });
     const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
-    expect(temas.children.map((n) => n.label)).toEqual(["Aves", "Hablar costeño"]);
-    expect(temas.children[0].children.map((n) => n.label)).toEqual(["Aves de la Sierra Nevada"]);
+    expect(temas.children.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 · ahorras 17%", "Destinos", "Aves", "Hablar costeño"]);
+    expect(temas.children[3].children.map((n) => n.label)).toEqual(["Aves de la Sierra Nevada"]);
 
     // La postal ofrece el kit de su colección, en su estilo.
     await prisma.product.updateMany({ where: { brandId, externalId: { in: ["lpv-TYE-A-KIT", "lpv-TYE-B-KIT"] } }, data: { status: "ACTIVE", available: true } });
@@ -189,7 +190,7 @@ describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
     // Descripciones nuevas, con las unidades por referencia y el bloque «Qué incluye».
     await applyPalmeraDescripciones(brandId, [SMC_COLLECTION]);
     const described = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SMC-A-PACK" } });
-    expect(described.description).toContain("24 de cada diseño, a $2.100 c/u");
+    expect(described.description).not.toMatch(/pintadas|fajilla|c\/u|Puedes combinar/);
     expect(described.description).toContain("Playa Blanca");
     // El cuadro «Qué incluye cada pack» ya no existe (y se quita de los que lo tenían).
     expect(described.includesItems).toHaveLength(0);
@@ -246,12 +247,12 @@ describe.skipIf(!hasDb)("kits y packs de la Colección 1 por estilo", () => {
     expect(names.slice(0, 3)).toEqual(["Serie de 6 postales · Santa Marta Clásica · Óleo", "Serie de 6 postales · Santa Marta Clásica · Serigrafía", "Serie de 6 postales · Santa Marta Clásica · Minimal de línea"]);
     expect(names).toHaveLength(21); // 3 kits + 18 postales
     expect((await getPublicBrandCollection(brandId, "mayoristas", { showSoldOut: true }))!.products.map((p) => p.product.name)).toHaveLength(3);
-    // «Todas las postales»: arriba los 3 kits, luego las 18 postales por estilo.
+    // «Todas las postales»: solo las 18 postales sueltas, por estilo (sin series).
     const todas = (await getPublicBrandCollection(brandId, "todas-las-postales", { showSoldOut: true }))!.products.map((p) => p.product.name);
-    expect(todas).toHaveLength(21);
-    expect(todas.slice(0, 3).every((n) => n.startsWith("Serie de 6"))).toBe(true);
-    expect(todas[3].endsWith("Óleo")).toBe(true);
-    expect(todas[20].endsWith("Minimal de línea")).toBe(true);
+    expect(todas).toHaveLength(18);
+    expect(todas.some((n) => n.startsWith("Serie de 6"))).toBe(false);
+    expect(todas[0].endsWith("Óleo")).toBe(true);
+    expect(todas[17].endsWith("Minimal de línea")).toBe(true);
     const a1 = await prisma.product.findFirstOrThrow({ where: { brandId, sku: "SMC-A1" } });
     expect((await getKitOption(brandId, a1.id))?.name).toBe("Serie de 6 postales · Santa Marta Clásica · Óleo");
   });
@@ -285,8 +286,8 @@ describe.skipIf(!hasDb)("Colección 12: Vírgenes de Colombia (5 estilos)", () =
 
     // Menú: Temas → Religiosas → Vírgenes de Colombia.
     const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
-    expect(temas.children[0].label).toBe("Religiosas");
-    expect(temas.children[0].children.map((n) => n.label)).toEqual(["Vírgenes de Colombia"]);
+    const religiosas = temas.children.find((n) => n.label === "Religiosas")!;
+    expect(religiosas.children.map((n) => n.label)).toEqual(["Vírgenes de Colombia"]);
 
     // Orden: los 5 kits primero y luego las postales por estilo.
     await prisma.product.updateMany({ where: { brandId }, data: { status: "ACTIVE", available: true } });
@@ -387,7 +388,7 @@ describe.skipIf(!hasDb)("Serie y surtido", () => {
     const kits = await prisma.brandCollection.findUniqueOrThrow({ where: { brandId_slug: { brandId, slug: "kits-de-6" } } });
     expect(kits.name).toBe("Series de 6");
     const menu = await prisma.storefrontMenuItem.findMany({ where: { brandId } });
-    expect(menu.some((m) => m.label === "Series de 6" && m.url === "/coleccion/kits-de-6")).toBe(true);
+    expect(menu.some((m) => m.label.startsWith("Series de 6") && m.url === "/coleccion/kits-de-6")).toBe(true);
     const sections = JSON.stringify((await prisma.storefrontSection.findMany({ where: { brandId } })).map((x) => x.config));
     expect(sections).toContain("Series de 6 postales");
     expect(sections).not.toMatch(/"(title|subtitle|text|buttonText)":"[^"]*\b[Kk]its?\b/);
@@ -458,7 +459,7 @@ describe.skipIf(!hasDb)("Surtidos por número", () => {
     expect(nuevo.name).toBe("Santa Marta Clásica · Óleo");
     expect(nuevo.optionNames).toEqual(["Tamaño"]);
     expect(nuevo.variants.map((v) => v.option1Value)).toEqual(["Surtido de 36 (6 de cada diseño)", "Surtido de 72 (12 de cada diseño)", "Surtido de 144 (24 de cada diseño)"]);
-    expect(nuevo.description).toContain("<strong>Surtido de 36 postales</strong>: 6 de cada diseño, a $2.500 c/u");
+    expect(nuevo.description).not.toMatch(/pintadas|fajilla|c\/u|Puedes combinar/);
     expect(JSON.stringify([nuevo.name, nuevo.description, nuevo.variants.map((v) => v.option1Value)])).not.toMatch(/Starter|unidades de cada una|\b[Pp]acks?\b|\b[Kk]its?\b/);
   });
 });

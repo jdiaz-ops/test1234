@@ -177,3 +177,78 @@ export async function getWholesaleDesigns(brandId: string, productId: string, cu
   void currentName;
   return styles.length > 0 ? { currentLetter: ref.letter, styles } : null;
 }
+
+/// «También te puede gustar» del carrito (pedido del 2026-12-21): sugerencias
+/// del mismo motivo de lo que ya lleva la persona (quien lleva vírgenes ve más
+/// religiosas), del mismo tipo (postales con postales, series con series) y, en
+/// el carrito mayorista, solo surtidos. Si el carrito no es de La Palmera
+/// Viajera devuelve null y se usan las sugerencias de siempre.
+export async function getCartSuggestions(brandId: string, cartProductIds: string[], wholesale: boolean, limit = 4, options?: StockOptions) {
+  const inCart = await prisma.product.findMany({ where: { brandId, id: { in: cartProductIds } }, select: { id: true, externalId: true } });
+  const refs = inCart.flatMap((p) => {
+    const ref = parseLpv(p.externalId);
+    return ref ? [ref] : [];
+  });
+  if (refs.length === 0) return null;
+
+  // Mayorista: surtidos. Público: lo mismo que lleva (postales o series), lo que más lleve.
+  const count = (kind: string) => refs.filter((r) => r.kind === kind).length;
+  const kind = wholesale ? "surtido" : count("serie") > count("postal") ? "serie" : "postal";
+  const suffix = kind === "surtido" ? "-PACK" : kind === "serie" ? "-KIT" : null;
+
+  const familyCount = new Map<string, number>();
+  const letterCount = new Map<string, number>();
+  for (const r of refs) {
+    familyCount.set(afinidadDe(r.prefix), (familyCount.get(afinidadDe(r.prefix)) ?? 0) + 1);
+    letterCount.set(r.letter, (letterCount.get(r.letter) ?? 0) + 1);
+  }
+  const families = [...familyCount.entries()].sort((a, b) => b[1] - a[1]).map(([f]) => f);
+  const cartPrefixes = new Set(refs.map((r) => r.prefix));
+  const topLetter = [...letterCount.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  const taken = new Set(refs.map((r) => (r.kind === "postal" ? `${r.prefix}-${r.n}` : `${r.prefix}-${r.letter}`)));
+  const seed = [...cartProductIds].sort().join(",");
+
+  const rows = await prisma.product.findMany({
+    where: {
+      brandId,
+      manual: true,
+      status: "ACTIVE",
+      available: true,
+      id: { notIn: cartProductIds },
+      ...(wholesale ? {} : NOT_WHOLESALE),
+      ...stockWhere(options),
+      externalId: suffix ? { startsWith: "lpv-", endsWith: suffix } : { startsWith: "lpv-" },
+    },
+    select: { ...cardProductSelect, externalId: true },
+    take: 2500,
+  });
+
+  const scored = rows.flatMap((c) => {
+    const ref = parseLpv(c.externalId);
+    if (!ref || ref.kind !== kind) return [];
+    const design = ref.kind === "postal" ? `${ref.prefix}-${ref.n}` : `${ref.prefix}-${ref.letter}`;
+    if (taken.has(design)) return [];
+    const famIndex = families.indexOf(afinidadDe(ref.prefix));
+    // Primero el mismo motivo (la familia que más lleva), luego lo demás.
+    const base = famIndex >= 0 ? famIndex * 2 + (cartPrefixes.has(ref.prefix) ? 0 : 0.5) : 20;
+    const score = base + (ref.letter === topLetter ? 0 : 0.4) + seeded(`${seed}|${c.id}`) * 0.4;
+    return [{ c, ref, score }];
+  });
+  scored.sort((a, b) => a.score - b.score);
+
+  // Sin repetir diseño ni llenar todo con una sola colección.
+  const chosen: typeof rows = [];
+  const seen = new Set<string>();
+  const perPrefix = new Map<string, number>();
+  for (const { c, ref } of scored) {
+    const design = ref.kind === "postal" ? `${ref.prefix}-${ref.n}` : `${ref.prefix}-${ref.letter}`;
+    if (seen.has(design)) continue;
+    const n = perPrefix.get(ref.prefix) ?? 0;
+    if (n >= (kind === "postal" ? 2 : 1)) continue;
+    seen.add(design);
+    perPrefix.set(ref.prefix, n + 1);
+    chosen.push(c);
+    if (chosen.length >= limit) break;
+  }
+  return chosen.length > 0 ? chosen : null;
+}

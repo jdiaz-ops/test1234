@@ -198,3 +198,66 @@ describe("retirar una colección de la tienda", () => {
     expect(await applyPalmeraQuitarColeccion(brandId, "FLO", flo.slug)).toMatchObject({ deleted: 0, hidden: 1, collection: 0, menu: 0 });
   }, 90_000);
 });
+
+describe("Todas las postales solo con sueltas", () => {
+  it.skipIf(!hasDb)("saca las series de «Todas las postales» y las deja en la suya; no se repite", async () => {
+    const { applyPalmeraTodasSoloSueltas } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    await publishCollectionSpec(brandId, NEW_COLLECTIONS.find((c) => c.prefix === "FLO")!);
+    const todas = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, slug: "todas-las-postales" } });
+    const slugsOf = async (externalId: string) => (await prisma.productBrandCollection.findMany({ where: { product: { brandId, externalId } }, include: { collection: true } })).map((r) => r.collection.slug).sort();
+    // Las series nuevas ya no entran a «Todas».
+    const { seriesCollection } = await import("@/server/services/store-presets/lapalmeraviajera-catalog");
+    const seriesSlug = (await seriesCollection(brandId)).slug;
+    expect(await slugsOf("lpv-FLO-A-KIT")).toEqual(["orquideas-de-colombia", seriesSlug].sort());
+    // Como estaba en producción: una serie metida en «Todas».
+    const serie = await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-FLO-B-KIT" } });
+    await prisma.productBrandCollection.create({ data: { productId: serie.id, collectionId: todas.id, position: 0 } });
+    expect(await slugsOf("lpv-FLO-B-KIT")).toContain("todas-las-postales");
+    expect(await applyPalmeraTodasSoloSueltas(brandId)).toBe(1);
+    expect(await applyPalmeraTodasSoloSueltas(brandId)).toBe(0);
+    expect(await slugsOf("lpv-FLO-B-KIT")).toEqual(["orquideas-de-colombia", seriesSlug].sort());
+    const enTodas = await prisma.productBrandCollection.findMany({ where: { collectionId: todas.id }, include: { product: true } });
+    expect(enTodas.filter((r) => r.product.externalId?.startsWith("lpv-FLO-"))).toHaveLength(30);
+    expect(enTodas.every((r) => !/-(KIT|PACK)$/.test(r.product.externalId!))).toBe(true);
+  }, 90_000);
+});
+
+describe("menú: Temas ordenado", () => {
+  it.skipIf(!hasDb)("pasa Destinos y las series dentro de Temas, deshace los grupos de lugar y deja el orden pedido; no se repite", async () => {
+    const { organizeTemasMenu } = await import("@/server/services/menu-destinos");
+    const { createStorefrontMenuItem } = await import("@/server/services/store-page-service");
+    const { listStorefrontMenuTree } = await import("@/server/services/store-page-service");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await prisma.storefrontMenuItem.deleteMany({ where: { brandId } });
+    // Como estaba en producción: Destinos y Temas en el primer nivel, y Todas y Series de 6 sueltas.
+    const destinos = await createStorefrontMenuItem(brandId, { label: "Destinos", url: "#" });
+    const sm = await createStorefrontMenuItem(brandId, { label: "Santa Marta", url: "#", parentId: destinos.id });
+    await createStorefrontMenuItem(brandId, { label: "Santa Marta Clásica", url: "/coleccion/santa-marta-clasica", parentId: sm.id });
+    await createStorefrontMenuItem(brandId, { label: "Ciudades", url: "/destinos/cartagena", parentId: destinos.id });
+    const temas = await createStorefrontMenuItem(brandId, { label: "Temas", url: "#" });
+    const aves = await createStorefrontMenuItem(brandId, { label: "Aves", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Aves del Caribe", url: "/coleccion/aves-del-caribe", parentId: aves.id });
+    await createStorefrontMenuItem(brandId, { label: "Animales", url: "#", parentId: temas.id });
+    await createStorefrontMenuItem(brandId, { label: "Todas las postales", url: "/coleccion/todas-las-postales" });
+    await createStorefrontMenuItem(brandId, { label: "Series de 6", url: "/coleccion/series-de-6" });
+    await createStorefrontMenuItem(brandId, { label: "Mayoristas", url: "/pagina/mayoristas" });
+
+    await organizeTemasMenu(brandId);
+    await organizeTemasMenu(brandId);
+    const tree = await listStorefrontMenuTree(brandId);
+    expect(tree.map((n) => n.label)).toEqual(["Temas", "Mayoristas"]);
+    const kids = tree[0].children;
+    expect(kids.map((n) => n.label)).toEqual(["Ver todas las postales", "Series de 6 · ahorras 17%", "Destinos", "Aves", "Animales"]);
+    expect(kids.map((n) => n.url)).toEqual(["/coleccion/todas-las-postales", "/coleccion/series-de-6", "#", "#", "#"]);
+    // Sin el grupo «Santa Marta»: la colección cuelga de Destinos.
+    expect(kids[2].children.map((n) => n.label)).toEqual(["Santa Marta Clásica", "Ciudades"]);
+    expect(kids[3].children.map((n) => n.label)).toEqual(["Aves del Caribe"]);
+  }, 60_000);
+});

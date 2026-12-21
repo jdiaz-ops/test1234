@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import { organizeTemasMenu } from "@/server/services/menu-destinos";
 import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from "@/server/services/destination-service";
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -611,6 +612,46 @@ export const DATA_STEPS: DataStep[] = [
       let waiting = false;
       for (const dest of DESTINATION_SERIES) if ((await publishDestinationSeries(brandId, dest.slug)) === null) waiting = true;
       return waiting ? "later" : "done";
+    },
+  },
+  {
+    // «Todas las postales» solo con postales sueltas: se sacan las series.
+    id: "lapalmeraviajera:040-todas-las-postales-solo-sueltas",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraTodasSoloSueltas(brandId);
+      return "done";
+    },
+  },
+  {
+    // Menú: dentro de «Temas» van primero «Ver todas las postales», luego las series de 6, luego «Destinos» y los demás temas; los grupos de lugar se deshacen y se vuelve a armar el menú de destinos.
+    id: "lapalmeraviajera:041-menu-temas-ordenado",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await organizeTemasMenu(brandId);
+      await ensureDestinationMenu(brandId);
+      await pruneDestinationMenu(brandId);
+      return "done";
+    },
+  },
+  {
+    // Textos sin «pintadas al óleo» (son impresiones estilo óleo), sin la lista de surtidos ni «sin fajilla». Paso nuevo: el 012 ya había corrido.
+    id: "lapalmeraviajera:042-descripciones-sin-pintadas",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraDescripciones(brandId, [SMC_COLLECTION, ...NEW_COLLECTIONS]);
+      const series = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-destino-" } }, select: { id: true, description: true } });
+      for (const p of series) {
+        const text = (p.description ?? "").replaceAll("pintadas al óleo,", "en estilo óleo,").replaceAll("sueltas y sin fajilla ni marco, para guardar", "para guardar");
+        if (text !== p.description) await prisma.product.update({ where: { id: p.id }, data: { description: text } });
+      }
+      return "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

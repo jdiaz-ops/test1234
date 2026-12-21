@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { limitOrReject } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { getComplementaryProducts } from "@/server/services/store-order-service";
+import { getCartSuggestions } from "@/server/services/storefront-discovery-service";
 import { getStorefrontTheme } from "@/server/services/brand-theme-service";
 
 /// GET ?ids=a,b,c → sugerencias del carrito ("Otros clientes también
@@ -29,7 +30,12 @@ export async function GET(
   if (ids.length === 0) return NextResponse.json({ products: [], alsoBought: false });
 
   const theme = await getStorefrontTheme(brand.id);
-  const { products, alsoBought } = await getComplementaryProducts(brand.id, ids, 4, { showSoldOut: theme.productListing.showSoldOut });
+  const wholesale = new URL(req.url).searchParams.get("w") === "1";
+  const options = { showSoldOut: theme.productListing.showSoldOut };
+  // Primero lo del mismo motivo que ya lleva (La Palmera Viajera); si no aplica, lo de siempre.
+  const themed = await getCartSuggestions(brand.id, ids, wholesale, 4, options);
+  if (!themed && wholesale) return NextResponse.json({ products: [], alsoBought: false });
+  const { products, alsoBought } = themed ? { products: themed, alsoBought: false } : await getComplementaryProducts(brand.id, ids, 4, options);
   return NextResponse.json({
     alsoBought,
     products: products.map((p) => ({

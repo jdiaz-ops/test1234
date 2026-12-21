@@ -101,7 +101,7 @@ const STYLE_LOOK_BY_NAME: Record<string, string> = {
   "Estampita antigua": "como estampitas antiguas, con borde de encaje y color suave",
   "Cartel de fiesta antiguo": "como carteles de fiesta antiguos, con letras grandes y colores vivos",
 };
-const ANIMAL_STYLE_LOOKS = { A: "pintadas al óleo, con colores profundos y mucha luz", ...BIRD_STYLE_LOOKS };
+const ANIMAL_STYLE_LOOKS = { A: "en estilo óleo, con colores profundos y mucha luz", ...BIRD_STYLE_LOOKS };
 const animalCollection = (c: { prefix: string; name: string; slug: string; description: string; designs: string[]; designNotes: string[]; photos: ReturnType<typeof repoPhotos> }): CollectionSpec => ({
   prefix: c.prefix,
   name: c.name,
@@ -149,7 +149,7 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     designs: ["Colibrí ala de sable", "Tucán caribeño", "Colibrí astral", "Cotorra de Santa Marta", "Guacamaya verde", "Cóndor andino"],
     styles: BIRD_STYLES,
     styleNames: BIRD_STYLE_NAMES,
-    styleLooks: { A: "pintadas al óleo, con colores profundos y luz de montaña", ...BIRD_STYLE_LOOKS },
+    styleLooks: { A: "en estilo óleo, con colores profundos y luz de montaña", ...BIRD_STYLE_LOOKS },
     photos: ave.photos,
     listingPhotos: ave.listingPhotos,
     wall: ave.wall,
@@ -175,7 +175,7 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     ],
     styles: BIRD_STYLES,
     styleNames: BIRD_STYLE_NAMES,
-    styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", ...BIRD_STYLE_LOOKS },
+    styleLooks: { A: "en estilo óleo, con colores profundos y mucha luz", ...BIRD_STYLE_LOOKS },
     photos: avc.photos,
     listingPhotos: avc.listingPhotos,
     wall: avc.wall,
@@ -261,7 +261,7 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
       designNotes: c.designNotes,
       styles: BIRD_STYLES,
       styleNames: { D: c.d, E: c.e },
-      styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
+      styleLooks: { A: "en estilo óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
       photos: photos.photos,
       listingPhotos: photos.listingPhotos,
       wall: photos.wall,
@@ -336,7 +336,7 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     return {
       prefix: c.prefix, name: c.name, slug: c.slug, kind: "tema", group: "Naturaleza", description: c.description,
       designs: c.designs, designNotes: c.designNotes, styles: BIRD_STYLES, styleNames: { D: c.d, E: c.e },
-      styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
+      styleLooks: { A: "en estilo óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
       photos: photos.photos, listingPhotos: photos.listingPhotos, wall: photos.wall, initialStock: 100,
     };
   }),
@@ -403,7 +403,7 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     return {
       prefix: c.prefix, name: c.name, slug: c.slug, kind: "tema", group: c.group, description: c.description,
       designs: c.designs, designNotes: [], styles: BIRD_STYLES, styleNames: { D: c.d, E: c.e },
-      styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
+      styleLooks: { A: "en estilo óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
       photos: photos.photos, listingPhotos: photos.listingPhotos, wall: photos.wall, initialStock: 100,
     };
   }),

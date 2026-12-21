@@ -1,3 +1,4 @@
+import { destinosMenuRoot, temasMenuRoot } from "@/server/services/menu-destinos";
 import { prisma } from "@/lib/prisma";
 import { createManualProduct, type ManualProductInput } from "@/server/services/brand-store-product-service";
 import { createBrandCollection } from "@/server/services/brand-collection-service";
@@ -106,11 +107,18 @@ async function menuParent(brandId: string, label: string, parentId: string | nul
 /// Pone la colección en el menú: Destinos → {lugar} → {colección}, o Temas → {colección}.
 /// El menú de la tienda esconde solo lo que no tiene productos a la venta.
 export async function addCollectionToMenu(brandId: string, spec: CollectionSpec) {
-  const root = await menuParent(brandId, spec.kind === "destino" ? MENU_ROOTS.destinos : MENU_ROOTS.temas, null);
-  const parent = spec.group ? await menuParent(brandId, spec.group, root.id) : root;
   const url = `/coleccion/${spec.slug}`;
   const exists = await prisma.storefrontMenuItem.findFirst({ where: { brandId, url } });
-  if (!exists) await createStorefrontMenuItem(brandId, { label: spec.name, url, parentId: parent.id });
+  if (exists) return;
+  // «Destinos» va dentro de «Temas»: sus colecciones cuelgan directo de él (el menú llega a tres niveles).
+  if (spec.kind === "destino") {
+    const destinos = await destinosMenuRoot(brandId);
+    await createStorefrontMenuItem(brandId, { label: spec.name, url, parentId: destinos.id });
+    return;
+  }
+  const root = await temasMenuRoot(brandId);
+  const parent = spec.group ? await menuParent(brandId, spec.group, root.id) : root;
+  await createStorefrontMenuItem(brandId, { label: spec.name, url, parentId: parent.id });
 }
 
 // `_description` se conserva solo para no tocar todas las llamadas.
@@ -197,7 +205,6 @@ export const LISTINGS = [
 /// La Colección 1 se armó antes de este sistema y sus postales son lpv-A1; las demás, lpv-TYE-A1.
 export const postalExternalId = (prefix: string, letter: string, n: number) => (prefix === "SMC" ? `lpv-${letter}${n}` : `lpv-${prefix}-${letter}${n}`);
 export const listingExternalId = (prefix: string, letter: string, code: string) => `lpv-${prefix}-${letter}-${code}`;
-const cop = (n: number) => `$${n.toLocaleString("es-CO")}`;
 
 export type ListingCollection = Pick<CollectionSpec, "prefix" | "name" | "slug" | "listingPhotos" | "wall" | "styleNames" | "styleLooks"> & { designs?: string[] };
 
@@ -236,15 +243,14 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
         compareAtPrice: KIT_COMPARE_PRICE,
         sku: `${spec.prefix}-${letter}-${kit.code}`,
         status: "DRAFT",
-        collectionIds: [collection.id, kits.id, all.id],
+        // «Todas las postales» es solo de postales sueltas (pedido del 2026-12-21): la serie va en su colección y en Series de 6.
+        collectionIds: [collection.id, kits.id],
         images: listingPhotoIds(spec, letter, kit.code).map(driveImageUrl),
         attributes: { Tipo: "Serie", Estilo: style.name, Colección: spec.name },
       });
       product = await prisma.product.findFirstOrThrow({ where: { brandId, externalId }, select: { id: true } });
       created++;
     }
-    // Los kits van también en «Todas las postales» (arriba, antes de las postales).
-    await prisma.productBrandCollection.createMany({ data: [{ productId: product.id, collectionId: all.id, position: 0 }], skipDuplicates: true });
     // Fotos que llegaron después de crear el listado: se agregan al final.
     const wanted = listingPhotoIds(spec, letter, kit.code);
     const have = await prisma.productImage.count({ where: { productId: product.id } });
@@ -264,7 +270,7 @@ export async function publishStyleListings(brandId: string, spec: ListingCollect
 }
 
 const STYLE_LOOK: Record<string, string> = {
-  A: "pintadas al óleo, con la luz dorada del Caribe",
+  A: "en estilo óleo, con la luz dorada del Caribe",
   B: "en serigrafía, con colores planos y mucho carácter",
   C: "en línea fina, limpias y minimalistas",
   D: "en vitral, con colores que brillan como luz a través del cristal",
@@ -278,8 +284,7 @@ export function packDescription(spec: Pick<ListingCollection, "name" | "designs"
   const style = styleOf(spec, letter);
   return [
     `<p><strong>Llena tu vitrina con ${spec.name}.</strong> Seis diseños ${spec.styleLooks?.[letter] ?? STYLE_LOOK[letter]}: ${names(spec.designs)}. Cada surtido trae los 6 diseños en cantidades iguales, para que tu exhibidor luzca completo desde el primer día.</p>`,
-    `<ul>${PACK_TIERS.map((t) => `<li><strong>Surtido de ${t.perDesign * 6} postales</strong>: ${t.perDesign} de cada diseño, a ${cop(t.price / (t.perDesign * 6))} c/u.${t.label === "Mayorista" ? " El mejor precio por postal." : t.label === "Starter" ? " Ideal para probar." : ""}</li>`).join("")}</ul>`,
-    `<p>Postales de 10 × 15 cm en cartulina opalina mate, listas para exhibir, enmarcar o regalar. Vienen sueltas, sin fajilla ni marco. Estilo ${style.name}. Puedes combinar surtidos de distintas colecciones y estilos en un mismo pedido.</p>`,
+    `<p>Postales de 10 × 15 cm en cartulina opalina mate, listas para exhibir, enmarcar o regalar. Estilo ${style.name}.</p>`,
   ].join("");
 }
 
@@ -287,7 +292,7 @@ export function kitDescription(spec: Pick<ListingCollection, "name" | "designs" 
   const style = styleOf(spec, letter);
   return [
     `<p><strong>La colección ${spec.name} completa, en una sola serie.</strong> Seis diseños ${spec.styleLooks?.[letter] ?? STYLE_LOOK[letter]}: ${names(spec.designs)}. Una postal de cada diseño, por $30.000 en vez de $36.000.</p>`,
-    `<p>Postales de 10 × 15 cm en cartulina opalina mate, sueltas y sin fajilla ni marco, para guardar, enmarcar o regalar. Estilo ${style.name}.</p>`,
+    `<p>Postales de 10 × 15 cm en cartulina opalina mate, para guardar, enmarcar o regalar. Estilo ${style.name}.</p>`,
   ].join("");
 }
 

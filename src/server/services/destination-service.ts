@@ -4,6 +4,7 @@ import { DESTINOS, DESTINOS_CON_PAGINA, PREFIJOS_CON_DESTINO, destinoPrincipal, 
 import { postalExternalId } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { cardProductSelect } from "@/lib/card-product-select";
 import { createStorefrontMenuItem } from "@/server/services/store-page-service";
+import { destinosMenuRoot } from "@/server/services/menu-destinos";
 
 /// Destinos de las postales (pedido del 2026-12-20): cada postal vive en su
 /// colección y se muestra además en la página de cada uno de sus destinos
@@ -93,9 +94,7 @@ export async function ensureDestinationMenu(brandId: string): Promise<number> {
   const withProducts = await prisma.productDestination.groupBy({ by: ["slug"], where: { brandId } });
   const wanted = withProducts.map((g) => g.slug).filter((slug) => DESTINOS_CON_PAGINA.has(slug) && DESTINOS[slug]);
   if (wanted.length === 0) return 0;
-  const root =
-    (await prisma.storefrontMenuItem.findFirst({ where: { brandId, label: "Destinos", parentId: null } })) ??
-    (await createStorefrontMenuItem(brandId, { label: "Destinos", url: "#", parentId: null }));
+  const root = await destinosMenuRoot(brandId);
   let created = 0;
   const add = async (label: string, url: string) => {
     if (await prisma.storefrontMenuItem.findFirst({ where: { brandId, url } })) return;

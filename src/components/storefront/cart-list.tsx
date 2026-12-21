@@ -48,10 +48,9 @@ export function CartList({
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [alsoBought, setAlsoBought] = useState(false);
   useEffect(() => {
-    // Las sugerencias son del público: el carrito mayorista no las lleva.
-    if (!cart.suggestComplementary || !cartProductIds || isWholesale) return;
+    if (!cart.suggestComplementary || !cartProductIds) return;
     let cancelled = false;
-    fetch(`/api/tienda/${brandSlug}/complementarios?ids=${encodeURIComponent(cartProductIds)}`)
+    fetch(`/api/tienda/${brandSlug}/complementarios?ids=${encodeURIComponent(cartProductIds)}${isWholesale ? "&w=1" : ""}`)
       .then((r) => (r.ok ? r.json() : { products: [] }))
       .then((body) => {
         if (cancelled) return;
@@ -62,7 +61,7 @@ export function CartList({
     return () => {
       cancelled = true;
     };
-  }, [cart.suggestComplementary, cartProductIds, brandSlug]);
+  }, [cart.suggestComplementary, cartProductIds, brandSlug, isWholesale]);
   const visibleSuggestions = suggestions.filter((s) => !items.some((i) => i.productId === s.id));
 
   // El código de descuento ya no va en el carrito: se escribe en el pago
@@ -153,7 +152,7 @@ export function CartList({
 
       {wholesale && <WholesaleProgress quote={wholesale} />}
 
-      {!wholesale && cart.suggestComplementary && visibleSuggestions.length > 0 && (
+      {cart.suggestComplementary && visibleSuggestions.length > 0 && (
         <div className="pt-4 border-t border-brand-line space-y-3">
           <p className="text-xs font-bold uppercase tracking-wide text-brand-ink">
             {alsoBought ? "Otros clientes también compraron" : "También te puede gustar"}
