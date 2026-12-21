@@ -15,7 +15,9 @@ export const AFINIDAD: Record<string, string[]> = {
   fauna: ["FAN", "FAG", "FAR", "MAP"],
   plantas: ["PAL", "ARB", "FRU", "CAC"],
   religiosas: ["VIR", "VIS", "SAT", "SAC", "SAM", "SAO", "FNV", "FOB"],
-  destinos: ["SMC"],
+  destinos: ["SMC", "CLA", "CTG", "BOG", "MED", "EJE"],
+  agua: ["MAR", "AGU"],
+  pueblos: ["PBA", "PBB", "PTA", "PTB"],
 };
 
 export function afinidadDe(prefix: string): string {

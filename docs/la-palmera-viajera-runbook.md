@@ -209,3 +209,11 @@ El copiado (`rehostImages`) solo miraba las primeras 2000 fotos de productos; co
 ## Tarjetas de colección: marco alargado (2026-12-20)
 
 Las postales se ven en un marco 2:3 que las llena sin franjas (`shape: "postal"`, ver `cardShapeOf` en `product-card.tsx` y `CardPhoto` con `frame`/`fit`). Las series y los surtidos conservan la tarjeta de siempre (la forma que fije la tienda en Diseño): se probó una tarjeta ancha de una por fila y se devolvió.
+
+## Colecciones 47 a 57 (2026-12-20)
+
+47 CLA Colombia Clásica I, 48 CTG Cartagena I, 49 BOG Bogotá I, 50 MED Medellín I, 51 EJE Eje Cafetero I (grupo «Ciudades y regiones» en Temas); 52 MAR Arrecifes y vida marina, 53 AGU Aguas dulces (Naturaleza); 54 PBA Pueblos I: Boyacá y Santander, 55 PBB Pueblos II: Antioquia y Eje, 56 PTA Puertas y ventanas I: Caribe, 57 PTB Puertas y ventanas II: Andes (grupo «Pueblos y puertas»). 330 postales: A Óleo, B Serigrafía y C Minimal iguales; D y E: Grabado antiguo / Papel recortado (CLA, CTG, BOG, MED, EJE, AGU), Lámina de naturalista / Papel recortado (MAR), Retablo popular / Papel recortado (PBA a PTB). Sin Acuarela, Gouache ni Linograbado. NO están: 34, 35, 36 y 68 (canceladas) ni música (58 a 60) y platos (61, 62), que no están aprobados.
+
+- **Fotos:** carpetas `fotos-cla/` … `fotos-ptb/` de la rama `fotos-vir-canva`; las postales vienen en **JPG** (`repoPhotos(…, "jpg")`) y no hay PDF de impresión. Las 2.706 direcciones se verificaron (todas 200). El despliegue las copia a R2 con los mismos pasos de siempre (`coleccion-XXX-fotos` y `038`); son ~2.700 fotos: pueden hacer falta varios despliegues. Cuando estén en R2 y verificadas con el diagnóstico, se pueden quitar las carpetas `fotos-*` de estas colecciones del árbol de trabajo (sin reescribir historia).
+- **Familias** (`palmera-afinidad.ts`): `destinos` suma CLA, CTG, BOG, MED y EJE; nuevas `agua` (MAR, AGU) y `pueblos` (PBA, PBB, PTA, PTB).
+- **Destinos** (`data/destinos.json`): cada diseño lleva su lugar (Cartagena, Bogotá, Medellín, Eje Cafetero, Santander, Boyacá, Antioquia, Guatapé…); MAR lleva «Colombia». Nuevos: Guatapé, Antioquia, Huila, Norte de Santander y Barranquilla. `data/postales.json` ya trae las 1.038 postales. Las series por destino de Cartagena y Bogotá siguen sin publicarse hasta que Juan las confirme.

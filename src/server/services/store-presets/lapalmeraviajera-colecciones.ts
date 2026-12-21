@@ -55,12 +55,12 @@ const BIRD_TAMANOS = [
   { code: "P72", file: "S72 Surtido Tienda 72 postales" },
   { code: "P144", file: "S144 Surtido Mayorista 144 postales" },
 ];
-function repoPhotos(prefix: string, fotos: string[] = BIRD_FOTOS, folders: Record<string, string> = BIRD_STYLE_FOLDER) {
+function repoPhotos(prefix: string, fotos: string[] = BIRD_FOTOS, folders: Record<string, string> = BIRD_STYLE_FOLDER, postalExt = "png") {
   const url = (path: string) => `${REPO_RAW}/fotos-${prefix.toLowerCase()}/${path.split("/").map(encodeURIComponent).join("/")}`;
   const pared = url(`4 Pared de la coleccion/${prefix}-A pared de postales.jpg`);
   const photos = Object.fromEntries(
     BIRD_STYLES.flatMap((l) =>
-      [1, 2, 3, 4, 5, 6].map((n) => [`${l}${n}`, [url(`postales/${prefix}-${l}${n}.png`), ...fotos.map((f, i) => url(`1 Postales sueltas/${prefix}-${l}${n}/${prefix}-${l}${n} foto ${i + 1} ${f}.jpg`))]]),
+      [1, 2, 3, 4, 5, 6].map((n) => [`${l}${n}`, [url(`postales/${prefix}-${l}${n}.${postalExt}`), ...fotos.map((f, i) => url(`1 Postales sueltas/${prefix}-${l}${n}/${prefix}-${l}${n} foto ${i + 1} ${f}.jpg`))]]),
     ),
   );
   const listingPhotos = Object.fromEntries(
@@ -336,6 +336,73 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
     return {
       prefix: c.prefix, name: c.name, slug: c.slug, kind: "tema", group: "Naturaleza", description: c.description,
       designs: c.designs, designNotes: c.designNotes, styles: BIRD_STYLES, styleNames: { D: c.d, E: c.e },
+      styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
+      photos: photos.photos, listingPhotos: photos.listingPhotos, wall: photos.wall, initialStock: 100,
+    };
+  }),
+  // Colecciones 47 a 57 (2026-12-20): ciudades y regiones, aguas y pueblos y puertas. Sus postales vienen en JPG.
+  ...[
+    {
+      prefix: "CLA", name: "Colombia Clásica I", slug: "colombia-clasica-i", group: "Ciudades y regiones", d: "Grabado antiguo", e: "Papel recortado",
+      description: "Seis paisajes de Colombia, del Cabo San Juan en el Tayrona a la playa de Nuquí, en cinco estilos.",
+      designs: ["Cabo San Juan (Tayrona)", "Cañón del Chicamocha", "Caño Cristales", "Piedra del Peñol", "Desierto de la Tatacoa", "Playa de Nuquí"],
+    },
+    {
+      prefix: "CTG", name: "Cartagena I", slug: "cartagena-i", group: "Ciudades y regiones", d: "Grabado antiguo", e: "Papel recortado",
+      description: "Seis lugares de Cartagena, de la Torre del Reloj a Playa Blanca en Barú, en cinco estilos.",
+      designs: ["Torre del Reloj", "Castillo San Felipe de Barajas", "Murallas al atardecer", "Getsemaní", "Islas del Rosario", "Playa Blanca (Barú)"],
+    },
+    {
+      prefix: "BOG", name: "Bogotá I", slug: "bogota-i", group: "Ciudades y regiones", d: "Grabado antiguo", e: "Papel recortado",
+      description: "Seis lugares de Bogotá, de La Candelaria a la Torre Colpatria, en cinco estilos.",
+      designs: ["La Candelaria", "Capitolio Nacional", "Teatro Colón", "Quinta de Bolívar", "Museo del Oro", "Torre Colpatria"],
+    },
+    {
+      prefix: "MED", name: "Medellín I", slug: "medellin-i", group: "Ciudades y regiones", d: "Grabado antiguo", e: "Papel recortado",
+      description: "Seis lugares de Medellín, del Pueblito Paisa al Parque Arví, en cinco estilos.",
+      designs: ["Pueblito Paisa", "Metrocable", "Orquideorama", "Palacio Rafael Uribe Uribe", "Edificio Coltejer", "Parque Arví"],
+    },
+    {
+      prefix: "EJE", name: "Eje Cafetero I", slug: "eje-cafetero-i", group: "Ciudades y regiones", d: "Grabado antiguo", e: "Papel recortado",
+      description: "Seis lugares del Eje Cafetero, del Valle de Cocora a la Reserva Río Blanco, en cinco estilos.",
+      designs: ["Valle de Cocora", "Hacienda cafetera", "Termales de Santa Rosa de Cabal", "Laguna del Otún", "Willys en Salento", "Reserva Río Blanco"],
+    },
+    {
+      prefix: "MAR", name: "Arrecifes y vida marina", slug: "arrecifes-y-vida-marina", group: "Naturaleza", d: "Lámina de naturalista", e: "Papel recortado",
+      description: "Seis habitantes de los arrecifes, del pez loro al coral cuerno de alce, en cinco estilos.",
+      designs: ["Pez loro", "Caballito de mar", "Pez ángel reina", "Raya águila", "Pulpo", "Coral cuerno de alce"],
+    },
+    {
+      prefix: "AGU", name: "Aguas dulces", slug: "aguas-dulces", group: "Naturaleza", d: "Grabado antiguo", e: "Papel recortado",
+      description: "Seis aguas dulces de Colombia, de Juan Curi al Salto del Tequendama, en cinco estilos.",
+      designs: ["Juan Curi", "La Chorrera", "Río Claro", "Pozo Azul (Minca)", "Cascadas de Marinka", "Salto del Tequendama"],
+    },
+    {
+      prefix: "PBA", name: "Pueblos I: Boyacá y Santander", slug: "pueblos-i-boyaca-y-santander", group: "Pueblos y puertas", d: "Retablo popular", e: "Papel recortado",
+      description: "Seis pueblos de Boyacá y Santander, de Barichara a Pamplona, en cinco estilos.",
+      designs: ["Barichara", "Guane", "Villa de Leyva", "Ráquira", "Zapatoca", "Pamplona"],
+    },
+    {
+      prefix: "PBB", name: "Pueblos II: Antioquia y Eje", slug: "pueblos-ii-antioquia-y-eje", group: "Pueblos y puertas", d: "Retablo popular", e: "Papel recortado",
+      description: "Seis pueblos de Antioquia y del Eje Cafetero, de Jardín a Filandia, en cinco estilos.",
+      designs: ["Jardín", "Jericó", "Guatapé", "Santa Fe de Antioquia", "Salento", "Filandia"],
+    },
+    {
+      prefix: "PTA", name: "Puertas y ventanas I: Caribe", slug: "puertas-y-ventanas-i-caribe", group: "Pueblos y puertas", d: "Retablo popular", e: "Papel recortado",
+      description: "Seis puertas, balcones y ventanas del Caribe, del balcón de Cartagena a la casa raizal de Providencia, en cinco estilos.",
+      designs: ["Balcón de Cartagena", "Puerta de Getsemaní", "Ventana de Mompox", "Puerta de Santa Marta", "Barrio Abajo", "Casa raizal de Providencia"],
+    },
+    {
+      prefix: "PTB", name: "Puertas y ventanas II: Andes", slug: "puertas-y-ventanas-ii-andes", group: "Pueblos y puertas", d: "Retablo popular", e: "Papel recortado",
+      description: "Seis puertas, portones y balcones de los Andes, del portón de Barichara al de La Candelaria, en cinco estilos.",
+      designs: ["Portón de Barichara", "Ventana de Villa de Leyva", "Balcón de Popayán", "Puerta de Salento", "Balcón de Jardín", "Portón de La Candelaria"],
+    },
+  ].map((c): CollectionSpec => {
+    const folders = { ...BIRD_STYLE_FOLDER, D: c.d, E: c.e };
+    const photos = repoPhotos(c.prefix, ANIMAL_FOTOS, folders, "jpg");
+    return {
+      prefix: c.prefix, name: c.name, slug: c.slug, kind: "tema", group: c.group, description: c.description,
+      designs: c.designs, designNotes: [], styles: BIRD_STYLES, styleNames: { D: c.d, E: c.e },
       styleLooks: { A: "pintadas al óleo, con colores profundos y mucha luz", D: STYLE_LOOK_BY_NAME[c.d], E: STYLE_LOOK_BY_NAME[c.e] },
       photos: photos.photos, listingPhotos: photos.listingPhotos, wall: photos.wall, initialStock: 100,
     };

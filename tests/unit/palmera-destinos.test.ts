@@ -8,8 +8,8 @@ describe("destinos de las postales", () => {
   it("el archivo data/postales.json está al día con el catálogo y el mapa de destinos", () => {
     const guardado = JSON.parse(readFileSync("data/postales.json", "utf8"));
     expect(guardado).toEqual(JSON.parse(JSON.stringify(construirPostales())));
-    expect(guardado).toHaveLength(708);
-    expect(new Set(guardado.map((p: { codigo: string }) => p.codigo)).size).toBe(708); // una entrada por postal
+    expect(guardado).toHaveLength(1038);
+    expect(new Set(guardado.map((p: { codigo: string }) => p.codigo)).size).toBe(1038); // una entrada por postal
   });
 
   it("la lista vigente: Cartagena, Santa Marta junto a SMC, Mompox, Tunja, Boyacá, Bogotá y Cundinamarca", () => {
@@ -37,9 +37,9 @@ describe("destinos de las postales", () => {
     expect(DESTINOS_CON_PAGINA.has("colombia")).toBe(false);
   });
 
-  it("solo tienen página los destinos con 2 postales o más; Popayán y Buga quedan en el filtro", () => {
-    for (const slug of ["cartagena", "santa-marta", "mompox", "tunja", "boyaca", "bogota", "cundinamarca", "santander"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(true);
-    for (const slug of ["popayan", "buga", "atlantico", "tolima", "zipaquira"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(false);
+  it("solo tienen página los destinos con 2 postales o más; Buga, Tolima, Zipaquirá, Barranquilla y Huila quedan en el filtro", () => {
+    for (const slug of ["cartagena", "santa-marta", "mompox", "tunja", "boyaca", "bogota", "cundinamarca", "santander", "popayan", "atlantico", "medellin", "guatape", "antioquia"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(true);
+    for (const slug of ["buga", "tolima", "zipaquira", "barranquilla", "huila", "norte-de-santander"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(false);
   });
 
   it("naturaleza: destino por región cuando el diseño lo trae y «Colombia» cuando no; páginas solo con 2 postales o más", () => {
@@ -49,7 +49,23 @@ describe("destinos de las postales", () => {
     expect(destinosDeDiseno("AVK", 1)).toEqual(["santa-marta"]);
     expect(destinosDeDiseno("FRU", 4)).toEqual(["colombia"]);
     expect(destinosDeDiseno("MAP", 1)).toEqual(["colombia"]);
-    for (const slug of ["caribe", "pacifico", "eje-cafetero", "valle-del-cauca"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(true);
-    for (const slug of ["san-andres", "la-guajira", "llanos-orientales", "medellin", "andes", "magdalena", "colombia"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(false);
+    for (const slug of ["caribe", "pacifico", "eje-cafetero", "valle-del-cauca", "san-andres", "llanos-orientales"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(true);
+    for (const slug of ["la-guajira", "andes", "magdalena", "colombia"]) expect(DESTINOS_CON_PAGINA.has(slug)).toBe(false);
+  });
+});
+
+describe("colecciones 47 a 57: destinos de sus diseños", () => {
+  it("las ciudades llevan su ciudad, los pueblos su departamento y la vida marina «Colombia»", () => {
+    expect(destinosDeDiseno("CTG", 5)).toEqual(["cartagena"]);
+    expect(destinosDeDiseno("BOG", 3)).toEqual(["bogota"]);
+    expect(destinosDeDiseno("MED", 6)).toEqual(["medellin"]);
+    expect(destinosDeDiseno("EJE", 1)).toEqual(["eje-cafetero"]);
+    expect(destinosDeDiseno("CLA", 4)).toEqual(["guatape", "antioquia"]);
+    expect(destinosDeDiseno("PBA", 1)).toEqual(["santander"]);
+    expect(destinosDeDiseno("PBB", 3)).toEqual(["guatape", "antioquia"]);
+    expect(destinosDeDiseno("PTA", 6)).toEqual(["san-andres"]);
+    expect(destinosDeDiseno("AGU", 4)).toEqual(["santa-marta"]);
+    for (let n = 1; n <= 6; n++) expect(destinosDeDiseno("MAR", n)).toEqual(["colombia"]);
+    for (const prefijo of ["CLA", "CTG", "BOG", "MED", "EJE", "MAR", "AGU", "PBA", "PBB", "PTA", "PTB"]) for (let n = 1; n <= 6; n++) expect(destinosDeDiseno(prefijo, n).length).toBeGreaterThan(0);
   });
 });

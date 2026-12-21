@@ -69,7 +69,7 @@ export default async function StorefrontCollectionsIndexPage({
                 href={`${basePath}/coleccion/${c.slug}`}
                 className="rounded-xl overflow-hidden border border-brand-line bg-brand-surface block group"
               >
-                <div className="aspect-square bg-brand-accent-soft relative overflow-hidden">
+                <div className="aspect-[4/5] bg-brand-accent-soft relative overflow-hidden">
                   {c.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element -- foto subida por la marca
                     <img

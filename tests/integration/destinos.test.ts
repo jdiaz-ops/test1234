@@ -45,20 +45,20 @@ describe.skipIf(!hasDb)("destinos de las postales", () => {
     expect((await getDestinationPage(brandId, "cundinamarca"))!.products).toHaveLength(2);
     expect(sm!.products.find((p) => p.externalId === "lpv-SAT-A6")!.attributes).toMatchObject({ Destino: "Santa Marta", Departamento: "Magdalena" });
 
-    // Sin 2 postales no hay página: Popayán queda solo en el filtro.
-    expect(await getDestinationPage(brandId, "popayan")).toBeNull();
-    expect(await prisma.productDestination.count({ where: { brandId, slug: "popayan" } })).toBe(2);
+    // Sin 2 postales (diseños) no hay página: Zipaquirá queda solo en el filtro.
+    expect(await getDestinationPage(brandId, "zipaquira")).toBeNull();
+    expect(await prisma.productDestination.count({ where: { brandId, slug: "zipaquira" } })).toBe(2);
     expect((await prisma.product.findFirstOrThrow({ where: { brandId, externalId: "lpv-SAT-A3" } })).attributes).toMatchObject({ Destino: "Popayán" });
     expect(await getDestinationPage(brandId, "no-existe")).toBeNull();
 
     // Índice y menú: solo destinos con página y postales a la venta; sin duplicar.
     const list = await listPublicDestinations(brandId);
-    expect(list.map((d) => d.slug)).toEqual(["bogota", "santa-marta", "boyaca", "cundinamarca"]);
+    expect(list.map((d) => d.slug).sort()).toEqual(["bogota", "boyaca", "cundinamarca", "popayan", "santa-marta"]);
     expect(list.find((d) => d.slug === "santa-marta")!.count).toBe(20);
     await ensureDestinationMenu(brandId);
     expect(await ensureDestinationMenu(brandId)).toBe(0);
     const menu = await prisma.storefrontMenuItem.findMany({ where: { brandId, url: { startsWith: "/destinos" } } });
-    expect(menu.map((m) => m.url).sort()).toEqual(["/destinos", "/destinos/bogota", "/destinos/boyaca", "/destinos/cundinamarca"]);
+    expect(menu.map((m) => m.url).sort()).toEqual(["/destinos", "/destinos/bogota", "/destinos/boyaca", "/destinos/cundinamarca", "/destinos/popayan"]);
 
     // El buscador encuentra por destino y por colección.
     expect((await searchStorefrontProducts(brandId, "Zipaquirá")).map((p) => p.name).sort()).toEqual(["Postal Catedral de Sal · Minimal de línea".replace("Minimal de línea", "Serigrafía"), "Postal Catedral de Sal · Óleo"].sort());

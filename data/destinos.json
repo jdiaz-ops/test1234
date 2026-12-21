@@ -104,6 +104,28 @@
       "nombre": "Medellín",
       "tipo": "ciudad",
       "departamento": "Antioquia"
+    },
+    "guatape": {
+      "nombre": "Guatapé",
+      "tipo": "ciudad",
+      "departamento": "Antioquia"
+    },
+    "antioquia": {
+      "nombre": "Antioquia",
+      "tipo": "departamento"
+    },
+    "huila": {
+      "nombre": "Huila",
+      "tipo": "departamento"
+    },
+    "norte-de-santander": {
+      "nombre": "Norte de Santander",
+      "tipo": "departamento"
+    },
+    "barranquilla": {
+      "nombre": "Barranquilla",
+      "tipo": "ciudad",
+      "departamento": "Atlántico"
     }
   },
   "porDiseno": {
@@ -434,6 +456,207 @@
     ],
     "CAC-6": [
       "colombia"
+    ],
+    "CLA-1": [
+      "santa-marta"
+    ],
+    "CLA-2": [
+      "santander"
+    ],
+    "CLA-3": [
+      "llanos-orientales"
+    ],
+    "CLA-4": [
+      "guatape",
+      "antioquia"
+    ],
+    "CLA-5": [
+      "huila"
+    ],
+    "CLA-6": [
+      "pacifico"
+    ],
+    "CTG-1": [
+      "cartagena"
+    ],
+    "CTG-2": [
+      "cartagena"
+    ],
+    "CTG-3": [
+      "cartagena"
+    ],
+    "CTG-4": [
+      "cartagena"
+    ],
+    "CTG-5": [
+      "cartagena"
+    ],
+    "CTG-6": [
+      "cartagena"
+    ],
+    "BOG-1": [
+      "bogota"
+    ],
+    "BOG-2": [
+      "bogota"
+    ],
+    "BOG-3": [
+      "bogota"
+    ],
+    "BOG-4": [
+      "bogota"
+    ],
+    "BOG-5": [
+      "bogota"
+    ],
+    "BOG-6": [
+      "bogota"
+    ],
+    "MED-1": [
+      "medellin"
+    ],
+    "MED-2": [
+      "medellin"
+    ],
+    "MED-3": [
+      "medellin"
+    ],
+    "MED-4": [
+      "medellin"
+    ],
+    "MED-5": [
+      "medellin"
+    ],
+    "MED-6": [
+      "medellin"
+    ],
+    "EJE-1": [
+      "eje-cafetero"
+    ],
+    "EJE-2": [
+      "eje-cafetero"
+    ],
+    "EJE-3": [
+      "eje-cafetero"
+    ],
+    "EJE-4": [
+      "eje-cafetero"
+    ],
+    "EJE-5": [
+      "eje-cafetero"
+    ],
+    "EJE-6": [
+      "eje-cafetero"
+    ],
+    "MAR-1": [
+      "colombia"
+    ],
+    "MAR-2": [
+      "colombia"
+    ],
+    "MAR-3": [
+      "colombia"
+    ],
+    "MAR-4": [
+      "colombia"
+    ],
+    "MAR-5": [
+      "colombia"
+    ],
+    "MAR-6": [
+      "colombia"
+    ],
+    "AGU-1": [
+      "santander"
+    ],
+    "AGU-2": [
+      "cundinamarca"
+    ],
+    "AGU-3": [
+      "antioquia"
+    ],
+    "AGU-4": [
+      "santa-marta"
+    ],
+    "AGU-5": [
+      "santa-marta"
+    ],
+    "AGU-6": [
+      "cundinamarca"
+    ],
+    "PBA-1": [
+      "santander"
+    ],
+    "PBA-2": [
+      "santander"
+    ],
+    "PBA-3": [
+      "boyaca"
+    ],
+    "PBA-4": [
+      "boyaca"
+    ],
+    "PBA-5": [
+      "santander"
+    ],
+    "PBA-6": [
+      "norte-de-santander"
+    ],
+    "PBB-1": [
+      "antioquia"
+    ],
+    "PBB-2": [
+      "antioquia"
+    ],
+    "PBB-3": [
+      "guatape",
+      "antioquia"
+    ],
+    "PBB-4": [
+      "antioquia"
+    ],
+    "PBB-5": [
+      "eje-cafetero"
+    ],
+    "PBB-6": [
+      "eje-cafetero"
+    ],
+    "PTA-1": [
+      "cartagena"
+    ],
+    "PTA-2": [
+      "cartagena"
+    ],
+    "PTA-3": [
+      "mompox"
+    ],
+    "PTA-4": [
+      "santa-marta"
+    ],
+    "PTA-5": [
+      "barranquilla",
+      "atlantico"
+    ],
+    "PTA-6": [
+      "san-andres"
+    ],
+    "PTB-1": [
+      "santander"
+    ],
+    "PTB-2": [
+      "boyaca"
+    ],
+    "PTB-3": [
+      "popayan"
+    ],
+    "PTB-4": [
+      "eje-cafetero"
+    ],
+    "PTB-5": [
+      "antioquia"
+    ],
+    "PTB-6": [
+      "bogota"
     ]
   },
   "sinDestino": [],

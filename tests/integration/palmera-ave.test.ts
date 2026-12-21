@@ -301,3 +301,73 @@ describe("colecciones 37 a 46: naturaleza", () => {
   }, 180_000);
 });
 
+
+const ciudades = ["CLA", "CTG", "BOG", "MED", "EJE", "MAR", "AGU", "PBA", "PBB", "PTA", "PTB"].map((p) => NEW_COLLECTIONS.find((c) => c.prefix === p)!);
+const ESTILOS_47 = {
+  CLA: ["Grabado antiguo", "Papel recortado"], CTG: ["Grabado antiguo", "Papel recortado"], BOG: ["Grabado antiguo", "Papel recortado"], MED: ["Grabado antiguo", "Papel recortado"],
+  EJE: ["Grabado antiguo", "Papel recortado"], MAR: ["Lámina de naturalista", "Papel recortado"], AGU: ["Grabado antiguo", "Papel recortado"],
+  PBA: ["Retablo popular", "Papel recortado"], PBB: ["Retablo popular", "Papel recortado"], PTA: ["Retablo popular", "Papel recortado"], PTB: ["Retablo popular", "Papel recortado"],
+} as Record<string, string[]>;
+
+describe("colecciones 47 a 57: ciudades, aguas y pueblos", () => {
+  it("numeración, nombres, estilos, diseños y fotos (postales en JPG)", () => {
+    expect(ciudades.map((c) => c.name)).toEqual([
+      "Colombia Clásica I", "Cartagena I", "Bogotá I", "Medellín I", "Eje Cafetero I", "Arrecifes y vida marina", "Aguas dulces",
+      "Pueblos I: Boyacá y Santander", "Pueblos II: Antioquia y Eje", "Puertas y ventanas I: Caribe", "Puertas y ventanas II: Andes",
+    ]);
+    expect(ciudades.map((c) => c.group)).toEqual([...Array(5).fill("Ciudades y regiones"), "Naturaleza", "Naturaleza", ...Array(4).fill("Pueblos y puertas")]);
+    // Las canceladas (34, 35, 36, 68) y las no aprobadas (música 58–60, platos 61–62) no están.
+    expect(NEW_COLLECTIONS.map((c) => c.prefix)).not.toEqual(expect.arrayContaining(["MUS", "PLA"]));
+    let postales = 0;
+    for (const c of ciudades) {
+      const [d, e] = ESTILOS_47[c.prefix];
+      expect(stylesOf(c).map((s) => s.name)).toEqual(["Óleo", "Serigrafía", "Minimal de línea", d, e]);
+      expect(c.designs).toHaveLength(6);
+      expect(Object.keys(c.photos!)).toHaveLength(30);
+      postales += Object.keys(c.photos!).length;
+      expect(c.photos!.A1[0]).toContain(`/fotos-${c.prefix.toLowerCase()}/postales/${c.prefix}-A1.jpg`);
+      expect(c.photos!.E6[0]).toContain(`/postales/${c.prefix}-E6.jpg`);
+      expect(c.photos!.A1).toHaveLength(6); // la postal + 5 fotos de apoyo
+      expect(JSON.stringify(c.photos)).not.toMatch(/Regalo|\.png/);
+      expect(c.listingPhotos!["A-KIT"]).toHaveLength(11); // la pared solo va en Óleo
+      expect(c.listingPhotos!["D-KIT"]).toHaveLength(10);
+      expect(decodeURIComponent(c.listingPhotos!["D-P36"][0])).toContain(`${c.prefix}-D Surtido ${d}/${c.prefix}-D-S36 Surtido Starter 36 postales.jpg`);
+      expect(decodeURIComponent(c.listingPhotos!["B-KIT"][0])).toContain(`${c.prefix}-B Serie Serigrafía/${c.prefix}-B Serie foto 1 Portada.jpg`);
+      expect(decodeURIComponent(c.wall!)).toContain(`4 Pared de la coleccion/${c.prefix}-A pared de postales.jpg`);
+      const publico = { n: c.name, d: c.description, ds: c.designs, sl: c.styleLooks };
+      expect(JSON.stringify(publico)).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer|mini p|acuarela|gouache|linograbado|ilustr/i);
+    }
+    expect(postales).toBe(330);
+    expect(ciudades[0].designs[0]).toBe("Cabo San Juan (Tayrona)");
+    expect(ciudades[10].designs[5]).toBe("Portón de La Candelaria");
+  });
+
+  it.skipIf(!hasDb)("publican 11 × (30 postales + 5 series + 5 surtidos), con su menú, sus destinos y sin palabras prohibidas", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraAjustes(brandId);
+    for (const c of ciudades) expect((await publishCollectionSpec(brandId, c)).products).toBe(40);
+    expect(await prisma.product.count({ where: { brandId, externalId: { in: ciudades.flatMap((c) => ["A", "B", "C", "D", "E"].flatMap((l) => [1, 2, 3, 4, 5, 6].map((n) => `lpv-${c.prefix}-${l}${n}`))) } } })).toBe(330);
+    const productos = await prisma.product.findMany({ where: { brandId, externalId: { in: ciudades.flatMap((c) => [`lpv-${c.prefix}-A1`, `lpv-${c.prefix}-E6`, `lpv-${c.prefix}-C-KIT`, `lpv-${c.prefix}-C-PACK`]) } }, include: { variants: { orderBy: { position: "asc" } } } });
+    expect(productos).toHaveLength(44);
+    const visible = JSON.stringify(productos.map((p) => [p.name, p.description, p.attributes, p.slug, p.variants.map((v) => v.option1Value)]));
+    expect(visible).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|ilustr|curada|exclusiva|premium|influencer|acuarela|gouache|linograbado|mini p/i);
+    expect(Number(productos.find((p) => p.externalId === "lpv-CTG-A1")!.price)).toBe(6000);
+    expect(Number(productos.find((p) => p.externalId === "lpv-CTG-C-KIT")!.price)).toBe(30000);
+    expect(productos.find((p) => p.externalId === "lpv-CTG-C-PACK")!.variants.map((v) => Number(v.price))).toEqual([90000, 165600, 302400]);
+    const temas = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Temas")!;
+    expect(temas.children.find((n) => n.label === "Ciudades y regiones")!.children.map((n) => n.label).sort()).toEqual(["Bogotá I", "Cartagena I", "Colombia Clásica I", "Eje Cafetero I", "Medellín I"]);
+    expect(temas.children.find((n) => n.label === "Pueblos y puertas")!.children).toHaveLength(4);
+    expect(temas.children.find((n) => n.label === "Naturaleza")!.children.map((n) => n.label).sort()).toEqual(["Aguas dulces", "Arrecifes y vida marina"]);
+    const attr = async (code: string) => (await prisma.product.findFirstOrThrow({ where: { brandId, externalId: `lpv-${code}` } })).attributes;
+    expect(await attr("CTG-D5")).toMatchObject({ Destino: "Cartagena" });
+    expect(await attr("BOG-A2")).toMatchObject({ Destino: "Bogotá" });
+    expect(await attr("MED-E1")).toMatchObject({ Destino: "Medellín" });
+    expect(await attr("PBA-C3")).toMatchObject({ Departamento: "Boyacá" });
+    expect(await attr("MAR-B4")).toMatchObject({ Destino: "Colombia" });
+    expect(await attr("PTA-A6")).toMatchObject({ Destino: "San Andrés" });
+    expect(await attr("CLA-A4")).toMatchObject({ Destino: "Guatapé", Departamento: "Antioquia" });
+  }, 300_000);
+});

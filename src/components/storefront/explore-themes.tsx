@@ -27,7 +27,7 @@ export function ExploreThemes({ collections, basePath }: { collections: ExploreC
             href={`${basePath}/coleccion/${c.slug}`}
             className="group block overflow-hidden rounded-xl border border-brand-line bg-brand-surface"
           >
-            <div className="relative aspect-square overflow-hidden bg-brand-accent-soft">
+            <div className="relative aspect-[4/5] overflow-hidden bg-brand-accent-soft">
               {c.imageUrl && (
                 // eslint-disable-next-line @next/next/no-img-element -- foto de la colección
                 <img

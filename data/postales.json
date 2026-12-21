@@ -8154,5 +8154,3980 @@
     "destinos": [
       "colombia"
     ]
+  },
+  {
+    "codigo": "CLA-A1",
+    "titulo": "Cabo San Juan (Tayrona)",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "CLA-A2",
+    "titulo": "Cañón del Chicamocha",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "CLA-A3",
+    "titulo": "Caño Cristales",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "CLA-A4",
+    "titulo": "Piedra del Peñol",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "CLA-A5",
+    "titulo": "Desierto de la Tatacoa",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Huila",
+    "destinos": [
+      "huila"
+    ]
+  },
+  {
+    "codigo": "CLA-A6",
+    "titulo": "Playa de Nuquí",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "CLA-B1",
+    "titulo": "Cabo San Juan (Tayrona)",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "CLA-B2",
+    "titulo": "Cañón del Chicamocha",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "CLA-B3",
+    "titulo": "Caño Cristales",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "CLA-B4",
+    "titulo": "Piedra del Peñol",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "CLA-B5",
+    "titulo": "Desierto de la Tatacoa",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Huila",
+    "destinos": [
+      "huila"
+    ]
+  },
+  {
+    "codigo": "CLA-B6",
+    "titulo": "Playa de Nuquí",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "CLA-C1",
+    "titulo": "Cabo San Juan (Tayrona)",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "CLA-C2",
+    "titulo": "Cañón del Chicamocha",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "CLA-C3",
+    "titulo": "Caño Cristales",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "CLA-C4",
+    "titulo": "Piedra del Peñol",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "CLA-C5",
+    "titulo": "Desierto de la Tatacoa",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Huila",
+    "destinos": [
+      "huila"
+    ]
+  },
+  {
+    "codigo": "CLA-C6",
+    "titulo": "Playa de Nuquí",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "CLA-D1",
+    "titulo": "Cabo San Juan (Tayrona)",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "CLA-D2",
+    "titulo": "Cañón del Chicamocha",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "CLA-D3",
+    "titulo": "Caño Cristales",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "CLA-D4",
+    "titulo": "Piedra del Peñol",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "CLA-D5",
+    "titulo": "Desierto de la Tatacoa",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": null,
+    "departamento": "Huila",
+    "destinos": [
+      "huila"
+    ]
+  },
+  {
+    "codigo": "CLA-D6",
+    "titulo": "Playa de Nuquí",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "CLA-E1",
+    "titulo": "Cabo San Juan (Tayrona)",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "CLA-E2",
+    "titulo": "Cañón del Chicamocha",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "CLA-E3",
+    "titulo": "Caño Cristales",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Llanos Orientales",
+    "departamento": null,
+    "destinos": [
+      "llanos-orientales"
+    ]
+  },
+  {
+    "codigo": "CLA-E4",
+    "titulo": "Piedra del Peñol",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "CLA-E5",
+    "titulo": "Desierto de la Tatacoa",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Huila",
+    "destinos": [
+      "huila"
+    ]
+  },
+  {
+    "codigo": "CLA-E6",
+    "titulo": "Playa de Nuquí",
+    "coleccion": "Colombia Clásica I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Pacífico",
+    "departamento": null,
+    "destinos": [
+      "pacifico"
+    ]
+  },
+  {
+    "codigo": "CTG-A1",
+    "titulo": "Torre del Reloj",
+    "coleccion": "Cartagena I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-A2",
+    "titulo": "Castillo San Felipe de Barajas",
+    "coleccion": "Cartagena I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-A3",
+    "titulo": "Murallas al atardecer",
+    "coleccion": "Cartagena I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-A4",
+    "titulo": "Getsemaní",
+    "coleccion": "Cartagena I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-A5",
+    "titulo": "Islas del Rosario",
+    "coleccion": "Cartagena I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-A6",
+    "titulo": "Playa Blanca (Barú)",
+    "coleccion": "Cartagena I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-B1",
+    "titulo": "Torre del Reloj",
+    "coleccion": "Cartagena I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-B2",
+    "titulo": "Castillo San Felipe de Barajas",
+    "coleccion": "Cartagena I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-B3",
+    "titulo": "Murallas al atardecer",
+    "coleccion": "Cartagena I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-B4",
+    "titulo": "Getsemaní",
+    "coleccion": "Cartagena I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-B5",
+    "titulo": "Islas del Rosario",
+    "coleccion": "Cartagena I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-B6",
+    "titulo": "Playa Blanca (Barú)",
+    "coleccion": "Cartagena I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-C1",
+    "titulo": "Torre del Reloj",
+    "coleccion": "Cartagena I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-C2",
+    "titulo": "Castillo San Felipe de Barajas",
+    "coleccion": "Cartagena I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-C3",
+    "titulo": "Murallas al atardecer",
+    "coleccion": "Cartagena I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-C4",
+    "titulo": "Getsemaní",
+    "coleccion": "Cartagena I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-C5",
+    "titulo": "Islas del Rosario",
+    "coleccion": "Cartagena I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-C6",
+    "titulo": "Playa Blanca (Barú)",
+    "coleccion": "Cartagena I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-D1",
+    "titulo": "Torre del Reloj",
+    "coleccion": "Cartagena I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-D2",
+    "titulo": "Castillo San Felipe de Barajas",
+    "coleccion": "Cartagena I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-D3",
+    "titulo": "Murallas al atardecer",
+    "coleccion": "Cartagena I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-D4",
+    "titulo": "Getsemaní",
+    "coleccion": "Cartagena I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-D5",
+    "titulo": "Islas del Rosario",
+    "coleccion": "Cartagena I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-D6",
+    "titulo": "Playa Blanca (Barú)",
+    "coleccion": "Cartagena I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-E1",
+    "titulo": "Torre del Reloj",
+    "coleccion": "Cartagena I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-E2",
+    "titulo": "Castillo San Felipe de Barajas",
+    "coleccion": "Cartagena I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-E3",
+    "titulo": "Murallas al atardecer",
+    "coleccion": "Cartagena I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-E4",
+    "titulo": "Getsemaní",
+    "coleccion": "Cartagena I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-E5",
+    "titulo": "Islas del Rosario",
+    "coleccion": "Cartagena I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "CTG-E6",
+    "titulo": "Playa Blanca (Barú)",
+    "coleccion": "Cartagena I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "BOG-A1",
+    "titulo": "La Candelaria",
+    "coleccion": "Bogotá I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-A2",
+    "titulo": "Capitolio Nacional",
+    "coleccion": "Bogotá I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-A3",
+    "titulo": "Teatro Colón",
+    "coleccion": "Bogotá I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-A4",
+    "titulo": "Quinta de Bolívar",
+    "coleccion": "Bogotá I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-A5",
+    "titulo": "Museo del Oro",
+    "coleccion": "Bogotá I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-A6",
+    "titulo": "Torre Colpatria",
+    "coleccion": "Bogotá I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-B1",
+    "titulo": "La Candelaria",
+    "coleccion": "Bogotá I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-B2",
+    "titulo": "Capitolio Nacional",
+    "coleccion": "Bogotá I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-B3",
+    "titulo": "Teatro Colón",
+    "coleccion": "Bogotá I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-B4",
+    "titulo": "Quinta de Bolívar",
+    "coleccion": "Bogotá I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-B5",
+    "titulo": "Museo del Oro",
+    "coleccion": "Bogotá I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-B6",
+    "titulo": "Torre Colpatria",
+    "coleccion": "Bogotá I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-C1",
+    "titulo": "La Candelaria",
+    "coleccion": "Bogotá I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-C2",
+    "titulo": "Capitolio Nacional",
+    "coleccion": "Bogotá I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-C3",
+    "titulo": "Teatro Colón",
+    "coleccion": "Bogotá I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-C4",
+    "titulo": "Quinta de Bolívar",
+    "coleccion": "Bogotá I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-C5",
+    "titulo": "Museo del Oro",
+    "coleccion": "Bogotá I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-C6",
+    "titulo": "Torre Colpatria",
+    "coleccion": "Bogotá I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-D1",
+    "titulo": "La Candelaria",
+    "coleccion": "Bogotá I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-D2",
+    "titulo": "Capitolio Nacional",
+    "coleccion": "Bogotá I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-D3",
+    "titulo": "Teatro Colón",
+    "coleccion": "Bogotá I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-D4",
+    "titulo": "Quinta de Bolívar",
+    "coleccion": "Bogotá I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-D5",
+    "titulo": "Museo del Oro",
+    "coleccion": "Bogotá I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-D6",
+    "titulo": "Torre Colpatria",
+    "coleccion": "Bogotá I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-E1",
+    "titulo": "La Candelaria",
+    "coleccion": "Bogotá I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-E2",
+    "titulo": "Capitolio Nacional",
+    "coleccion": "Bogotá I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-E3",
+    "titulo": "Teatro Colón",
+    "coleccion": "Bogotá I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-E4",
+    "titulo": "Quinta de Bolívar",
+    "coleccion": "Bogotá I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-E5",
+    "titulo": "Museo del Oro",
+    "coleccion": "Bogotá I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "BOG-E6",
+    "titulo": "Torre Colpatria",
+    "coleccion": "Bogotá I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "MED-A1",
+    "titulo": "Pueblito Paisa",
+    "coleccion": "Medellín I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-A2",
+    "titulo": "Metrocable",
+    "coleccion": "Medellín I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-A3",
+    "titulo": "Orquideorama",
+    "coleccion": "Medellín I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-A4",
+    "titulo": "Palacio Rafael Uribe Uribe",
+    "coleccion": "Medellín I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-A5",
+    "titulo": "Edificio Coltejer",
+    "coleccion": "Medellín I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-A6",
+    "titulo": "Parque Arví",
+    "coleccion": "Medellín I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-B1",
+    "titulo": "Pueblito Paisa",
+    "coleccion": "Medellín I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-B2",
+    "titulo": "Metrocable",
+    "coleccion": "Medellín I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-B3",
+    "titulo": "Orquideorama",
+    "coleccion": "Medellín I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-B4",
+    "titulo": "Palacio Rafael Uribe Uribe",
+    "coleccion": "Medellín I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-B5",
+    "titulo": "Edificio Coltejer",
+    "coleccion": "Medellín I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-B6",
+    "titulo": "Parque Arví",
+    "coleccion": "Medellín I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-C1",
+    "titulo": "Pueblito Paisa",
+    "coleccion": "Medellín I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-C2",
+    "titulo": "Metrocable",
+    "coleccion": "Medellín I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-C3",
+    "titulo": "Orquideorama",
+    "coleccion": "Medellín I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-C4",
+    "titulo": "Palacio Rafael Uribe Uribe",
+    "coleccion": "Medellín I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-C5",
+    "titulo": "Edificio Coltejer",
+    "coleccion": "Medellín I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-C6",
+    "titulo": "Parque Arví",
+    "coleccion": "Medellín I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-D1",
+    "titulo": "Pueblito Paisa",
+    "coleccion": "Medellín I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-D2",
+    "titulo": "Metrocable",
+    "coleccion": "Medellín I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-D3",
+    "titulo": "Orquideorama",
+    "coleccion": "Medellín I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-D4",
+    "titulo": "Palacio Rafael Uribe Uribe",
+    "coleccion": "Medellín I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-D5",
+    "titulo": "Edificio Coltejer",
+    "coleccion": "Medellín I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-D6",
+    "titulo": "Parque Arví",
+    "coleccion": "Medellín I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-E1",
+    "titulo": "Pueblito Paisa",
+    "coleccion": "Medellín I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-E2",
+    "titulo": "Metrocable",
+    "coleccion": "Medellín I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-E3",
+    "titulo": "Orquideorama",
+    "coleccion": "Medellín I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-E4",
+    "titulo": "Palacio Rafael Uribe Uribe",
+    "coleccion": "Medellín I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-E5",
+    "titulo": "Edificio Coltejer",
+    "coleccion": "Medellín I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "MED-E6",
+    "titulo": "Parque Arví",
+    "coleccion": "Medellín I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Medellín",
+    "departamento": "Antioquia",
+    "destinos": [
+      "medellin"
+    ]
+  },
+  {
+    "codigo": "EJE-A1",
+    "titulo": "Valle de Cocora",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-A2",
+    "titulo": "Hacienda cafetera",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-A3",
+    "titulo": "Termales de Santa Rosa de Cabal",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-A4",
+    "titulo": "Laguna del Otún",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-A5",
+    "titulo": "Willys en Salento",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-A6",
+    "titulo": "Reserva Río Blanco",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-B1",
+    "titulo": "Valle de Cocora",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-B2",
+    "titulo": "Hacienda cafetera",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-B3",
+    "titulo": "Termales de Santa Rosa de Cabal",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-B4",
+    "titulo": "Laguna del Otún",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-B5",
+    "titulo": "Willys en Salento",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-B6",
+    "titulo": "Reserva Río Blanco",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-C1",
+    "titulo": "Valle de Cocora",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-C2",
+    "titulo": "Hacienda cafetera",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-C3",
+    "titulo": "Termales de Santa Rosa de Cabal",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-C4",
+    "titulo": "Laguna del Otún",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-C5",
+    "titulo": "Willys en Salento",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-C6",
+    "titulo": "Reserva Río Blanco",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-D1",
+    "titulo": "Valle de Cocora",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-D2",
+    "titulo": "Hacienda cafetera",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-D3",
+    "titulo": "Termales de Santa Rosa de Cabal",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-D4",
+    "titulo": "Laguna del Otún",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-D5",
+    "titulo": "Willys en Salento",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-D6",
+    "titulo": "Reserva Río Blanco",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-E1",
+    "titulo": "Valle de Cocora",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-E2",
+    "titulo": "Hacienda cafetera",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-E3",
+    "titulo": "Termales de Santa Rosa de Cabal",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-E4",
+    "titulo": "Laguna del Otún",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-E5",
+    "titulo": "Willys en Salento",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "EJE-E6",
+    "titulo": "Reserva Río Blanco",
+    "coleccion": "Eje Cafetero I",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "MAR-A1",
+    "titulo": "Pez loro",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-A2",
+    "titulo": "Caballito de mar",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-A3",
+    "titulo": "Pez ángel reina",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-A4",
+    "titulo": "Raya águila",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-A5",
+    "titulo": "Pulpo",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-A6",
+    "titulo": "Coral cuerno de alce",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-B1",
+    "titulo": "Pez loro",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-B2",
+    "titulo": "Caballito de mar",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-B3",
+    "titulo": "Pez ángel reina",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-B4",
+    "titulo": "Raya águila",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-B5",
+    "titulo": "Pulpo",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-B6",
+    "titulo": "Coral cuerno de alce",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-C1",
+    "titulo": "Pez loro",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-C2",
+    "titulo": "Caballito de mar",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-C3",
+    "titulo": "Pez ángel reina",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-C4",
+    "titulo": "Raya águila",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-C5",
+    "titulo": "Pulpo",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-C6",
+    "titulo": "Coral cuerno de alce",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-D1",
+    "titulo": "Pez loro",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-D2",
+    "titulo": "Caballito de mar",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-D3",
+    "titulo": "Pez ángel reina",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-D4",
+    "titulo": "Raya águila",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-D5",
+    "titulo": "Pulpo",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-D6",
+    "titulo": "Coral cuerno de alce",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "D",
+    "estiloNombre": "Lámina de naturalista",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-E1",
+    "titulo": "Pez loro",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-E2",
+    "titulo": "Caballito de mar",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-E3",
+    "titulo": "Pez ángel reina",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-E4",
+    "titulo": "Raya águila",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-E5",
+    "titulo": "Pulpo",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "MAR-E6",
+    "titulo": "Coral cuerno de alce",
+    "coleccion": "Arrecifes y vida marina",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Colombia",
+    "departamento": null,
+    "destinos": [
+      "colombia"
+    ]
+  },
+  {
+    "codigo": "AGU-A1",
+    "titulo": "Juan Curi",
+    "coleccion": "Aguas dulces",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "AGU-A2",
+    "titulo": "La Chorrera",
+    "coleccion": "Aguas dulces",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-A3",
+    "titulo": "Río Claro",
+    "coleccion": "Aguas dulces",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "AGU-A4",
+    "titulo": "Pozo Azul (Minca)",
+    "coleccion": "Aguas dulces",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-A5",
+    "titulo": "Cascadas de Marinka",
+    "coleccion": "Aguas dulces",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-A6",
+    "titulo": "Salto del Tequendama",
+    "coleccion": "Aguas dulces",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-B1",
+    "titulo": "Juan Curi",
+    "coleccion": "Aguas dulces",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "AGU-B2",
+    "titulo": "La Chorrera",
+    "coleccion": "Aguas dulces",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-B3",
+    "titulo": "Río Claro",
+    "coleccion": "Aguas dulces",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "AGU-B4",
+    "titulo": "Pozo Azul (Minca)",
+    "coleccion": "Aguas dulces",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-B5",
+    "titulo": "Cascadas de Marinka",
+    "coleccion": "Aguas dulces",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-B6",
+    "titulo": "Salto del Tequendama",
+    "coleccion": "Aguas dulces",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-C1",
+    "titulo": "Juan Curi",
+    "coleccion": "Aguas dulces",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "AGU-C2",
+    "titulo": "La Chorrera",
+    "coleccion": "Aguas dulces",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-C3",
+    "titulo": "Río Claro",
+    "coleccion": "Aguas dulces",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "AGU-C4",
+    "titulo": "Pozo Azul (Minca)",
+    "coleccion": "Aguas dulces",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-C5",
+    "titulo": "Cascadas de Marinka",
+    "coleccion": "Aguas dulces",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-C6",
+    "titulo": "Salto del Tequendama",
+    "coleccion": "Aguas dulces",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-D1",
+    "titulo": "Juan Curi",
+    "coleccion": "Aguas dulces",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "AGU-D2",
+    "titulo": "La Chorrera",
+    "coleccion": "Aguas dulces",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-D3",
+    "titulo": "Río Claro",
+    "coleccion": "Aguas dulces",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "AGU-D4",
+    "titulo": "Pozo Azul (Minca)",
+    "coleccion": "Aguas dulces",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-D5",
+    "titulo": "Cascadas de Marinka",
+    "coleccion": "Aguas dulces",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-D6",
+    "titulo": "Salto del Tequendama",
+    "coleccion": "Aguas dulces",
+    "estilo": "D",
+    "estiloNombre": "Grabado antiguo",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-E1",
+    "titulo": "Juan Curi",
+    "coleccion": "Aguas dulces",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "AGU-E2",
+    "titulo": "La Chorrera",
+    "coleccion": "Aguas dulces",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "AGU-E3",
+    "titulo": "Río Claro",
+    "coleccion": "Aguas dulces",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "AGU-E4",
+    "titulo": "Pozo Azul (Minca)",
+    "coleccion": "Aguas dulces",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-E5",
+    "titulo": "Cascadas de Marinka",
+    "coleccion": "Aguas dulces",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "AGU-E6",
+    "titulo": "Salto del Tequendama",
+    "coleccion": "Aguas dulces",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Cundinamarca",
+    "destinos": [
+      "cundinamarca"
+    ]
+  },
+  {
+    "codigo": "PBA-A1",
+    "titulo": "Barichara",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-A2",
+    "titulo": "Guane",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-A3",
+    "titulo": "Villa de Leyva",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-A4",
+    "titulo": "Ráquira",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-A5",
+    "titulo": "Zapatoca",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-A6",
+    "titulo": "Pamplona",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Norte de Santander",
+    "destinos": [
+      "norte-de-santander"
+    ]
+  },
+  {
+    "codigo": "PBA-B1",
+    "titulo": "Barichara",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-B2",
+    "titulo": "Guane",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-B3",
+    "titulo": "Villa de Leyva",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-B4",
+    "titulo": "Ráquira",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-B5",
+    "titulo": "Zapatoca",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-B6",
+    "titulo": "Pamplona",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Norte de Santander",
+    "destinos": [
+      "norte-de-santander"
+    ]
+  },
+  {
+    "codigo": "PBA-C1",
+    "titulo": "Barichara",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-C2",
+    "titulo": "Guane",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-C3",
+    "titulo": "Villa de Leyva",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-C4",
+    "titulo": "Ráquira",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-C5",
+    "titulo": "Zapatoca",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-C6",
+    "titulo": "Pamplona",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Norte de Santander",
+    "destinos": [
+      "norte-de-santander"
+    ]
+  },
+  {
+    "codigo": "PBA-D1",
+    "titulo": "Barichara",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-D2",
+    "titulo": "Guane",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-D3",
+    "titulo": "Villa de Leyva",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-D4",
+    "titulo": "Ráquira",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-D5",
+    "titulo": "Zapatoca",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-D6",
+    "titulo": "Pamplona",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Norte de Santander",
+    "destinos": [
+      "norte-de-santander"
+    ]
+  },
+  {
+    "codigo": "PBA-E1",
+    "titulo": "Barichara",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-E2",
+    "titulo": "Guane",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-E3",
+    "titulo": "Villa de Leyva",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-E4",
+    "titulo": "Ráquira",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PBA-E5",
+    "titulo": "Zapatoca",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PBA-E6",
+    "titulo": "Pamplona",
+    "coleccion": "Pueblos I: Boyacá y Santander",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Norte de Santander",
+    "destinos": [
+      "norte-de-santander"
+    ]
+  },
+  {
+    "codigo": "PBB-A1",
+    "titulo": "Jardín",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-A2",
+    "titulo": "Jericó",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-A3",
+    "titulo": "Guatapé",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-A4",
+    "titulo": "Santa Fe de Antioquia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-A5",
+    "titulo": "Salento",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-A6",
+    "titulo": "Filandia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-B1",
+    "titulo": "Jardín",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-B2",
+    "titulo": "Jericó",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-B3",
+    "titulo": "Guatapé",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-B4",
+    "titulo": "Santa Fe de Antioquia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-B5",
+    "titulo": "Salento",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-B6",
+    "titulo": "Filandia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-C1",
+    "titulo": "Jardín",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-C2",
+    "titulo": "Jericó",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-C3",
+    "titulo": "Guatapé",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-C4",
+    "titulo": "Santa Fe de Antioquia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-C5",
+    "titulo": "Salento",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-C6",
+    "titulo": "Filandia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-D1",
+    "titulo": "Jardín",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-D2",
+    "titulo": "Jericó",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-D3",
+    "titulo": "Guatapé",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-D4",
+    "titulo": "Santa Fe de Antioquia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-D5",
+    "titulo": "Salento",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-D6",
+    "titulo": "Filandia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-E1",
+    "titulo": "Jardín",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-E2",
+    "titulo": "Jericó",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-E3",
+    "titulo": "Guatapé",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Guatapé",
+    "departamento": "Antioquia",
+    "destinos": [
+      "guatape",
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-E4",
+    "titulo": "Santa Fe de Antioquia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PBB-E5",
+    "titulo": "Salento",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PBB-E6",
+    "titulo": "Filandia",
+    "coleccion": "Pueblos II: Antioquia y Eje",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PTA-A1",
+    "titulo": "Balcón de Cartagena",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-A2",
+    "titulo": "Puerta de Getsemaní",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-A3",
+    "titulo": "Ventana de Mompox",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "PTA-A4",
+    "titulo": "Puerta de Santa Marta",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "PTA-A5",
+    "titulo": "Barrio Abajo",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Barranquilla",
+    "departamento": "Atlántico",
+    "destinos": [
+      "barranquilla",
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "PTA-A6",
+    "titulo": "Casa raizal de Providencia",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "PTA-B1",
+    "titulo": "Balcón de Cartagena",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-B2",
+    "titulo": "Puerta de Getsemaní",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-B3",
+    "titulo": "Ventana de Mompox",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "PTA-B4",
+    "titulo": "Puerta de Santa Marta",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "PTA-B5",
+    "titulo": "Barrio Abajo",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Barranquilla",
+    "departamento": "Atlántico",
+    "destinos": [
+      "barranquilla",
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "PTA-B6",
+    "titulo": "Casa raizal de Providencia",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "PTA-C1",
+    "titulo": "Balcón de Cartagena",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-C2",
+    "titulo": "Puerta de Getsemaní",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-C3",
+    "titulo": "Ventana de Mompox",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "PTA-C4",
+    "titulo": "Puerta de Santa Marta",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "PTA-C5",
+    "titulo": "Barrio Abajo",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Barranquilla",
+    "departamento": "Atlántico",
+    "destinos": [
+      "barranquilla",
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "PTA-C6",
+    "titulo": "Casa raizal de Providencia",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "PTA-D1",
+    "titulo": "Balcón de Cartagena",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-D2",
+    "titulo": "Puerta de Getsemaní",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-D3",
+    "titulo": "Ventana de Mompox",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "PTA-D4",
+    "titulo": "Puerta de Santa Marta",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "PTA-D5",
+    "titulo": "Barrio Abajo",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Barranquilla",
+    "departamento": "Atlántico",
+    "destinos": [
+      "barranquilla",
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "PTA-D6",
+    "titulo": "Casa raizal de Providencia",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "PTA-E1",
+    "titulo": "Balcón de Cartagena",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-E2",
+    "titulo": "Puerta de Getsemaní",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Cartagena",
+    "departamento": "Bolívar",
+    "destinos": [
+      "cartagena"
+    ]
+  },
+  {
+    "codigo": "PTA-E3",
+    "titulo": "Ventana de Mompox",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Mompox",
+    "departamento": "Bolívar",
+    "destinos": [
+      "mompox"
+    ]
+  },
+  {
+    "codigo": "PTA-E4",
+    "titulo": "Puerta de Santa Marta",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Santa Marta",
+    "departamento": "Magdalena",
+    "destinos": [
+      "santa-marta"
+    ]
+  },
+  {
+    "codigo": "PTA-E5",
+    "titulo": "Barrio Abajo",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Barranquilla",
+    "departamento": "Atlántico",
+    "destinos": [
+      "barranquilla",
+      "atlantico"
+    ]
+  },
+  {
+    "codigo": "PTA-E6",
+    "titulo": "Casa raizal de Providencia",
+    "coleccion": "Puertas y ventanas I: Caribe",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "San Andrés",
+    "departamento": null,
+    "destinos": [
+      "san-andres"
+    ]
+  },
+  {
+    "codigo": "PTB-A1",
+    "titulo": "Portón de Barichara",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PTB-A2",
+    "titulo": "Ventana de Villa de Leyva",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PTB-A3",
+    "titulo": "Balcón de Popayán",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "PTB-A4",
+    "titulo": "Puerta de Salento",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PTB-A5",
+    "titulo": "Balcón de Jardín",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PTB-A6",
+    "titulo": "Portón de La Candelaria",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "A",
+    "estiloNombre": "Óleo",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "PTB-B1",
+    "titulo": "Portón de Barichara",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PTB-B2",
+    "titulo": "Ventana de Villa de Leyva",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PTB-B3",
+    "titulo": "Balcón de Popayán",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "PTB-B4",
+    "titulo": "Puerta de Salento",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PTB-B5",
+    "titulo": "Balcón de Jardín",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PTB-B6",
+    "titulo": "Portón de La Candelaria",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "B",
+    "estiloNombre": "Serigrafía",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "PTB-C1",
+    "titulo": "Portón de Barichara",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PTB-C2",
+    "titulo": "Ventana de Villa de Leyva",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PTB-C3",
+    "titulo": "Balcón de Popayán",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "PTB-C4",
+    "titulo": "Puerta de Salento",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PTB-C5",
+    "titulo": "Balcón de Jardín",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PTB-C6",
+    "titulo": "Portón de La Candelaria",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "C",
+    "estiloNombre": "Minimal de línea",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "PTB-D1",
+    "titulo": "Portón de Barichara",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PTB-D2",
+    "titulo": "Ventana de Villa de Leyva",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PTB-D3",
+    "titulo": "Balcón de Popayán",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "PTB-D4",
+    "titulo": "Puerta de Salento",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PTB-D5",
+    "titulo": "Balcón de Jardín",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PTB-D6",
+    "titulo": "Portón de La Candelaria",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "D",
+    "estiloNombre": "Retablo popular",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
+  },
+  {
+    "codigo": "PTB-E1",
+    "titulo": "Portón de Barichara",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Santander",
+    "destinos": [
+      "santander"
+    ]
+  },
+  {
+    "codigo": "PTB-E2",
+    "titulo": "Ventana de Villa de Leyva",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Boyacá",
+    "destinos": [
+      "boyaca"
+    ]
+  },
+  {
+    "codigo": "PTB-E3",
+    "titulo": "Balcón de Popayán",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Popayán",
+    "departamento": "Cauca",
+    "destinos": [
+      "popayan"
+    ]
+  },
+  {
+    "codigo": "PTB-E4",
+    "titulo": "Puerta de Salento",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Eje Cafetero",
+    "departamento": null,
+    "destinos": [
+      "eje-cafetero"
+    ]
+  },
+  {
+    "codigo": "PTB-E5",
+    "titulo": "Balcón de Jardín",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": null,
+    "departamento": "Antioquia",
+    "destinos": [
+      "antioquia"
+    ]
+  },
+  {
+    "codigo": "PTB-E6",
+    "titulo": "Portón de La Candelaria",
+    "coleccion": "Puertas y ventanas II: Andes",
+    "estilo": "E",
+    "estiloNombre": "Papel recortado",
+    "ciudad": "Bogotá",
+    "departamento": "Bogotá D.C.",
+    "destinos": [
+      "bogota"
+    ]
   }
 ]
