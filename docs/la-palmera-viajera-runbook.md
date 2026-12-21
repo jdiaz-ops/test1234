@@ -208,4 +208,4 @@ El copiado (`rehostImages`) solo miraba las primeras 2000 fotos de productos; co
 
 ## Tarjetas de colección: marco alargado (2026-12-20)
 
-Las postales se ven en un marco 2:3 que las llena sin franjas (`shape: "postal"`); las series y los surtidos (`Tipo` = «Serie» o «Mayoristas») son tarjetas de ancho completo en celular (`col-span-2 sm:col-span-1`) con la foto 4:5, para destacarlos (son los de mayor compra). La primera foto llena el marco; las demás del carrusel se ven completas. Ver `cardShapeOf` en `product-card.tsx` y `CardPhoto` (`frame`/`fit`).
+Las postales se ven en un marco 2:3 que las llena sin franjas (`shape: "postal"`, ver `cardShapeOf` en `product-card.tsx` y `CardPhoto` con `frame`/`fit`). Las series y los surtidos conservan la tarjeta de siempre (la forma que fije la tienda en Diseño): se probó una tarjeta ancha de una por fila y se devolvió.

@@ -20,10 +20,10 @@ describe("carrito mayorista", () => {
 import { cardShapeOf, toCardProduct } from "@/components/storefront/product-card";
 
 describe("forma de la tarjeta de La Palmera Viajera", () => {
-  it("la postal es alargada 2:3 y las series y surtidos son tarjetas anchas; lo demás no cambia", () => {
+  it("la postal es alargada 2:3; las series y los surtidos conservan la tarjeta de siempre; lo demás no cambia", () => {
     expect(cardShapeOf({ Estilo: "Óleo", "Colección": "Vírgenes de Colombia", Tema: "Religiosas" }, "Postal Virgen del Carmen · Óleo")).toBe("postal");
-    expect(cardShapeOf({ Tipo: "Serie", Estilo: "Óleo", "Colección": "X" }, "Serie de 6 postales · X · Óleo")).toBe("listing");
-    expect(cardShapeOf({ Tipo: "Mayoristas", Estilo: "Óleo", "Colección": "X" }, "X · Óleo")).toBe("listing");
+    expect(cardShapeOf({ Tipo: "Serie", Estilo: "Óleo", "Colección": "X" }, "Serie de 6 postales · X · Óleo")).toBeUndefined();
+    expect(cardShapeOf({ Tipo: "Mayoristas", Estilo: "Óleo", "Colección": "X" }, "X · Óleo")).toBeUndefined();
     expect(cardShapeOf({ Color: "Rojo" }, "Esmalte rojo")).toBeUndefined();
     expect(cardShapeOf(undefined, "Postal suelta")).toBeUndefined();
     const card = toCardProduct({ id: "1", name: "Postal El Morro · Óleo", slug: "x", imageUrl: null, price: 6000, compareAtPrice: null, stock: 1, type: "PHYSICAL", attributes: { Estilo: "Óleo", "Colección": "Santa Marta" } });
