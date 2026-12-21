@@ -806,15 +806,15 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
     // Con tres o más recuadros van en una sola línea en computador (pedido del 2026-12-21); con dos, de a dos.
     const wide = tiles.length >= 3;
     return (
-      <section className={`mx-auto grid max-w-[1600px] gap-0 ${wide ? "sm:grid-cols-3" : tiles.length > 1 ? "sm:grid-cols-2" : ""}`}>
+      <section className={`mx-auto grid max-w-[1600px] gap-0 ${tiles.length >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : wide ? "sm:grid-cols-3" : tiles.length > 1 ? "sm:grid-cols-2" : ""}`}>
         {tiles.map((tile, i) => {
           const href = resolveLink(tile.link, basePath);
           const body = (
             <div className="relative aspect-square w-full overflow-hidden bg-brand-accent-soft">
-              <StoreImage src={tile.imageUrl} alt={tile.title} className="object-cover" sizes={wide ? "(min-width: 640px) 34vw, 100vw" : "(min-width: 640px) 50vw, 100vw"} />
+              <StoreImage src={tile.imageUrl} alt={tile.title} className="object-cover" sizes={tiles.length >= 4 ? "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" : wide ? "(min-width: 640px) 34vw, 100vw" : "(min-width: 640px) 50vw, 100vw"} />
               <div className="absolute inset-x-0 bottom-0 px-6 pb-5 pt-10 text-white" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0))" }}>
                 {tile.text && <p className="text-sm sm:text-base [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]">{tile.text}</p>}
-                <p className={`font-display text-3xl font-semibold leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,0.5)] ${wide ? "sm:text-3xl" : "sm:text-4xl"}`}>{tile.title}</p>
+                <p className={`font-display text-3xl font-semibold leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,0.5)] ${tiles.length >= 4 ? "sm:text-2xl lg:text-3xl" : wide ? "sm:text-3xl" : "sm:text-4xl"}`}>{tile.title}</p>
               </div>
             </div>
           );

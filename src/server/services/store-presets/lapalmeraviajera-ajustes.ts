@@ -632,6 +632,28 @@ export async function applyPalmeraHeroTextos(brandId: string): Promise<"done" | 
   return "done";
 }
 
+/// 2026-12-21: cuarto recuadro de «Explora a tu manera»: «Todas las postales». No se repite.
+export async function applyPalmeraExploraTodas(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
+  const sec = sections.find((x) => (x.config as { name?: string } | null)?.name === "Explora a tu manera");
+  if (!sec) return "later";
+  const config = sec.config as { items?: { imageUrl?: string; title?: string; text?: string; buttonText?: string; link?: string }[] };
+  const items = config.items ?? [];
+  if (items.some((i) => /todas-las-postales/.test(i.link ?? ""))) return "done";
+  let imageUrl: string | null = null;
+  for (const externalId of ["lpv-FLO-A-KIT", "lpv-AVE-A-KIT", "lpv-VIR-A-KIT", "lpv-CTG-A-KIT"]) {
+    const p = await prisma.product.findFirst({ where: { brandId, externalId, status: "ACTIVE" }, select: { imageUrl: true } });
+    if (p?.imageUrl && p.imageUrl.includes(".r2.dev/") && !items.some((i) => i.imageUrl === p.imageUrl)) {
+      imageUrl = p.imageUrl;
+      break;
+    }
+  }
+  if (!imageUrl) return "later";
+  const next = [...items, { imageUrl, title: "Todas las postales", text: "Más de mil diseños", buttonText: "", link: "/coleccion/todas-las-postales" }];
+  await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, items: next } as Prisma.InputJsonValue } });
+  return "done";
+}
+
 /// 2026-12-21: la fila de series de la portada muestra una serie de cada colección (Óleo primero),
 /// alternando familias, en vez de las mismas 3 colecciones en todos sus estilos. Solo cambia el orden.
 export async function applyPalmeraSeriesVariadas(brandId: string): Promise<number> {

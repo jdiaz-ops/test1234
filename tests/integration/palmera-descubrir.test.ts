@@ -345,6 +345,13 @@ describe("reforma del menú y la portada (2026-12-21)", () => {
     expect(v3names.slice(0, 3)).toEqual(["Carrusel de portada", "Frase de marca", "Explora a tu manera"]);
     expect(v3.find((x) => (x.config as { title?: string }).title === "Series de 6 postales")?.enabled).toBe(false);
 
+    const { applyPalmeraExploraTodas } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    await prisma.product.updateMany({ where: { brandId, externalId: "lpv-FLO-A-KIT" }, data: { imageUrl: "https://pub-x.r2.dev/fotos/otra.webp" } });
+    expect(await applyPalmeraExploraTodas(brandId)).toBe("done");
+    expect(await applyPalmeraExploraTodas(brandId)).toBe("done");
+    const exploraCfg = (await prisma.storefrontSection.findMany({ where: { brandId } })).find((x) => (x.config as { name?: string }).name === "Explora a tu manera")!.config as { items: { title: string; link: string }[] };
+    expect(exploraCfg.items.map((i) => i.title)).toEqual(["Por tema", "Por destino", "Series de 6 postales", "Todas las postales"]);
+    expect(exploraCfg.items.filter((i) => /todas-las-postales/.test(i.link))).toHaveLength(1);
     const { applyPalmeraHeroTextos } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
     expect(await applyPalmeraHeroTextos(brandId)).toBe("done");
     expect(await applyPalmeraHeroTextos(brandId)).toBe("done");
