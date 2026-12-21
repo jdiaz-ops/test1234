@@ -611,6 +611,27 @@ export async function applyPalmeraPortadaV3(brandId: string): Promise<"done" | "
   return "done";
 }
 
+/// 2026-12-21: textos y orden del carrusel de portada: sin «ilustradas» ni precios, botones con nombre
+/// y la oferta de las series de primera (la sección de series salió de la portada). No se repite.
+export async function applyPalmeraHeroTextos(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
+  const hero = sections.find((x) => (x.config as { name?: string } | null)?.name === "Carrusel de portada");
+  if (!hero) return "later";
+  const config = hero.config as { items?: { link?: string; text?: string; buttonText?: string }[] };
+  const linkOf = (i: { link?: string }) => i.link ?? "";
+  const items = (config.items ?? []).map((i) => {
+    if (/virgenes/.test(linkOf(i))) return { ...i, buttonText: "Ver las vírgenes" };
+    if (/santa-marta/.test(linkOf(i))) return { ...i, text: "Seis rincones de Santa Marta en postales.", buttonText: "Ver Santa Marta" };
+    if (/series-de-6|kits-de-6/.test(linkOf(i))) return { ...i, text: "Una postal de cada diseño, en una sola serie.", buttonText: "Ver las series" };
+    return i;
+  });
+  // Las series primero, luego el resto en su orden.
+  const isSeries = (i: { link?: string }) => /series-de-6|kits-de-6/.test(linkOf(i));
+  const ordered = [...items.filter(isSeries), ...items.filter((i) => !isSeries(i))];
+  await prisma.storefrontSection.update({ where: { id: hero.id }, data: { config: { ...config, items: ordered } as Prisma.InputJsonValue } });
+  return "done";
+}
+
 /// 2026-12-21: la fila de series de la portada muestra una serie de cada colección (Óleo primero),
 /// alternando familias, en vez de las mismas 3 colecciones en todos sus estilos. Solo cambia el orden.
 export async function applyPalmeraSeriesVariadas(brandId: string): Promise<number> {
