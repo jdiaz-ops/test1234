@@ -291,7 +291,7 @@ export function packDescription(spec: Pick<ListingCollection, "name" | "designs"
 export function kitDescription(spec: Pick<ListingCollection, "name" | "designs" | "styleNames" | "styleLooks">, letter: string) {
   const style = styleOf(spec, letter);
   return [
-    `<p><strong>La colección ${spec.name} completa, en una sola serie.</strong> Seis diseños ${spec.styleLooks?.[letter] ?? STYLE_LOOK[letter]}: ${names(spec.designs)}. Una postal de cada diseño, por $30.000 en vez de $36.000.</p>`,
+    `<p><strong>La colección ${spec.name} completa, en una sola serie.</strong> Seis diseños ${spec.styleLooks?.[letter] ?? STYLE_LOOK[letter]}: ${names(spec.designs)}. Una postal de cada diseño.</p>`,
     `<p>Postales de 10 × 15 cm en cartulina opalina mate, para guardar, enmarcar o regalar. Estilo ${style.name}.</p>`,
   ].join("");
 }

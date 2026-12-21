@@ -63,7 +63,7 @@ export async function publishDestinationSeries(brandId: string, slug: (typeof DE
       name,
       slug: slugify(name),
       description: [
-        `<p><strong>${destName} en seis postales.</strong> Una postal de cada lugar, ${style.look}: ${designs.slice(0, 5).join(", ")} y ${designs[5]}. Una postal de cada diseño, por $30.000 en vez de $36.000.</p>`,
+        `<p><strong>${destName} en seis postales.</strong> Una postal de cada lugar, ${style.look}: ${designs.slice(0, 5).join(", ")} y ${designs[5]}. Una postal de cada diseño.</p>`,
         `<p>Postales de 10 × 15 cm en cartulina opalina mate, sueltas y sin fajilla ni marco, para guardar, enmarcar o regalar. Estilo ${style.name}.</p>`,
       ].join(""),
       largeDescription: true,

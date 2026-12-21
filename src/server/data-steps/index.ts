@@ -654,6 +654,22 @@ export const DATA_STEPS: DataStep[] = [
       return "done";
     },
   },
+  {
+    // Las descripciones de las series ya no llevan precios ($30.000 en vez de $36.000): el precio se ve en la ficha.
+    id: "lapalmeraviajera:043-descripciones-sin-precios",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraDescripciones(brandId, [SMC_COLLECTION, ...NEW_COLLECTIONS]);
+      const series = await prisma.product.findMany({ where: { brandId, externalId: { startsWith: "lpv-destino-" } }, select: { id: true, description: true } });
+      for (const p of series) {
+        const text = (p.description ?? "").replaceAll(" Una postal de cada diseño, por $30.000 en vez de $36.000.", " Una postal de cada diseño.");
+        if (text !== p.description) await prisma.product.update({ where: { id: p.id }, data: { description: text } });
+      }
+      return "done";
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.flatMap((spec): DataStep[] => [
