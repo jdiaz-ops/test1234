@@ -591,6 +591,26 @@ export async function applyPalmeraPortadaV2(brandId: string): Promise<"done" | "
   return "done";
 }
 
+/// 2026-12-21: la sección «Series de 6 postales» sale de la portada (se oculta, no se borra) y «Lo que
+/// encontré en el camino» va justo después del carrusel, antes de «Explora a tu manera». No se repite.
+export async function applyPalmeraPortadaV3(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const nameOf = (sec: { config: unknown }) => (sec.config as { name?: string } | null)?.name;
+  const titleOf = (sec: { config: unknown }) => (sec.config as { title?: string } | null)?.title ?? "";
+  const hero = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Carrusel de portada");
+  if (!hero) return "later";
+  const frase = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === PALMERA_VALORES_NOMBRE);
+  const explora = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Explora a tu manera");
+  const series = sections.find((x) => x.type === "FEATURED_COLLECTION" && /serie|kit/i.test(titleOf(x)));
+  if (series && series.enabled) await prisma.storefrontSection.update({ where: { id: series.id }, data: { enabled: false } });
+  const first = [hero, frase, explora].filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const ordered = [...first, ...sections.filter((x) => !first.some((f) => f.id === x.id))];
+  for (const [position, sec] of ordered.entries()) {
+    if (sec.position !== position) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { position } });
+  }
+  return "done";
+}
+
 /// 2026-12-21: la fila de series de la portada muestra una serie de cada colección (Óleo primero),
 /// alternando familias, en vez de las mismas 3 colecciones en todos sus estilos. Solo cambia el orden.
 export async function applyPalmeraSeriesVariadas(brandId: string): Promise<number> {

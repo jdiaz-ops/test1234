@@ -83,15 +83,17 @@ export function detectSize(name: string): string | null {
 
 /// Fusión de filtros (pedido del 2026-12-21): «Destino» y «Departamento» son un
 /// solo filtro, «Lugar» (elegir Bolívar incluye Cartagena); «Aves» y «Animales»
-/// son «Aves y animales»; los temas «Ciudades y regiones» y «Pueblos y puertas»
+/// son parte de «Naturaleza»; los temas «Ciudades y regiones» y «Pueblos y puertas»
 /// son lugares y ya salen en «Lugar».
 export const PLACE_LABEL = "Lugar";
 /// «Bogotá D.C.» es «Bogotá»; «Colombia» (las postales de todo el país) se lee «Toda Colombia».
 const PLACE_ALIASES: Record<string, string> = { "bogota d.c.": "Bogotá", "bogota d. c.": "Bogotá", colombia: "Toda Colombia" };
 const placeName = (value: string) => PLACE_ALIASES[fold(value.trim())] ?? value;
 const MERGED_THEMES: Record<string, string | null> = {
-  aves: "Aves y animales",
-  animales: "Aves y animales",
+  // «Aves y animales» es parte de «Naturaleza» (pedido del 2026-12-21).
+  aves: "Naturaleza",
+  animales: "Naturaleza",
+  "aves y animales": "Naturaleza",
   "ciudades y regiones": null,
   "pueblos y puertas": null,
 };

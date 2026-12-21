@@ -137,8 +137,8 @@ describe("filtros fusionados de La Palmera Viajera", () => {
     expect(lugar.values.map((v) => v.value)).toEqual(expect.arrayContaining(["Cartagena", "Bolívar", "Antioquia", "Guatapé", "Toda Colombia"]));
     expect(lugar.values.find((v) => v.value === "Antioquia")!.count).toBe(2);
     const tema = facets.find((f) => f.key === "tema")!;
-    expect(tema.values.map((v) => v.value).sort()).toEqual(["Aves y animales", "Religiosas"]);
-    expect(tema.values.find((v) => v.value === "Aves y animales")!.count).toBe(2);
+    expect(tema.values.map((v) => v.value).sort()).toEqual(["Naturaleza", "Religiosas"]);
+    expect(tema.values.find((v) => v.value === "Naturaleza")!.count).toBe(2);
   });
 
   it("elegir un departamento incluye sus ciudades y pueblos", () => {
@@ -146,7 +146,7 @@ describe("filtros fusionados de La Palmera Viajera", () => {
     expect(facets.length).toBeGreaterThan(0);
     const antioquia = applyFilters(products, { ...EMPTY_FILTERS, values: { lugar: ["Antioquia"] } }, buckets);
     expect(antioquia.map((x) => x.id)).toEqual(["2", "3"]);
-    const aves = applyFilters(products, { ...EMPTY_FILTERS, values: { tema: ["Aves y animales"] } }, buckets);
+    const aves = applyFilters(products, { ...EMPTY_FILTERS, values: { tema: ["Naturaleza"] } }, buckets);
     expect(aves.map((x) => x.id)).toEqual(["1", "2"]);
   });
 
