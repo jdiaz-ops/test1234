@@ -375,6 +375,14 @@ describe("reforma del menú y la portada (2026-12-21)", () => {
     expect(solo.items.every((i) => i.text === "" && i.buttonText === "")).toBe(true);
     expect(solo.items[0].link).toMatch(/series-de-6|kits-de-6/);
 
+    const { applyPalmeraPortadaSinFilas } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    expect(await applyPalmeraPortadaSinFilas(brandId)).toBe(2);
+    expect(await applyPalmeraPortadaSinFilas(brandId)).toBe(0);
+    const visibles = (await prisma.storefrontSection.findMany({ where: { brandId, enabled: true }, orderBy: { position: "asc" } })).map((x) => (x.config as { name?: string; title?: string }).name || (x.config as { title?: string }).title);
+    expect(visibles).not.toContain("Postales");
+    expect(visibles).not.toContain("Bloques de colección");
+    expect(visibles.slice(0, 3)).toEqual(["Carrusel de portada", "Frase de marca", "Encuentra tu postal"]);
+
     await applyPalmeraTextosGoogle(brandId);
     const brand = await prisma.brandProfile.findUniqueOrThrow({ where: { id: brandId }, select: { description: true } });
     expect(brand.description).toBe(PALMERA_DESCRIPCION);

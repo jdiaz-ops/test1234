@@ -705,6 +705,18 @@ export async function applyPalmeraHeroSoloImagen(brandId: string): Promise<"done
   return "done";
 }
 
+/// 2026-12-21: se ocultan (no se borran) la fila «Postales» y los bloques grandes de colección
+/// (Santa Marta Clásica, Vírgenes de Colombia) de la portada. Devuelve cuántas ocultó.
+export async function applyPalmeraPortadaSinFilas(brandId: string): Promise<number> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, enabled: true } });
+  const hide = sections.filter((x) => {
+    const c = x.config as { name?: string; title?: string } | null;
+    return (x.type === "FEATURED_COLLECTION" && c?.title === "Postales") || (x.type === "CUSTOM_BLOCK" && c?.name === "Bloques de colección");
+  });
+  if (hide.length > 0) await prisma.storefrontSection.updateMany({ where: { id: { in: hide.map((h) => h.id) } }, data: { enabled: false } });
+  return hide.length;
+}
+
 /// 2026-12-21: la fila de series de la portada muestra una serie de cada colección (Óleo primero),
 /// alternando familias, en vez de las mismas 3 colecciones en todos sus estilos. Solo cambia el orden.
 export async function applyPalmeraSeriesVariadas(brandId: string): Promise<number> {
