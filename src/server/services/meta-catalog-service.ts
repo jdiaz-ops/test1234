@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { publicStoreUrl } from "@/lib/store-url";
 import { plainText, type MetaCatalogItem } from "@/lib/meta-catalog";
+import { parseLpv } from "@/lib/palmera-afinidad";
 import { WHOLESALE_COLLECTION_SLUG } from "@/server/services/store-order-service";
 
 /// Los artículos del catálogo de Meta de una tienda: productos activos con
@@ -31,6 +32,7 @@ export async function getMetaCatalog(storefrontSlug: string, options: { includeW
       name: true,
       slug: true,
       sku: true,
+      externalId: true,
       description: true,
       price: true,
       compareAtPrice: true,
@@ -49,8 +51,15 @@ export async function getMetaCatalog(storefrontSlug: string, options: { includeW
   for (const p of products) {
     const gallery = [p.imageUrl, ...p.images.map((i) => i.url)].map(absolute).filter((u): u is string => Boolean(u));
     const attributes = (p.attributes ?? {}) as Record<string, unknown>;
-    const productType = typeof attributes.Tipo === "string" ? attributes.Tipo : null;
+    const text = (key: string) => (typeof attributes[key] === "string" && (attributes[key] as string).trim() ? (attributes[key] as string).trim() : null);
+    // Etiquetas para los sets de Meta (por regla): tema, destino, estilo, tipo y colección.
+    const tema = text("Tema");
+    const kind = parseLpv(p.externalId)?.kind ?? null;
+    const tipo = kind === "serie" ? "Serie de 6" : kind === "surtido" ? "Surtido" : kind === "postal" ? "Postal" : text("Tipo");
+    const labels = [tema === "Aves" || tema === "Animales" ? "Aves y animales" : tema, text("Destino"), text("Estilo"), tipo, text("Colección")];
+    const productType = tema && text("Colección") ? `${tema} > ${text("Colección")}` : text("Tipo");
     const common = {
+      labels,
       title: p.name,
       description: plainText(p.description),
       link: `${base}/${p.slug}`,

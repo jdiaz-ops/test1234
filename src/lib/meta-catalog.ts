@@ -24,6 +24,8 @@ export type MetaCatalogItem = {
   stock: number | null;
   brand: string;
   productType: string | null;
+  /// Etiquetas para armar sets por regla en Commerce Manager (custom_label_0 a 4).
+  labels?: (string | null)[];
   /// Valor de la opción («Starter · 36 postales»), si el artículo es una opción.
   option: { name: string; value: string } | null;
 };
@@ -71,6 +73,7 @@ export function buildMetaCatalogXml(input: { storeName: string; storeUrl: string
       tag("brand", item.brand),
       tag("mpn", item.mpn),
       tag("product_type", item.productType),
+      ...(item.labels ?? []).slice(0, 5).map((value, i) => tag(`custom_label_${i}`, value)),
       item.stock != null ? `<g:quantity_to_sell_on_facebook>${Math.max(0, Math.floor(item.stock))}</g:quantity_to_sell_on_facebook>` : "",
       "</item>",
     ]

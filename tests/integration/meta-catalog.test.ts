@@ -63,3 +63,18 @@ describe("catálogo de Meta", () => {
     await prisma.brandProfile.deleteMany({ where: { storefrontSlug: "meta-catalogo" } });
   });
 });
+
+describe("etiquetas del catálogo para sets", () => {
+  it("manda tema, destino, estilo, tipo y colección como custom_label_0 a 4", async () => {
+    const { buildMetaCatalogXml } = await import("@/lib/meta-catalog");
+    const xml = buildMetaCatalogXml({
+      storeName: "La Palmera Viajera",
+      storeUrl: "https://x.test",
+      items: [{ id: "1", groupId: null, title: "Postal", description: "d", link: "https://x.test/p", imageLink: "https://x.test/i.jpg", additionalImages: [], price: 6000, salePrice: null, stock: 5, brand: "B", productType: "Religiosas > Vírgenes de Colombia", labels: ["Religiosas", "Cartagena", "Óleo", "Postal", "Vírgenes de Colombia"], option: null }],
+    });
+    expect(xml).toContain("<g:custom_label_0>Religiosas</g:custom_label_0>");
+    expect(xml).toContain("<g:custom_label_3>Postal</g:custom_label_3>");
+    expect(xml).toContain("<g:custom_label_4>Vírgenes de Colombia</g:custom_label_4>");
+    expect(xml).toContain("<g:product_type>Religiosas &gt; Vírgenes de Colombia</g:product_type>");
+  });
+});
