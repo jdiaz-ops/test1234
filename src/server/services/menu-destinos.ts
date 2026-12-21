@@ -99,7 +99,10 @@ export async function organizeMenuV2(brandId: string): Promise<void> {
   const aves = await db.findFirst({ where: { brandId, label: "Aves", url: "#" } });
   const animales = await db.findFirst({ where: { brandId, label: "Animales", url: "#" } });
   if (aves && animales) {
-    await db.updateMany({ where: { parentId: animales.id }, data: { parentId: aves.id } });
+    // Primero lo de «Aves», luego lo de «Animales», cada uno en su orden.
+    const sorted = (parentId: string) => db.findMany({ where: { brandId, parentId }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
+    const merged = [...(await sorted(aves.id)), ...(await sorted(animales.id))];
+    for (const [position, item] of merged.entries()) await db.update({ where: { id: item.id }, data: { parentId: aves.id, position } });
     await db.delete({ where: { id: animales.id } });
   }
   if (aves) await db.update({ where: { id: aves.id }, data: { label: "Aves y animales" } });
