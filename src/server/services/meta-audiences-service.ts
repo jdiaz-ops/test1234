@@ -29,7 +29,9 @@ type Fetch = typeof fetch;
 
 export async function syncMetaAudiences(options: { catalogId: string; accountId: string; pixelId: string; token: string; fetchImpl?: Fetch }) {
   const doFetch = options.fetchImpl ?? fetch;
-  const base = "https://graph.facebook.com";
+  // Las llamadas de anuncios sin versión usan una vieja que Meta ya no acepta: se pide una explícita (cambiable con META_GRAPH_VERSION).
+  const version = process.env.META_GRAPH_VERSION || "v27.0";
+  const base = `https://graph.facebook.com/${version}`;
   const account = options.accountId.startsWith("act_") ? options.accountId : `act_${options.accountId}`;
   const auth = { Authorization: `Bearer ${options.token}` };
   type Page = { data?: { id: string; name: string }[]; paging?: { next?: string }; error?: { message?: string; code?: number; error_subcode?: number; error_user_msg?: string } };

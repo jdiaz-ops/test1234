@@ -18,6 +18,7 @@ describe("públicos de remarketing de Meta", () => {
     const posts: URLSearchParams[] = [];
     const fakeFetch = (async (url: string, init?: { method?: string; body?: string }) => {
       const u = String(url);
+      expect(u).toContain("graph.facebook.com/v27.0/");
       if ((init?.method ?? "GET") === "GET") return new Response(JSON.stringify({ data: u.includes("/product_sets") ? sets : audiences }), { status: 200 });
       expect(u).toContain("/act_999/product_audiences");
       const params = new URLSearchParams(init!.body);
