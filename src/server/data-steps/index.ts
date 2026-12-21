@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { syncMetaSets } from "@/server/services/meta-sets-service";
 import { organizeTemasMenu } from "@/server/services/menu-destinos";
 import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from "@/server/services/destination-service";
 import type { DataStep } from "@/server/data-steps/runner";
@@ -712,6 +713,22 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       await applyPalmeraValorOpciones(brandId);
       return "done";
+    },
+  },
+  {
+    // Sets del catálogo de Meta por tema, destino y tipo (y uno solo de surtidos, para mayoristas). Espera a que estén META_CATALOG_ID y META_CATALOG_TOKEN.
+    id: "lapalmeraviajera:048-sets-de-meta",
+    independent: true,
+    async run() {
+      const catalogId = process.env.META_CATALOG_ID;
+      const token = process.env.META_CATALOG_TOKEN;
+      if (!catalogId || !token) return "skip";
+      try {
+        await syncMetaSets({ catalogId, token });
+        return "done";
+      } catch {
+        return "later";
+      }
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
