@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
+import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
 import { organizeTemasMenu } from "@/server/services/menu-destinos";
 import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from "@/server/services/destination-service";
 import type { DataStep } from "@/server/data-steps/runner";
@@ -727,6 +728,18 @@ export const DATA_STEPS: DataStep[] = [
       const { empty } = await syncMetaSets({ catalogId, token });
       // Sets sin productos todavía (Meta no lee aún las etiquetas): se reintenta en la próxima corrida.
       return empty > 0 ? "later" : "done";
+    },
+  },
+  {
+    // Públicos de remarketing de Meta (uno por set: vieron o agregaron al carrito y no compraron). No crea campañas ni gasta. Espera las variables de Meta.
+    id: "lapalmeraviajera:049-publicos-de-remarketing",
+    independent: true,
+    async run() {
+      const { META_CATALOG_ID: catalogId, META_CATALOG_TOKEN: token, META_AD_ACCOUNT_ID: accountId, META_PIXEL_ID: pixelId } = process.env;
+      if (!catalogId || !token || !accountId || !pixelId) return "skip";
+      const { missingSets } = await syncMetaAudiences({ catalogId, token, accountId, pixelId });
+      // Sets que aún no existen (el paso 048 los crea): se reintenta en la próxima corrida.
+      return missingSets > 0 ? "later" : "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
