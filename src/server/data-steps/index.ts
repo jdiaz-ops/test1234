@@ -7,6 +7,7 @@ import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, 
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
+import { DESTINATION_SERIES, publishDestinationSeries } from "@/server/services/store-presets/lapalmeraviajera-destino-series";
 import { countBlobPhotos, recoverBlobPhotos } from "@/server/services/store-presets/lapalmeraviajera-recuperar";
 import { r2Config } from "@/lib/r2";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
@@ -598,6 +599,18 @@ export const DATA_STEPS: DataStep[] = [
         if (result.saved === 0 && result.failed.length === 0) return "later";
       }
       return "later";
+    },
+  },
+  {
+    // Series por destino de Cartagena y Bogotá (3 estilos cada una): esperan a que sus 18 postales estén a la venta y con la foto en R2.
+    id: "lapalmeraviajera:039-series-de-destino",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      let waiting = false;
+      for (const dest of DESTINATION_SERIES) if ((await publishDestinationSeries(brandId, dest.slug)) === null) waiting = true;
+      return waiting ? "later" : "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

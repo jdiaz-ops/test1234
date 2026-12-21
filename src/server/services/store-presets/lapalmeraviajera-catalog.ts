@@ -114,7 +114,7 @@ export async function addCollectionToMenu(brandId: string, spec: CollectionSpec)
 }
 
 // `_description` se conserva solo para no tocar todas las llamadas.
-async function collectionBySlug(brandId: string, slug: string, name: string, _description: string) {
+export async function collectionBySlug(brandId: string, slug: string, name: string, _description: string) {
   return (
     (await prisma.brandCollection.findUnique({ where: { brandId_slug: { brandId, slug } } })) ??
     // Sin texto bajo el título de la colección (pedido del 2026-12-19): la descripción no se guarda.

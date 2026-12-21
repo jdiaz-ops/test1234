@@ -15,7 +15,8 @@ export default defineConfig({
     setupFiles: ["tests/integration/setup.ts"],
     // Las de base de datos comparten tablas: una a la vez.
     fileParallelism: false,
-    testTimeout: 20000,
+    // Las de catálogo publican hasta 440 productos: con una máquina lenta pasan de 20 s.
+    testTimeout: 60000,
     // Los correos simulados (sin llave de Resend) llenan la salida: se
     // ocultan en las pruebas.
     onConsoleLog: (log) => !log.includes("[email simulado]"),

@@ -11043,7 +11043,7 @@
   {
     "codigo": "PBB-A1",
     "titulo": "Jardín",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "A",
     "estiloNombre": "Óleo",
     "ciudad": null,
@@ -11055,7 +11055,7 @@
   {
     "codigo": "PBB-A2",
     "titulo": "Jericó",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "A",
     "estiloNombre": "Óleo",
     "ciudad": null,
@@ -11067,7 +11067,7 @@
   {
     "codigo": "PBB-A3",
     "titulo": "Guatapé",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "A",
     "estiloNombre": "Óleo",
     "ciudad": "Guatapé",
@@ -11080,7 +11080,7 @@
   {
     "codigo": "PBB-A4",
     "titulo": "Santa Fe de Antioquia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "A",
     "estiloNombre": "Óleo",
     "ciudad": null,
@@ -11092,7 +11092,7 @@
   {
     "codigo": "PBB-A5",
     "titulo": "Salento",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "A",
     "estiloNombre": "Óleo",
     "ciudad": "Eje Cafetero",
@@ -11104,7 +11104,7 @@
   {
     "codigo": "PBB-A6",
     "titulo": "Filandia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "A",
     "estiloNombre": "Óleo",
     "ciudad": "Eje Cafetero",
@@ -11116,7 +11116,7 @@
   {
     "codigo": "PBB-B1",
     "titulo": "Jardín",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "B",
     "estiloNombre": "Serigrafía",
     "ciudad": null,
@@ -11128,7 +11128,7 @@
   {
     "codigo": "PBB-B2",
     "titulo": "Jericó",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "B",
     "estiloNombre": "Serigrafía",
     "ciudad": null,
@@ -11140,7 +11140,7 @@
   {
     "codigo": "PBB-B3",
     "titulo": "Guatapé",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "B",
     "estiloNombre": "Serigrafía",
     "ciudad": "Guatapé",
@@ -11153,7 +11153,7 @@
   {
     "codigo": "PBB-B4",
     "titulo": "Santa Fe de Antioquia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "B",
     "estiloNombre": "Serigrafía",
     "ciudad": null,
@@ -11165,7 +11165,7 @@
   {
     "codigo": "PBB-B5",
     "titulo": "Salento",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "B",
     "estiloNombre": "Serigrafía",
     "ciudad": "Eje Cafetero",
@@ -11177,7 +11177,7 @@
   {
     "codigo": "PBB-B6",
     "titulo": "Filandia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "B",
     "estiloNombre": "Serigrafía",
     "ciudad": "Eje Cafetero",
@@ -11189,7 +11189,7 @@
   {
     "codigo": "PBB-C1",
     "titulo": "Jardín",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "C",
     "estiloNombre": "Minimal de línea",
     "ciudad": null,
@@ -11201,7 +11201,7 @@
   {
     "codigo": "PBB-C2",
     "titulo": "Jericó",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "C",
     "estiloNombre": "Minimal de línea",
     "ciudad": null,
@@ -11213,7 +11213,7 @@
   {
     "codigo": "PBB-C3",
     "titulo": "Guatapé",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "C",
     "estiloNombre": "Minimal de línea",
     "ciudad": "Guatapé",
@@ -11226,7 +11226,7 @@
   {
     "codigo": "PBB-C4",
     "titulo": "Santa Fe de Antioquia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "C",
     "estiloNombre": "Minimal de línea",
     "ciudad": null,
@@ -11238,7 +11238,7 @@
   {
     "codigo": "PBB-C5",
     "titulo": "Salento",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "C",
     "estiloNombre": "Minimal de línea",
     "ciudad": "Eje Cafetero",
@@ -11250,7 +11250,7 @@
   {
     "codigo": "PBB-C6",
     "titulo": "Filandia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "C",
     "estiloNombre": "Minimal de línea",
     "ciudad": "Eje Cafetero",
@@ -11262,7 +11262,7 @@
   {
     "codigo": "PBB-D1",
     "titulo": "Jardín",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "D",
     "estiloNombre": "Retablo popular",
     "ciudad": null,
@@ -11274,7 +11274,7 @@
   {
     "codigo": "PBB-D2",
     "titulo": "Jericó",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "D",
     "estiloNombre": "Retablo popular",
     "ciudad": null,
@@ -11286,7 +11286,7 @@
   {
     "codigo": "PBB-D3",
     "titulo": "Guatapé",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "D",
     "estiloNombre": "Retablo popular",
     "ciudad": "Guatapé",
@@ -11299,7 +11299,7 @@
   {
     "codigo": "PBB-D4",
     "titulo": "Santa Fe de Antioquia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "D",
     "estiloNombre": "Retablo popular",
     "ciudad": null,
@@ -11311,7 +11311,7 @@
   {
     "codigo": "PBB-D5",
     "titulo": "Salento",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "D",
     "estiloNombre": "Retablo popular",
     "ciudad": "Eje Cafetero",
@@ -11323,7 +11323,7 @@
   {
     "codigo": "PBB-D6",
     "titulo": "Filandia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "D",
     "estiloNombre": "Retablo popular",
     "ciudad": "Eje Cafetero",
@@ -11335,7 +11335,7 @@
   {
     "codigo": "PBB-E1",
     "titulo": "Jardín",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "E",
     "estiloNombre": "Papel recortado",
     "ciudad": null,
@@ -11347,7 +11347,7 @@
   {
     "codigo": "PBB-E2",
     "titulo": "Jericó",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "E",
     "estiloNombre": "Papel recortado",
     "ciudad": null,
@@ -11359,7 +11359,7 @@
   {
     "codigo": "PBB-E3",
     "titulo": "Guatapé",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "E",
     "estiloNombre": "Papel recortado",
     "ciudad": "Guatapé",
@@ -11372,7 +11372,7 @@
   {
     "codigo": "PBB-E4",
     "titulo": "Santa Fe de Antioquia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "E",
     "estiloNombre": "Papel recortado",
     "ciudad": null,
@@ -11384,7 +11384,7 @@
   {
     "codigo": "PBB-E5",
     "titulo": "Salento",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "E",
     "estiloNombre": "Papel recortado",
     "ciudad": "Eje Cafetero",
@@ -11396,7 +11396,7 @@
   {
     "codigo": "PBB-E6",
     "titulo": "Filandia",
-    "coleccion": "Pueblos II: Antioquia y Eje",
+    "coleccion": "Pueblos II: Antioquia y Eje Cafetero",
     "estilo": "E",
     "estiloNombre": "Papel recortado",
     "ciudad": "Eje Cafetero",

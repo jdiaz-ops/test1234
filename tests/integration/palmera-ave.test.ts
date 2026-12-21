@@ -313,7 +313,7 @@ describe("colecciones 47 a 57: ciudades, aguas y pueblos", () => {
   it("numeración, nombres, estilos, diseños y fotos (postales en JPG)", () => {
     expect(ciudades.map((c) => c.name)).toEqual([
       "Colombia Clásica I", "Cartagena I", "Bogotá I", "Medellín I", "Eje Cafetero I", "Arrecifes y vida marina", "Aguas dulces",
-      "Pueblos I: Boyacá y Santander", "Pueblos II: Antioquia y Eje", "Puertas y ventanas I: Caribe", "Puertas y ventanas II: Andes",
+      "Pueblos I: Boyacá y Santander", "Pueblos II: Antioquia y Eje Cafetero", "Puertas y ventanas I: Caribe", "Puertas y ventanas II: Andes",
     ]);
     expect(ciudades.map((c) => c.group)).toEqual([...Array(5).fill("Ciudades y regiones"), "Naturaleza", "Naturaleza", ...Array(4).fill("Pueblos y puertas")]);
     // Las canceladas (34, 35, 36, 68) y las no aprobadas (música 58–60, platos 61–62) no están.

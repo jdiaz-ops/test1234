@@ -75,6 +75,8 @@ export async function getDestinationPage(brandId: string, slug: string) {
   });
   if (rows.length === 0) return null;
   const rank = (externalId: string | null) => {
+    // Las series del destino (Cartagena, Bogotá) van primero.
+    if (externalId?.startsWith("lpv-destino-")) return `0${externalId}`;
     const m = /^lpv-(?:([A-Z]{2,4})-)?([A-E])([1-6])$/.exec(externalId ?? "");
     return m ? `${m[1] ?? "SMC"}${m[2]}${m[3]}` : externalId ?? "";
   };

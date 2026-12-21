@@ -383,7 +383,7 @@ export const NEW_COLLECTIONS: CollectionSpec[] = [
       designs: ["Barichara", "Guane", "Villa de Leyva", "Ráquira", "Zapatoca", "Pamplona"],
     },
     {
-      prefix: "PBB", name: "Pueblos II: Antioquia y Eje", slug: "pueblos-ii-antioquia-y-eje", group: "Pueblos y puertas", d: "Retablo popular", e: "Papel recortado",
+      prefix: "PBB", name: "Pueblos II: Antioquia y Eje Cafetero", slug: "pueblos-ii-antioquia-y-eje-cafetero", group: "Pueblos y puertas", d: "Retablo popular", e: "Papel recortado",
       description: "Seis pueblos de Antioquia y del Eje Cafetero, de Jardín a Filandia, en cinco estilos.",
       designs: ["Jardín", "Jericó", "Guatapé", "Santa Fe de Antioquia", "Salento", "Filandia"],
     },

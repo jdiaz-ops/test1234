@@ -158,3 +158,65 @@ describe.skipIf(!hasDb)("copiado de fotos a nuestro almacenamiento", () => {
     }
   }, 60_000);
 });
+
+describe.skipIf(!hasDb)("series por destino de Cartagena y Bogotá", () => {
+  it("esperan a las postales; luego crean 3 series por destino con sus 6 postales, $30.000, destino y primero en la página del destino", async () => {
+    const { publishDestinationSeries, DESTINATION_SERIES } = await import("@/server/services/store-presets/lapalmeraviajera-destino-series");
+    const { getDestinationPage } = await import("@/server/services/destination-service");
+    process.env.R2_PUBLIC_URL = "https://pub-prueba.r2.dev";
+    try {
+      const brand = await createSellingBrand();
+      // Aún no hay postales: espera.
+      expect(await publishDestinationSeries(brand.id, "cartagena")).toBeNull();
+      const postales: Record<string, string> = {};
+      for (const dest of DESTINATION_SERIES) {
+        for (const letter of ["A", "B", "C"]) {
+          for (const [prefix, n] of dest.picks) {
+            const externalId = `lpv-${prefix}-${letter}${n}`;
+            if (postales[externalId]) continue;
+            const p = await prisma.product.create({
+              data: { brandId: brand.id, externalId, manual: true, name: `Postal ${prefix}${n}`, slug: externalId.toLowerCase(), price: 6000, stock: 100, url: "/t/x", status: "ACTIVE", available: true, imageUrl: `https://pub-prueba.r2.dev/${externalId}.webp` },
+            });
+            postales[externalId] = p.id;
+            await prisma.productDestination.create({ data: { brandId: brand.id, productId: p.id, slug: dest.slug, name: dest.slug === "bogota" ? "Bogotá" : "Cartagena", kind: "ciudad" } });
+          }
+        }
+      }
+      // Una postal con la foto todavía en GitHub: espera.
+      await prisma.product.update({ where: { id: postales["lpv-SAC-C6"] }, data: { imageUrl: "https://raw.githubusercontent.com/a/b/c.jpg" } });
+      expect(await publishDestinationSeries(brand.id, "cartagena")).toBeNull();
+      await prisma.product.update({ where: { id: postales["lpv-SAC-C6"] }, data: { imageUrl: "https://pub-prueba.r2.dev/lpv-SAC-C6.webp" } });
+
+      expect(await publishDestinationSeries(brand.id, "cartagena")).toBe(3);
+      expect(await publishDestinationSeries(brand.id, "cartagena")).toBe(0); // no se repite
+      expect(await publishDestinationSeries(brand.id, "bogota")).toBe(3);
+
+      const serie = await prisma.product.findFirstOrThrow({ where: { brandId: brand.id, externalId: "lpv-destino-cartagena-A-KIT" }, include: { images: { orderBy: { position: "asc" } } } });
+      expect(serie.name).toBe("Serie de 6 postales · Cartagena · Óleo");
+      expect([Number(serie.price), Number(serie.compareAtPrice), serie.status]).toEqual([30000, 36000, "ACTIVE"]);
+      expect(serie.attributes).toMatchObject({ Tipo: "Serie", Estilo: "Óleo", Destino: "Cartagena" });
+      expect(serie.images.map((i) => i.url)).toEqual(["CTG-A1", "CTG-A2", "SAC-A1", "PTA-A1", "CTG-A5", "SAC-A6"].map((c) => `https://pub-prueba.r2.dev/lpv-${c}.webp`));
+      expect(serie.stock).toBe(100); // sale del inventario de sus postales
+      const parts = await prisma.productBundleItem.findMany({ where: { bundleProductId: serie.id } });
+      expect(parts).toHaveLength(6);
+      expect(parts.every((p) => p.quantity === 1)).toBe(true);
+      expect(await prisma.product.count({ where: { brandId: brand.id, externalId: { startsWith: "lpv-destino-" } } })).toBe(6);
+      const text = JSON.stringify(serie);
+      expect(text).not.toMatch(/\b[Kk]its?\b|\b[Pp]acks?\b|curada|exclusiva|premium|influencer/);
+      expect(serie.description).toContain("Catedral de Cartagena");
+
+      // La página del destino muestra primero las series.
+      const page = await getDestinationPage(brand.id, "cartagena");
+      expect(page!.products.slice(0, 3).map((p) => p.externalId)).toEqual(["lpv-destino-cartagena-A-KIT", "lpv-destino-cartagena-B-KIT", "lpv-destino-cartagena-C-KIT"]);
+
+      // Una compra de la serie descuenta 1 de cada postal.
+      const { order } = await createStoreOrder(brand.storefrontSlug!, { ...BUYER, buyerEmail: `d-${randomUUID().slice(0, 8)}@prueba.test`, items: [{ productId: serie.id, quantity: 2 }] });
+      await applyWompiTransactionStatus({ reference: order.reference, wompiTransactionId: "d1", wompiStatus: "APPROVED" });
+      expect((await prisma.product.findUniqueOrThrow({ where: { id: postales["lpv-CTG-A1"] } })).stock).toBe(98);
+      const report = await postalSalesReport(brand.id, { onlyProduction: false });
+      expect(report.rows.find((r) => r.code === "SAC-A6")).toMatchObject({ retail: 2 });
+    } finally {
+      delete process.env.R2_PUBLIC_URL;
+    }
+  }, 90_000);
+});
