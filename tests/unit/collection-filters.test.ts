@@ -117,3 +117,36 @@ describe("filtros de colección", () => {
     expect(withColorFamily({ Grupo: "X", [COLOR_FAMILY_ATTRIBUTE]: "Rojos" }, null)).toEqual({ Grupo: "X" });
   });
 });
+
+describe("filtros fusionados de La Palmera Viajera", () => {
+  const p = (id: string, attributes: Record<string, string>) => ({ id, name: `Postal ${id}`, price: 6000, stock: 10, attributes });
+  const products = [
+    p("1", { Tema: "Aves", Destino: "Cartagena", Departamento: "Bolívar", Estilo: "Óleo" }),
+    p("2", { Tema: "Animales", Destino: "Medellín", Departamento: "Antioquia", Estilo: "Óleo" }),
+    p("3", { Tema: "Pueblos y puertas", Destino: "Guatapé", Departamento: "Antioquia", Estilo: "Serigrafía" }),
+    p("4", { Tema: "Religiosas", Destino: "Colombia", Estilo: "Serigrafía" }),
+    p("5", { Tema: "Ciudades y regiones", Destino: "Bogotá", Departamento: "Bogotá D.C.", Estilo: "Serigrafía" }),
+  ];
+
+  it("junta Destino y Departamento en «Lugar», Aves y Animales en un tema y quita los temas que son lugares", () => {
+    const { facets } = buildFacets(products);
+    const keys = facets.map((f) => f.key);
+    expect(keys).not.toContain("destino");
+    expect(keys).not.toContain("departamento");
+    const lugar = facets.find((f) => f.key === "lugar")!;
+    expect(lugar.values.map((v) => v.value)).toEqual(expect.arrayContaining(["Cartagena", "Bolívar", "Antioquia", "Guatapé", "Colombia"]));
+    expect(lugar.values.find((v) => v.value === "Antioquia")!.count).toBe(2);
+    const tema = facets.find((f) => f.key === "tema")!;
+    expect(tema.values.map((v) => v.value).sort()).toEqual(["Aves y animales", "Religiosas"]);
+    expect(tema.values.find((v) => v.value === "Aves y animales")!.count).toBe(2);
+  });
+
+  it("elegir un departamento incluye sus ciudades y pueblos", () => {
+    const { facets, priceBuckets: buckets } = buildFacets(products);
+    expect(facets.length).toBeGreaterThan(0);
+    const antioquia = applyFilters(products, { ...EMPTY_FILTERS, values: { lugar: ["Antioquia"] } }, buckets);
+    expect(antioquia.map((x) => x.id)).toEqual(["2", "3"]);
+    const aves = applyFilters(products, { ...EMPTY_FILTERS, values: { tema: ["Aves y animales"] } }, buckets);
+    expect(aves.map((x) => x.id)).toEqual(["1", "2"]);
+  });
+});

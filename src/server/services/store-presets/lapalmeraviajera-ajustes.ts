@@ -244,6 +244,34 @@ export async function applyPalmeraWhatsapp(brandId: string) {
   }
 }
 
+/// 2026-12-21: portadas de las 4 colecciones que no tenían: se toma la foto
+/// principal de un producto de cada una (ya está en Marcolini). Devuelve
+/// cuántas faltan por falta de foto, para reintentar en otra corrida.
+const PORTADAS: { slug: string[]; from: string[] }[] = [
+  { slug: ["virgenes-de-colombia"], from: ["lpv-VIR-A-KIT", "lpv-VIR-A1"] },
+  { slug: ["todas-las-postales"], from: ["lpv-FLO-A-KIT", "lpv-SMC-A-KIT", "lpv-A1"] },
+  { slug: ["series-de-6", "kits-de-6"], from: ["lpv-SMC-A-KIT", "lpv-CTG-A-KIT"] },
+  { slug: ["mayoristas"], from: ["lpv-SMC-A-PACK", "lpv-VIR-A-PACK"] },
+];
+export async function applyPalmeraPortadasFaltantes(brandId: string) {
+  let missing = 0;
+  for (const { slug, from } of PORTADAS) {
+    const collection = await prisma.brandCollection.findFirst({ where: { brandId, slug: { in: slug } }, select: { id: true, imageUrl: true } });
+    if (!collection || collection.imageUrl) continue;
+    let url: string | null = null;
+    for (const externalId of from) {
+      const product = await prisma.product.findFirst({ where: { brandId, externalId, status: "ACTIVE" }, select: { imageUrl: true } });
+      if (product?.imageUrl && product.imageUrl.includes(".r2.dev/")) {
+        url = product.imageUrl;
+        break;
+      }
+    }
+    if (url) await prisma.brandCollection.update({ where: { id: collection.id }, data: { imageUrl: url } });
+    else missing++;
+  }
+  return missing;
+}
+
 /// 2026-12-21: la barra de abajo en el celular lleva el botón «Ver categorías»
 /// (al índice de colecciones) entre Inicio y Carrito.
 export async function applyPalmeraBarraMovil(brandId: string) {

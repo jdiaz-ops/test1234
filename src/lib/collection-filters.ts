@@ -81,6 +81,18 @@ export function detectSize(name: string): string | null {
   return `${amountText} ${normalized}`;
 }
 
+/// Fusión de filtros (pedido del 2026-12-21): «Destino» y «Departamento» son un
+/// solo filtro, «Lugar» (elegir Bolívar incluye Cartagena); «Aves» y «Animales»
+/// son «Aves y animales»; los temas «Ciudades y regiones» y «Pueblos y puertas»
+/// son lugares y ya salen en «Lugar».
+export const PLACE_LABEL = "Lugar";
+const MERGED_THEMES: Record<string, string | null> = {
+  aves: "Aves y animales",
+  animales: "Aves y animales",
+  "ciudades y regiones": null,
+  "pueblos y puertas": null,
+};
+
 /// Todo por lo que se puede filtrar un producto: sus atributos, los
 /// valores de cada eje de sus variantes y el tamaño del nombre.
 export function productFacetValues(product: FilterableProduct): Map<string, { label: string; values: Set<string> }> {
@@ -95,7 +107,13 @@ export function productFacetValues(product: FilterableProduct): Map<string, { la
     out.set(key, entry);
   };
   for (const [label, value] of Object.entries(product.attributes ?? {})) {
-    if (typeof value === "string") add(label, value);
+    if (typeof value !== "string") continue;
+    const key = facetKey(label);
+    if (key === "destino" || key === "departamento") add(PLACE_LABEL, value);
+    else if (key === "tema") {
+      const theme = MERGED_THEMES[facetKey(value)];
+      if (theme !== null) add(label, theme ?? value);
+    } else add(label, value);
   }
   if (product.hasVariants && product.variants && product.optionNames) {
     product.optionNames.forEach((name, idx) => {

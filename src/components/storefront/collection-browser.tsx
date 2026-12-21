@@ -37,14 +37,21 @@ function FacetGroup({
   onToggle: (value: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  // «Colección» tiene decenas de opciones: va cerrada hasta que la abran (o la usen).
+  const [open, setOpen] = useState(facet.key !== "coleccion" || chosen.length > 0);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const values = q ? facet.values.filter((v) => v.value.toLowerCase().includes(q)) : facet.values;
   const visible = expanded || q ? values : values.slice(0, SHOW_LIMIT);
   return (
     <fieldset>
-      <legend className="text-sm font-semibold text-brand-ink mb-2">{facet.label}</legend>
-      {facet.values.length > 12 && (
+      <legend className="mb-2 w-full">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between text-sm font-semibold text-brand-ink">
+          <span>{facet.label}</span>
+          <span aria-hidden="true" className="text-xs text-brand-ink-soft">{open ? "−" : "+"}</span>
+        </button>
+      </legend>
+      {open && facet.values.length > 12 && (
         <input
           type="search"
           value={query}
@@ -54,7 +61,7 @@ function FacetGroup({
           className="mb-2 w-full rounded-md border border-brand-line bg-brand-surface px-2.5 py-1.5 text-xs text-brand-ink placeholder:text-brand-ink-soft focus:outline-none focus:ring-1 focus:ring-brand-accent"
         />
       )}
-      <ul className="space-y-1.5">
+      <ul className={`space-y-1.5 ${open ? "" : "hidden"}`}>
         {visible.map((v) => (
           <li key={v.value}>
             <label className="flex items-start gap-2 text-sm text-brand-ink cursor-pointer">
@@ -72,7 +79,7 @@ function FacetGroup({
         ))}
         {visible.length === 0 && <li className="text-xs text-brand-ink-soft">Nada coincide.</li>}
       </ul>
-      {!q && values.length > SHOW_LIMIT && (
+      {open && !q && values.length > SHOW_LIMIT && (
         <button type="button" onClick={() => setExpanded((e) => !e)} className="mt-1.5 text-xs font-medium text-brand-accent hover:underline">
           {expanded ? "Ver menos" : `Ver ${values.length - SHOW_LIMIT} más`}
         </button>
