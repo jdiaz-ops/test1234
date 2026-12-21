@@ -28,6 +28,8 @@ export async function createPausedTestCampaign(options: { accountId: string; tok
     objective: "OUTCOME_SALES",
     status: "PAUSED",
     special_ad_categories: "[]",
+    // Meta lo exige cuando el presupuesto va en los conjuntos y no en la campaña.
+    is_adset_budget_sharing_enabled: "false",
   });
   return { id: created.id ?? "", created: true };
 }

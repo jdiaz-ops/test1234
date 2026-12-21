@@ -17,6 +17,7 @@ describe("campaña de prueba de Meta", () => {
     expect(first).toEqual({ id: "c1", created: true });
     expect(bodies[0].get("status")).toBe("PAUSED");
     expect(bodies[0].has("daily_budget")).toBe(false);
+    expect(bodies[0].get("is_adset_budget_sharing_enabled")).toBe("false");
     const second = await createPausedTestCampaign({ accountId: "act_9", token: "t", name: "Prueba", fetchImpl: fakeFetch });
     expect(second.created).toBe(false);
   });
