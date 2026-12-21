@@ -736,6 +736,8 @@ export const DATA_STEPS: DataStep[] = [
     independent: true,
     async run() {
       const { META_CATALOG_ID: catalogId, META_CATALOG_TOKEN: token, META_AD_ACCOUNT_ID: accountId, META_PIXEL_ID: pixelId } = process.env;
+      // Apagado (2026-12-21): Meta responde «(#10) la aplicación no tiene permiso» al crear públicos con esta app (falta acceso avanzado a la API de anuncios). El público se elige al crear la campaña de catálogo. Se enciende con META_CREATE_AUDIENCES=1.
+      if (process.env.META_CREATE_AUDIENCES !== "1") return "done";
       if (!catalogId || !token || !accountId || !pixelId) return "skip";
       const { missingSets } = await syncMetaAudiences({ catalogId, token, accountId, pixelId });
       // Sets que aún no existen (el paso 048 los crea): se reintenta en la próxima corrida.
