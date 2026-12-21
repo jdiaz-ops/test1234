@@ -244,6 +244,20 @@ export async function applyPalmeraWhatsapp(brandId: string) {
   }
 }
 
+/// 2026-12-21: la barra de abajo en el celular lleva el botón «Ver categorías»
+/// (al índice de colecciones) entre Inicio y Carrito.
+export async function applyPalmeraBarraMovil(brandId: string) {
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const items = parsed.mobileNav.items.map((item, i) => (i === 1 ? { ...item, enabled: true, label: "Ver categorías", url: "/coleccion" } : item));
+    const config = { ...parsed, mobileNav: { ...parsed.mobileNav, enabled: true, items } } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
+}
+
 /// 2026-12-19: rediseño de la portada (mockup «Portada La Palmera Viajera»,
 /// inspirado en Astral Ancestral). Las imágenes llegaron por GitHub (rama
 /// fotos-vir-canva, carpeta imagenes-home/) y se copian a Marcolini en WebP.

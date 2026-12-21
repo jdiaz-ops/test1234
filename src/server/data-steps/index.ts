@@ -4,7 +4,7 @@ import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from 
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -667,6 +667,17 @@ export const DATA_STEPS: DataStep[] = [
         const text = (p.description ?? "").replaceAll(" Una postal de cada diseño, por $30.000 en vez de $36.000.", " Una postal de cada diseño.");
         if (text !== p.description) await prisma.product.update({ where: { id: p.id }, data: { description: text } });
       }
+      return "done";
+    },
+  },
+  {
+    // Barra de abajo en el celular: botón «Ver categorías» entre Inicio y Carrito.
+    id: "lapalmeraviajera:044-barra-movil-categorias",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraBarraMovil(brandId);
       return "done";
     },
   },

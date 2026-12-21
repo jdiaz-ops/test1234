@@ -261,3 +261,20 @@ describe("menú: Temas ordenado", () => {
     expect(kids[3].children.map((n) => n.label)).toEqual(["Aves del Caribe"]);
   }, 60_000);
 });
+
+describe("Barra móvil con «Ver categorías»", () => {
+  it.skipIf(!hasDb)("enciende el botón del medio hacia /coleccion y no se repite", async () => {
+    const { applyPalmeraBarraMovil } = await import("@/server/services/store-presets/lapalmeraviajera-ajustes");
+    const { parseThemeConfig } = await import("@/lib/brand-theme");
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: LA_PALMERA_VIAJERA_SLUG } });
+    const user = await createBrandManually({ companyName: "La Palmera Viajera", storefrontSlug: LA_PALMERA_VIAJERA_SLUG });
+    const brandId = user.brandProfile!.id;
+    await applyLaPalmeraViajeraPreset(brandId);
+    await applyPalmeraBarraMovil(brandId);
+    await applyPalmeraBarraMovil(brandId);
+    const theme = await prisma.brandTheme.findUniqueOrThrow({ where: { brandId } });
+    const nav = parseThemeConfig(theme.draftConfig).mobileNav;
+    expect(nav.enabled).toBe(true);
+    expect(nav.items.map((i) => [i.enabled, i.label, i.url])).toEqual([[true, "Inicio", "/"], [true, "Ver categorías", "/coleccion"], [true, "Carrito", "/carrito"]]);
+  }, 90_000);
+});
