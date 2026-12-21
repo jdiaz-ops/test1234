@@ -6,7 +6,9 @@ describe("sets de Meta", () => {
     const plans = metaSetPlans();
     const may = plans.find((p) => p.name === "Mayoristas · Surtidos")!;
     expect(may.filter).toEqual({ custom_label_3: { eq: "Surtido" } });
-    for (const p of plans.filter((x) => x.name !== "Mayoristas · Surtidos")) expect(JSON.stringify(p.filter)).toContain('"custom_label_3":{"neq":"Surtido"}');
+    // Cada set lleva una sola condición, y ninguno del público pide «Surtido».
+    for (const p of plans) expect(Object.keys(p.filter)).toHaveLength(1);
+    for (const p of plans.filter((x) => x.name !== "Mayoristas · Surtidos")) expect(JSON.stringify(p.filter)).not.toContain("Surtido");
     expect(plans.map((p) => p.name)).toContain("Tema · Religiosas");
   });
 

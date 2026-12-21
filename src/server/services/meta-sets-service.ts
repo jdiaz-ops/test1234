@@ -9,10 +9,10 @@ type Filter = Record<string, unknown>;
 export type SetPlan = { name: string; filter: Filter };
 
 const eq = (label: number, value: string): Filter => ({ [`custom_label_${label}`]: { eq: value } });
-const noSurtido: Filter = { custom_label_3: { neq: "Surtido" } };
-
-/// Los sets del público nunca llevan surtidos (son de mayoristas).
-const publico = (name: string, filter: Filter): SetPlan => ({ name, filter: { and: [filter, noSurtido] } });
+/// Los surtidos mayoristas salen del catálogo con tema «Mayoristas» y sin destino
+/// (ver meta-catalog-service.ts), así que ningún set del público los trae y
+/// cada set lleva una sola condición.
+const publico = (name: string, filter: Filter): SetPlan => ({ name, filter });
 
 export const TEMAS_PARA_SETS = ["Religiosas", "Aves y animales", "Naturaleza", "Pueblos y puertas"];
 export const DESTINOS_PARA_SETS = ["Santa Marta", "Cartagena", "Bogotá", "Medellín", "Eje Cafetero"];
@@ -42,8 +42,12 @@ export async function syncMetaSets(options: { catalogId: string; token: string; 
       headers: init ? { ...auth, "Content-Type": "application/x-www-form-urlencoded" } : auth,
       body: init ? new URLSearchParams(init.body).toString() : undefined,
     });
-    const json = (await res.json().catch(() => ({}))) as { error?: { message?: string }; data?: { id: string; name: string; filter?: unknown }[] };
-    if (!res.ok || json.error) throw new Error(`Meta: ${json.error?.message ?? res.status}`);
+    const json = (await res.json().catch(() => ({}))) as { error?: { message?: string; code?: number; error_subcode?: number; error_user_msg?: string }; data?: { id: string; name: string; filter?: unknown }[] };
+    if (!res.ok || json.error) {
+      const e = json.error;
+      const what = init ? `POST ${path.split("?")[0].replace(/^\d+/, "…")} ${init.body.name ?? ""}`.trim() : `GET ${path.split("?")[0].replace(/^\d+/, "…")}`;
+      throw new Error(`Meta (${what}): ${e?.message ?? res.status} [código ${e?.code ?? "?"}/${e?.error_subcode ?? "-"}] ${e?.error_user_msg ?? ""}`.trim());
+    }
     return json;
   };
   const existing = new Map<string, { id: string; filter: string }>();

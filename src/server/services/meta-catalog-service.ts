@@ -56,7 +56,10 @@ export async function getMetaCatalog(storefrontSlug: string, options: { includeW
     const tema = text("Tema");
     const kind = parseLpv(p.externalId)?.kind ?? null;
     const tipo = kind === "serie" ? "Serie de 6" : kind === "surtido" ? "Surtido" : kind === "postal" ? "Postal" : text("Tipo");
-    const labels = [tema === "Aves" || tema === "Animales" ? "Aves y animales" : tema, text("Destino"), text("Estilo"), tipo, text("Colección")];
+    // Los surtidos (mayoristas) llevan tema «Mayoristas» y sin destino: así los sets del público nunca los traen.
+    const labels = kind === "surtido"
+      ? ["Mayoristas", null, text("Estilo"), tipo, text("Colección")]
+      : [tema === "Aves" || tema === "Animales" ? "Aves y animales" : tema, text("Destino"), text("Estilo"), tipo, text("Colección")];
     const productType = tema && text("Colección") ? `${tema} > ${text("Colección")}` : text("Tipo");
     const common = {
       labels,
