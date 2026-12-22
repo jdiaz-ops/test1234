@@ -811,7 +811,11 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
             {config.text && <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">{config.text}</p>}
           </div>
         )}
-        <div className={`grid grid-cols-2 gap-3 sm:gap-5 ${cards.length >= 4 ? "lg:grid-cols-4" : cards.length === 3 ? "lg:grid-cols-3" : ""}`}>
+        {/* Cinco o más recuadros: una fila que se desliza de lado (colecciones); con menos, una cuadrícula. */}
+        {(() => {
+          const row = cards.length >= 5;
+          return (
+        <div className={row ? "-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:gap-5 sm:px-0" : `grid grid-cols-2 gap-3 sm:gap-5 ${cards.length >= 4 ? "lg:grid-cols-4" : cards.length === 3 ? "lg:grid-cols-3" : ""}`}>
           {cards.map((card, i) => {
             const href = resolveLink(card.link, basePath);
             const body = (
@@ -827,15 +831,25 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
                 </div>
               </div>
             );
+            const cell = row ? "w-[44%] shrink-0 snap-start sm:w-[26%] lg:w-[15.5%]" : "";
             return href ? (
-              <Link key={i} href={href} className="block hover:opacity-90" aria-label={card.title}>
+              <Link key={i} href={href} className={`block hover:opacity-90 ${cell}`} aria-label={card.title}>
                 {body}
               </Link>
             ) : (
-              <div key={i}>{body}</div>
+              <div key={i} className={cell}>{body}</div>
             );
           })}
         </div>
+          );
+        })()}
+        {config.buttonText && config.buttonLink && resolveLink(config.buttonLink, basePath) && (
+          <p className="mt-4 text-center">
+            <Link href={resolveLink(config.buttonLink, basePath)!} className="text-sm font-semibold text-brand-accent hover:underline sm:text-base">
+              {config.buttonText}
+            </Link>
+          </p>
+        )}
       </section>
     );
   }

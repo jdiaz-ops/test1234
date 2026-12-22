@@ -692,6 +692,56 @@ export async function applyPalmeraEncuentraTuPostal(brandId: string): Promise<"d
   return "done";
 }
 
+/// 2026-12-22: textos nuevos de «Encuentra tu postal» → «¿Qué postal buscas hoy?», y debajo un banner
+/// «Colecciones para enamorarse»: una postal por colección, en una fila que se desliza. No se repite.
+const COLECCIONES_BANNER: { name: string; label: string; text: string }[] = [
+  { name: "Vírgenes de Colombia", label: "Vírgenes", text: "Seis advocaciones" },
+  { name: "Aves de Colombia", label: "Aves", text: "Del Caribe a la Sierra" },
+  { name: "Flores de Colombia", label: "Flores", text: "Orquídeas y más" },
+  { name: "Mar y aguas de Colombia", label: "Mar y aguas", text: "Arrecifes y cascadas" },
+  { name: "Santa Marta Clásica", label: "Santa Marta Clásica", text: "Seis rincones" },
+  { name: "Pueblos de Colombia", label: "Pueblos", text: "Calles y fachadas" },
+  { name: "Frutas, café y cacao", label: "Café y cacao", text: "Sabores de la tierra" },
+  { name: "Santuarios e iglesias", label: "Santuarios e iglesias", text: "Fe en cada rincón" },
+];
+export async function applyPalmeraColeccionesBanner(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const nameOf = (s: { config: unknown }) => (s.config as { name?: string } | null)?.name;
+  const encuentra = sections.find((x) => x.type === "CUSTOM_BLOCK" && ["Encuentra tu postal", "¿Qué postal buscas hoy?"].includes(nameOf(x) ?? ""));
+  if (!encuentra) return "later";
+  // Textos nuevos de los 4 recuadros.
+  const old = encuentra.config as { items?: { title?: string; text?: string }[] } & Record<string, unknown>;
+  const lines: Record<string, string> = {
+    Religiosas: "Vírgenes y santuarios que te acompañan",
+    Naturaleza: "Aves, flores y paisajes para mirar cada día",
+    Destinos: "El lugar que quieres recordar, o regalar",
+    "Todas las postales": "Más de mil, y seguro una es la tuya",
+  };
+  const items = (old.items ?? []).map((i) => (i.title && lines[i.title] ? { ...i, text: lines[i.title] } : i));
+  await prisma.storefrontSection.update({
+    where: { id: encuentra.id },
+    data: { config: { ...old, name: "¿Qué postal buscas hoy?", title: "¿Qué postal buscas hoy?", text: "Para ti, para enmarcar o para regalar", items } as Prisma.InputJsonValue },
+  });
+  // Banner de colecciones.
+  const cols = await prisma.brandCollection.findMany({ where: { brandId, name: { in: COLECCIONES_BANNER.map((c) => c.name) } }, select: { name: true, slug: true, imageUrl: true } });
+  const cards = COLECCIONES_BANNER.flatMap((c) => {
+    const f = cols.find((x) => x.name === c.name);
+    return f?.imageUrl ? [{ imageUrl: f.imageUrl, title: c.label, text: c.text, buttonText: "", link: `/coleccion/${f.slug}` }] : [];
+  });
+  if (cards.length < 4) return "later";
+  const exists = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Colecciones para enamorarse");
+  const blank = { name: "Colecciones para enamorarse", title: "Colecciones para enamorarse", text: "Cada una: 6 diseños en 5 estilos", buttonText: "Ver todas las colecciones →", buttonLink: "/coleccion", imageUrl: "", imagePosition: "left", columns: 3, align: "center", background: "", textColor: "", layout: "postcards", items: cards };
+  const row = exists
+    ? await prisma.storefrontSection.update({ where: { id: exists.id }, data: { enabled: true, config: blank as Prisma.InputJsonValue } })
+    : await prisma.storefrontSection.create({ data: { brandId, position: encuentra.position + 1, enabled: true, type: "CUSTOM_BLOCK", config: blank as Prisma.InputJsonValue } });
+  const all = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const rest = all.filter((x) => x.id !== row.id);
+  const at = rest.findIndex((x) => x.id === encuentra.id);
+  rest.splice(at + 1, 0, row);
+  for (const [position, sec] of rest.entries()) if (sec.position !== position) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { position } });
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
