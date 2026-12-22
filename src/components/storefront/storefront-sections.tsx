@@ -825,9 +825,10 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
         <div className="flex flex-col gap-2 sm:gap-3">
           {rows.map((row, ri) => (
             <div key={ri} className="overflow-hidden" style={{ WebkitMaskImage: mask, maskImage: mask }} aria-hidden="true">
-              <div className="lpv-track flex w-max items-center gap-3 pr-3 sm:gap-5 sm:pr-5" style={{ ["--t" as string]: ri === 0 ? "58s" : "70s", animationDirection: ri === 1 ? "reverse" : "normal" }}>
-                {[...row, ...row].map((pic, i) => {
-                  const look = looks[(i + ri * 2) % looks.length];
+              <div className="lpv-track flex w-max items-center gap-3 pr-3 sm:gap-5 sm:pr-5" style={{ ["--t" as string]: ri === 0 ? "170s" : "200s", animationDirection: ri === 1 ? "reverse" : "normal" }}>
+                {/* Seis vueltas de la fila (dos mitades iguales de tres): así la mitad ya es más ancha que cualquier pantalla y la cinta nunca se queda sin postales. */}
+                {Array.from({ length: 6 }, () => row).flat().map((pic, i) => {
+                  const look = looks[((i % row.length) + ri * 2) % looks.length];
                   return (
                     // eslint-disable-next-line @next/next/no-img-element -- cinta decorativa de fotos de postales
                     <img key={i} src={pic.imageUrl} alt="" loading="lazy" draggable={false} className={`${look.h} aspect-[2/3] w-auto shrink-0 rounded-[3px] object-cover shadow-lg`} style={{ transform: `rotate(${look.r}deg) translateY(${look.y}px)` }} />
