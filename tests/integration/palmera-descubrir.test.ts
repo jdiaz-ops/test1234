@@ -517,6 +517,14 @@ describe("ver todo y orden alfabético (2026-12-21)", () => {
     expect(t5[1].children.map((n) => n.label)).toEqual(["Ver toda la naturaleza", "Ver todas las aves y animales", "Aves", "Flores", "Mamíferos"]);
     expect(t5[2].children.map((n) => n.label)).toEqual(["Ver todo lo religioso", "Navidad", "Santuarios e iglesias", "Vírgenes"]);
     expect(t5[0].children[0].label).toBe("Ver todos los destinos");
+    // Naturaleza: plantas por un lado y «Aves y animales» como submenú.
+    const { organizeMenuV6 } = await import("@/server/services/store-presets/lapalmeraviajera-unir");
+    await organizeMenuV6(brandId);
+    await organizeMenuV6(brandId);
+    const t6 = await listStorefrontMenuTree(brandId);
+    const nat6 = t6.find((n) => n.label === "Naturaleza")!;
+    expect(nat6.children.map((n) => n.label)).toEqual(["Ver toda la naturaleza", "Aves y animales", "Flores"]);
+    expect(nat6.children[1].children.map((n) => n.label)).toEqual(["Ver todas las aves y animales", "Aves", "Mamíferos"]);
     const todo = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, name: "Todas las aves y animales" } });
     expect(todo.showInCategories).toBe(false);
   }, 120_000);

@@ -280,3 +280,32 @@ export async function applyPalmeraTodoSoloPostales(brandId: string): Promise<num
   if (drop.length > 0) await prisma.productBrandCollection.deleteMany({ where: { id: { in: drop } } });
   return drop.length;
 }
+
+/// Menú de «Naturaleza» (pedido del 2026-12-22): «Aves y animales» vuelve a ser un submenú dentro de
+/// «Naturaleza» (sin «Temas» ya caben los tres niveles), con «Ver todas las aves y animales» primero.
+/// Naturaleza: «Ver toda la naturaleza», y luego en orden alfabético: Árboles y palmas, Aves y animales ›,
+/// Flores, Frutas café y cacao, Mar y aguas. No se repite.
+export async function organizeMenuV6(brandId: string): Promise<void> {
+  const db = prisma.storefrontMenuItem;
+  const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, "es", { sensitivity: "base" });
+  const naturaleza = await db.findFirst({ where: { brandId, label: "Naturaleza", url: "#", parentId: null } });
+  if (!naturaleza) return;
+  const animalNames = ["Aves de Colombia", "Mamíferos de Colombia", "Mariposas de Colombia", "Reptiles y anfibios de Colombia", "Vida de agua dulce y mar de Colombia", "Todas las aves y animales"];
+  const animals = await prisma.brandCollection.findMany({ where: { brandId, name: { in: animalNames } }, select: { slug: true } });
+  const animalUrls = animals.map((a) => `/coleccion/${a.slug}`);
+  let group = await db.findFirst({ where: { brandId, label: "Aves y animales", url: "#", parentId: naturaleza.id } });
+  if (!group) group = await createStorefrontMenuItem(brandId, { label: "Aves y animales", url: "#", parentId: naturaleza.id });
+  const kids = await db.findMany({ where: { brandId, parentId: naturaleza.id } });
+  const moving = kids.filter((k) => animalUrls.includes(k.url));
+  for (const m of moving) await db.update({ where: { id: m.id }, data: { parentId: group.id } });
+
+  const inGroup = await db.findMany({ where: { brandId, parentId: group.id } });
+  const head = inGroup.filter((k) => /^Ver todas?\b/i.test(k.label));
+  const rest = inGroup.filter((k) => !head.includes(k)).sort(byLabel);
+  for (const [position, k] of [...head, ...rest].entries()) await db.update({ where: { id: k.id }, data: { position } });
+
+  const top = await db.findMany({ where: { brandId, parentId: naturaleza.id } });
+  const topHead = top.filter((k) => /^Ver toda\b/i.test(k.label));
+  const topRest = top.filter((k) => !topHead.includes(k)).sort(byLabel);
+  for (const [position, k] of [...topHead, ...topRest].entries()) await db.update({ where: { id: k.id }, data: { position } });
+}
