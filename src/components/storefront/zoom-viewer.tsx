@@ -179,7 +179,8 @@ export function ZoomViewer({
     <>
       <span ref={probe} hidden />
       {createPortal(
-    <div className="fixed inset-0 z-[100] flex flex-col bg-black/95" style={brandVars} role="dialog" aria-modal="true" aria-label={alt}>
+    <div className="fixed inset-0 z-[100] flex flex-col bg-black/95 lg:flex-row" style={brandVars} role="dialog" aria-modal="true" aria-label={alt}>
+      <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between px-4 py-3 text-white">
         <span className="text-sm tabular-nums">
           {index + 1} / {images.length}
@@ -219,10 +220,14 @@ export function ZoomViewer({
           </>
         )}
       </div>
-      {footer && <div className="px-4 pt-2">{footer}</div>}
-      <p className="px-4 pb-1 pt-2 text-center text-[11px] text-white/60">{zoomed ? "Arrastra para mover · toca dos veces para alejar" : "Pellizca o toca dos veces para acercar · desliza para ver más"}</p>
+      <p className="hidden px-4 pb-3 pt-2 text-center text-[11px] text-white/60 lg:block">{zoomed ? "Arrastra para mover · clic dos veces o rueda para alejar" : "Rueda del mouse o clic dos veces para acercar · flechas del teclado para cambiar de foto"}</p>
+      </div>
+      {/* Computador: la compra a la derecha, junto a la foto grande. Celular: abajo, como siempre. */}
+      <div className="flex flex-col lg:w-[400px] lg:shrink-0 lg:justify-center lg:gap-4 lg:overflow-y-auto lg:p-4 lg:pl-0">
+      {footer && <div className="px-4 pt-2 lg:rounded-xl lg:p-0 lg:[&>*]:rounded-xl lg:[&>*]:p-5">{footer}</div>}
+      <p className="px-4 pb-1 pt-2 text-center text-[11px] text-white/60 lg:hidden">{zoomed ? "Arrastra para mover · toca dos veces para alejar" : "Pellizca o toca dos veces para acercar · desliza para ver más"}</p>
       {images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-2 overflow-x-auto px-3 pb-4 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
           {images.map((url, i) => (
             <button
               key={url + i}
@@ -232,7 +237,7 @@ export function ZoomViewer({
                 onIndexChange(i);
               }}
               aria-label={`Ver la foto ${i + 1}`}
-              className={`h-12 w-12 shrink-0 overflow-hidden rounded-md border-2 ${i === index ? "border-white" : "border-white/20 opacity-70"}`}
+              className={`h-12 w-12 shrink-0 overflow-hidden lg:h-16 lg:w-16 rounded-md border-2 ${i === index ? "border-white" : "border-white/20 opacity-70"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del visor */}
               <img src={url} alt="" className="h-full w-full object-cover" draggable={false} />
@@ -240,6 +245,7 @@ export function ZoomViewer({
           ))}
         </div>
       )}
+      </div>
     </div>,
     document.body,
       )}
