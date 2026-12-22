@@ -804,6 +804,41 @@ export async function applyPalmeraColeccionesTextosB(brandId: string): Promise<"
   return "done";
 }
 
+/// 2026-12-22: más colecciones en la fila de «Una colección, una pared». Se agregan las que tengan portada
+/// y todavía no estén. No se repite.
+export async function applyPalmeraColeccionesMas(brandId: string): Promise<"done" | "later"> {
+  const sec = (await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } })).find((x) => ["Una colección, una pared", "Colecciones para enamorarse"].includes((x.config as { name?: string } | null)?.name ?? ""));
+  if (!sec) return "later";
+  const more: { names: string[]; label: string; text: string }[] = [
+    { names: ["Árboles y palmas de Colombia", "Árboles y palmas"], label: "Árboles y palmas", text: "Para un rincón con sombra" },
+    { names: ["Mariposas de Colombia"], label: "Mariposas", text: "Para que vuele el color" },
+    { names: ["Mamíferos de Colombia"], label: "Mamíferos", text: "Para el cuarto de los niños" },
+    { names: ["Navidad"], label: "Navidad", text: "Para colgar en diciembre" },
+    { names: ["Puertas y ventanas de Colombia", "Puertas y ventanas"], label: "Puertas y ventanas", text: "Para asomarte a otro lugar" },
+    { names: ["Cartagena I", "Cartagena"], label: "Cartagena", text: "Para volver a la ciudad amurallada" },
+    { names: ["Bogotá I", "Bogotá"], label: "Bogotá", text: "Para recordar la capital" },
+    { names: ["Medellín I", "Medellín"], label: "Medellín", text: "Para recordar la eterna primavera" },
+    { names: ["Eje Cafetero I", "Eje Cafetero"], label: "Eje Cafetero", text: "Para un paisaje de montaña" },
+    { names: ["Reptiles y anfibios de Colombia"], label: "Reptiles y anfibios", text: "Para los curiosos de la selva" },
+    { names: ["Objetos de devoción"], label: "Objetos de devoción", text: "Para tu altar" },
+  ];
+  const config = sec.config as { items?: { imageUrl?: string; link?: string }[] };
+  const items = [...(config.items ?? [])];
+  const cols = await prisma.brandCollection.findMany({ where: { brandId, name: { in: more.flatMap((m) => m.names) } }, select: { name: true, slug: true, imageUrl: true } });
+  let added = 0;
+  for (const m of more) {
+    const c = m.names.map((n) => cols.find((x) => x.name === n)).find((x) => x?.imageUrl);
+    if (!c?.imageUrl) continue;
+    const link = `/coleccion/${c.slug}`;
+    if (items.some((i) => i.link === link || i.imageUrl === c.imageUrl)) continue;
+    items.push({ imageUrl: c.imageUrl, title: m.label, text: m.text, buttonText: "", link } as (typeof items)[number]);
+    added++;
+  }
+  if (added === 0) return "done";
+  await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
