@@ -1,4 +1,5 @@
 import type { StoreHeaderMenuItem } from "@/components/storefront/store-header";
+import type { Trail } from "@/lib/collection-trail";
 
 /// La dirección de un enlace del menú de la tienda, vista desde la tienda de mayoristas. null = ahí no va
 /// (series de 6, la propia colección «Mayoristas», páginas de la tienda pública…).
@@ -29,4 +30,14 @@ export function wholesaleMenu(items: StoreHeaderMenuItem[]): StoreHeaderMenuItem
     ...walk(items),
     { id: "w-enteras", label: "Colecciones enteras", url: "/mayoristas/coleccion/colecciones-enteras" },
   ];
+}
+
+/// Las fichas «Explora por» / «Más de…» de una colección, con enlaces de la tienda de mayoristas.
+export function wholesaleTrail(trail: Trail | null): Trail | null {
+  if (!trail) return null;
+  const chips = trail.chips.flatMap((c) => {
+    const url = toWholesaleUrl(c.url);
+    return url && url !== "#" ? [{ label: c.label, url }] : [];
+  });
+  return chips.length > 0 ? { ...trail, chips } : null;
 }

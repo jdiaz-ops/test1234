@@ -34,7 +34,7 @@ export default async function WholesaleSearchPage({ params, searchParams }: { pa
     <div className="min-h-screen bg-brand-bg">
       <StoreHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} menuItems={wholesaleMenu(menu)} wholesale />
       {q.trim() && total > 0 ? (
-        <ArmaTuPedido paquetes={found.paquetes} surtidos={found.surtidos} heading={`Resultados para "${q}"`} intro={`${total} resultado${total === 1 ? "" : "s"} entre los paquetes de 6 y las colecciones enteras.`} />
+        <ArmaTuPedido basePath={basePath} paquetes={found.paquetes} surtidos={found.surtidos} heading={`Resultados para "${q}"`} intro={`${total} resultado${total === 1 ? "" : "s"} entre los paquetes de 6 y las colecciones enteras.`} />
       ) : (
         <div className="mx-auto max-w-xl space-y-4 px-4 py-16 text-center">
           <form action={`${basePath}/mayoristas/buscar`} method="GET" role="search" className="flex gap-2">

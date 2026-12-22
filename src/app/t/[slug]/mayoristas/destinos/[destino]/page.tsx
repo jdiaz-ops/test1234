@@ -38,7 +38,7 @@ export default async function WholesaleDestinationPage({ params }: { params: Pro
   return (
     <div className="min-h-screen bg-brand-bg">
       <StoreHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} menuItems={wholesaleMenu(menu)} wholesale />
-      <ArmaTuPedido paquetes={paquetes} surtidos={[]} heading={`Postales de ${page.name}`} intro="Paquetes de 6 postales del mismo diseño. Mezcla los que quieras: a más postales, menos pagas por cada una." />
+      <ArmaTuPedido basePath={basePath} paquetes={paquetes} surtidos={[]} heading={`Postales de ${page.name}`} intro="Paquetes de 6 postales del mismo diseño. Mezcla los que quieras: a más postales, menos pagas por cada una." />
       <EndSearchBand brandId={brand.id} basePath={basePath} searchPath={`${basePath}/mayoristas/buscar`} />
       <WholesaleOrderBar />
     </div>

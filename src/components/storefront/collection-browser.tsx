@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ProductCard, type CardProduct } from "@/components/storefront/product-card";
 import { COLOR_FAMILY_FACET, colorFamilySwatch } from "@/lib/color-families";
 import {
@@ -185,7 +185,7 @@ function FilterPanel({
 /// recargar. En computadora van en una columna a la izquierda; en celular,
 /// en un panel que abre el botón "Filtrar". Ver collection-filters.ts y
 /// conversación del 2026-10-18.
-export function CollectionBrowser({ products, basePath, categoryOrder, subcategoryOrder, subcategoryParents }: { products: CardProduct[]; basePath: string; /** Orden de las categorías del menú (primer filtro). */ categoryOrder?: string[]; /** Subcategorías: su orden y de qué categoría es cada una. */ subcategoryOrder?: string[]; subcategoryParents?: Record<string, string> }) {
+export function CollectionBrowser({ products, basePath, categoryOrder, subcategoryOrder, subcategoryParents, renderItem, countLabel = ["producto", "productos"] }: { products: CardProduct[]; basePath: string; /** Otra tarjeta en vez de la del producto (la tienda de mayoristas pide paquetes y colecciones). */ renderItem?: (product: CardProduct) => ReactNode; /** Cómo se llama lo que se cuenta («1 producto», «2 productos»). */ countLabel?: [string, string]; /** Orden de las categorías del menú (primer filtro). */ categoryOrder?: string[]; /** Subcategorías: su orden y de qué categoría es cada una. */ subcategoryOrder?: string[]; subcategoryParents?: Record<string, string> }) {
   const [state, setState] = useState<FilterState>(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
   const built = useMemo(() => buildFacets(products, { categoryOrder, subcategoryOrder, subcategoryParents }), [products, categoryOrder, subcategoryOrder, subcategoryParents]);
@@ -223,9 +223,7 @@ export function CollectionBrowser({ products, basePath, categoryOrder, subcatego
 
   const grid = (
     <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${hasFilters ? "sm:grid-cols-3 xl:grid-cols-4" : "sm:grid-cols-4"}`}>
-      {shown.map((product) => (
-        <ProductCard key={product.id} product={product} basePath={basePath} />
-      ))}
+      {shown.map((product) => (renderItem ? <div key={product.id}>{renderItem(product)}</div> : <ProductCard key={product.id} product={product} basePath={basePath} />))}
     </div>
   );
 
@@ -253,7 +251,7 @@ export function CollectionBrowser({ products, basePath, categoryOrder, subcatego
               Filtrar{active > 0 ? ` (${active})` : ""}
             </button>
             <p className="text-sm text-brand-ink-soft tabular-nums">
-              {shown.length} {shown.length === 1 ? "producto" : "productos"}
+              {shown.length} {shown.length === 1 ? countLabel[0] : countLabel[1]}
             </p>
           </div>
           <label className="flex items-center gap-2 text-sm text-brand-ink-soft">
@@ -342,7 +340,7 @@ export function CollectionBrowser({ products, basePath, categoryOrder, subcatego
             onClick={() => setOpen(false)}
             className="ml-auto rounded-full bg-brand-button text-brand-button-text px-5 py-2 text-sm font-semibold"
           >
-            Ver {shown.length} {shown.length === 1 ? "producto" : "productos"}
+            Ver {shown.length} {shown.length === 1 ? countLabel[0] : countLabel[1]}
           </button>
         </div>
       </div>
