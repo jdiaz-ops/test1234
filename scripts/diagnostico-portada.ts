@@ -13,7 +13,6 @@ import { gzipSync } from "node:zlib";
 import { parseShopifyStorefront } from "@/lib/shopify-theme";
 import { readShopifyStorefront } from "@/server/services/shopify-store-reader";
 import { dibujoArriba, quitarTituloSurtido } from "@/lib/retoque-titulo";
-import sharp from "sharp";
 
 const MARKERS: Record<string, RegExp> = {
   main: /<main\b/gi,
@@ -282,49 +281,45 @@ async function main() {
     return;
   }
   if (process.argv[3] === "galerias") {
-    // Modo "galerias": en la página de «Colecciones enteras» saca cada colección (id y nombre), pide sus fotos a la
-    // tienda y mide cada una: las postales sueltas son verticales 2:3. Dice cuántas fotos tiene cada colección y
-    // cuántas son de una postal sola (deberían ser 6), para ver cuáles están completas y cuáles faltan.
-    const res0 = await fetchWithWww(url);
-    const html = await res0.text();
-    const origin = new URL(res0.url).origin;
+    // Modo "galerias": ¿cada colección entera (surtido) trae en su galería la foto de cada una de sus 6 postales?
+    // Lee de la tienda las colecciones enteras (página de «Colecciones enteras») y las postales sueltas (página de
+    // «Todas las postales» de mayoristas), junta cada colección con sus postales (misma «Colección» y mismo «Estilo»),
+    // pide la galería de la colección y mira cuáles de las 6 fotos de postal están. Imprime completas y faltantes.
+    const base = new URL(url).origin;
     const slug = process.env.PATRON || "lapalmeraviajera";
-    const found = new Map<string, string>();
-    for (const m of html.matchAll(/id\\":\\"(cm[a-z0-9]+)\\",\\"name\\":\\"([^\\]+)\\",\\"slug\\"/g)) found.set(m[1], m[2]);
-    console.log(`Colecciones en la página: ${found.size}`);
-    const rows: { name: string; total: number; postales: number; other: string }[] = [];
-    const entries = [...found.entries()];
+    const unesc = (t: string) => t.replace(/\\"/g, '"').replace(/\\u0026/g, "&");
+    const page = async (path: string) => unesc(await (await fetchWithWww(`${base}${path}`)).text());
+    const attrsOf = (raw: string) => Object.fromEntries(Array.from(raw.matchAll(/"([^"]+)":"([^"]*)"/g), (m) => [m[1], m[2]]));
+    const fileOf = (u: string) => u.split("/").pop()?.split("?")[0] ?? u;
+    const enteras = await page("/mayoristas/coleccion/colecciones-enteras");
+    const todas = await page("/mayoristas/coleccion/todas");
+    const surtidos = Array.from(enteras.matchAll(/"id":"(cm[a-z0-9]+)","name":"([^"]+)","slug":"[^"]*"[^{}]*?"attributes":\{([^{}]*)\}/g), (m) => ({ id: m[1], name: m[2], attrs: attrsOf(m[3]) }));
+    const unicos = new Map(surtidos.map((x) => [x.id, x]));
+    const postales = Array.from(todas.matchAll(/"id":"(cm[a-z0-9]+)","slug":"[^"]*","name":"([^"]+)","imageUrl":"([^"]*)","images":\[[^\]]*\],"stock":[^,]*,"attributes":\{([^{}]*)\}/g), (m) => ({ id: m[1], name: m[2], img: m[3], attrs: attrsOf(m[4]) }));
+    console.log(`Colecciones enteras: ${unicos.size} · postales sueltas leídas: ${postales.length}`);
+    const resumen = { ok: 0, falta: 0, sinPostales: 0 };
+    const out: string[] = [];
+    const lista = [...unicos.values()];
     let next = 0;
     async function worker() {
-      while (next < entries.length) {
-        const [id, name] = entries[next++];
-        try {
-          const r = await fetch(`${origin}/api/tienda/${slug}/fotos?id=${id}`);
-          const { images = [] } = (await r.json()) as { images?: string[] };
-          let postales = 0;
-          const other: string[] = [];
-          for (const u of images) {
-            try {
-              const b = Buffer.from(await (await fetch(u)).arrayBuffer());
-              const meta = await sharp(b).metadata();
-              const ar = (meta.width ?? 1) / (meta.height ?? 1);
-              if (ar > 0.62 && ar < 0.71) postales++;
-              else other.push(ar.toFixed(2));
-            } catch {
-              other.push("?");
-            }
-          }
-          rows.push({ name, total: images.length, postales, other: other.join(" ") });
-        } catch (e) {
-          rows.push({ name, total: -1, postales: 0, other: String(e).slice(0, 40) });
-        }
+      while (next < lista.length) {
+        const sx = lista[next++];
+        const col = sx.attrs["Colección"];
+        const est = sx.attrs["Estilo"];
+        const suyas = postales.filter((p) => col && p.attrs["Colección"] === col && p.attrs["Estilo"] === est);
+        const r = await fetch(`${base}/api/tienda/${slug}/fotos?id=${sx.id}`);
+        const { images = [] } = (await r.json()) as { images?: string[] };
+        const archivos = new Set(images.map(fileOf));
+        const faltan = suyas.filter((p) => !archivos.has(fileOf(p.img)));
+        if (suyas.length === 0) { resumen.sinPostales++; out.push(`SIN POSTALES | ${images.length} fotos | ${sx.name} | (no encontré sus postales: Colección=${col ?? "?"})`); continue; }
+        if (faltan.length === 0 && suyas.length >= 6) { resumen.ok++; out.push(`OK | ${suyas.length}/${suyas.length} | ${images.length} fotos | ${sx.name}`); }
+        else { resumen.falta++; out.push(`FALTA | ${suyas.length - faltan.length}/${suyas.length} postales en la galería | ${images.length} fotos | ${sx.name} | faltan: ${faltan.map((p) => p.name.replace(/^Postal /, "")).join("; ")}`); }
       }
     }
     await Promise.all(Array.from({ length: 6 }, () => worker()));
-    rows.sort((a, b) => a.postales - b.postales || a.name.localeCompare(b.name));
-    for (const r of rows) console.log(`${r.postales >= 6 ? "OK " : "FALTA"} | ${r.postales}/6 postales | ${r.total} fotos | ${r.name} | otras: ${r.other}`);
-    const ok = rows.filter((r) => r.postales >= 6).length;
-    console.log(`RESUMEN: ${ok} completas, ${rows.length - ok} incompletas, de ${rows.length}`);
+    out.sort();
+    for (const l of out) console.log(l);
+    console.log(`RESUMEN: ${resumen.ok} completas · ${resumen.falta} con fotos faltantes · ${resumen.sinPostales} sin poder cruzar, de ${lista.length}`);
     console.log("---- fin ----");
     return;
   }
