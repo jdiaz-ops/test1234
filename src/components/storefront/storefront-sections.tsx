@@ -762,7 +762,8 @@ function ValueIcon({ name }: { name: string }) {
 
 /// Bloque personalizado (ver CUSTOM_BLOCK en storefront-sections.ts): con
 /// colores propios, el texto toma el color del bloque en vez del del tema.
-export function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; basePath: string }) {
+export function CustomBlockSection({ config, basePath, searchPath }: { config: CustomBlockConfig; basePath: string; /** Dónde busca el buscador de esta sección (por defecto, la tienda: /buscar). */ searchPath?: string }) {
+  const searchUrl = searchPath ?? `${basePath}/buscar`;
   // Con «pool», cada visita sortea `sample` recuadros de la reserva (postales distintas cada vez).
   const source = config.pool && config.pool.length > 0 ? shuffled(config.pool).slice(0, config.sample ?? 12) : (config.items ?? []);
   const items: CustomBlockItem[] = source.filter((i) => i.imageUrl || i.title || i.text);
@@ -852,7 +853,7 @@ export function CustomBlockSection({ config, basePath }: { config: CustomBlockCo
         <div className="mx-auto max-w-2xl text-center">
           {config.title && <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">{config.title}</h2>}
           {config.text && <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">{config.text}</p>}
-          <form action={`${basePath}/buscar`} method="GET" role="search" className="mx-auto mt-5 flex max-w-xl items-center gap-2 rounded-full border border-brand-line bg-brand-surface py-1.5 pl-4 pr-1.5">
+          <form action={searchUrl} method="GET" role="search" className="mx-auto mt-5 flex max-w-xl items-center gap-2 rounded-full border border-brand-line bg-brand-surface py-1.5 pl-4 pr-1.5">
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-brand-ink-soft" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="6.5" />
               <path d="M16 16l4.5 4.5" />
@@ -864,7 +865,7 @@ export function CustomBlockSection({ config, basePath }: { config: CustomBlockCo
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <span className="w-full text-xs text-brand-ink-soft">Algunas ideas</span>
               {ideas.map((idea, i) => (
-                <Link key={i} href={`${basePath}/buscar?q=${encodeURIComponent(idea.title)}`} className="rounded-full border border-brand-line bg-brand-surface px-3 py-1 text-sm text-brand-ink hover:bg-brand-accent-soft">
+                <Link key={i} href={`${searchUrl}?q=${encodeURIComponent(idea.title)}`} className="rounded-full border border-brand-line bg-brand-surface px-3 py-1 text-sm text-brand-ink hover:bg-brand-accent-soft">
                   {idea.title}
                 </Link>
               ))}

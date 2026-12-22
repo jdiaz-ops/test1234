@@ -15,7 +15,7 @@ import { shuffled } from "@/lib/shuffle";
 import { StoreHeader } from "@/components/storefront/store-header";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { wholesaleMenu } from "@/lib/wholesale-menu";
-import { getWholesaleCatalog, getWholesaleThemeTiles, getWholesaleValuesBlock } from "@/server/services/wholesale-catalog-service";
+import { getWholesaleCatalog, getWholesaleThemeTiles, getWholesaleValuesBlock, getWholesaleSearchBlock } from "@/server/services/wholesale-catalog-service";
 import { WholesaleRow } from "@/components/storefront/wholesale-row";
 import { WholesaleSearchBand } from "@/components/storefront/wholesale-search-band";
 import { copFormat } from "@/lib/pack-pricing";
@@ -38,12 +38,13 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
   const brand = await getStorefrontBrand(slug);
   if (!brand) notFound();
   const theme = await getStorefrontTheme(brand.id);
-  const [basePath, menu, catalog, themeTiles, values] = await Promise.all([
+  const [basePath, menu, catalog, themeTiles, values, searchBlock] = await Promise.all([
     getStoreBasePath(slug),
     listStorefrontMenuForShoppers(brand.id),
     getWholesaleCatalog(brand.id, theme.productListing.showSoldOut),
     getWholesaleThemeTiles(brand.id),
     getWholesaleValuesBlock(brand.id),
+    getWholesaleSearchBlock(brand.id),
   ]);
   const { paquetes, surtidos } = catalog;
   const montaje = (await prisma.storefrontSection.findMany({ where: { brandId: brand.id, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Montaje de postales");
@@ -70,7 +71,11 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
         href={`${basePath}/mayoristas/coleccion/todas`}
         endLabel="Ver todas las postales →"
       />
-      <WholesaleSearchBand basePath={basePath} />
+      {searchBlock ? (
+        <CustomBlockSection config={searchBlock as unknown as CustomBlockConfig} basePath={basePath} searchPath={`${basePath}/mayoristas/buscar`} />
+      ) : (
+        <WholesaleSearchBand basePath={basePath} />
+      )}
       <WholesaleOutro instagramHandle={brand.instagramHandle} />
       <WholesaleOrderBar />
     </div>
