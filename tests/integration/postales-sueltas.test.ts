@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { createManualProduct } from "@/server/services/brand-store-product-service";
-import { applyPalmeraMenuColeccionesEnteras, applyPalmeraPostalesSueltas } from "@/server/services/store-presets/lapalmeraviajera-postales";
+import { applyPalmeraMenuColeccionesEnteras, applyPalmeraPostalesSueltas, applyPalmeraSurtidosSantaMarta } from "@/server/services/store-presets/lapalmeraviajera-postales";
 import { hasDb } from "./helpers";
 
 describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
@@ -47,5 +47,18 @@ describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
     expect(await applyPalmeraMenuColeccionesEnteras(brandId)).toBe("done");
     expect(await applyPalmeraMenuColeccionesEnteras(brandId)).toBe("done");
     expect(await prisma.storefrontMenuItem.findUniqueOrThrow({ where: { id: item.id } })).toMatchObject({ label: "Colecciones enteras", url: "/coleccion/series-de-6" });
+  });
+
+  it("los surtidos de Santa Marta Clásica se etiquetan con el lugar, una sola vez", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: "surtidos-sm-test" } });
+    const user = await createBrandManually({ companyName: "Surtidos SM Test", storefrontSlug: "surtidos-sm-test" });
+    const brandId = user.brandProfile!.id;
+    for (const style of ["Óleo", "Serigrafía"]) {
+      await createManualProduct(brandId, { name: `Santa Marta Clásica · ${style}`, slug: `surtido-sm-${style}`.replace("í", "i").replace("Ó", "O").toLowerCase(), price: 90000, stock: 5, status: "ACTIVE", images: ["https://pub-x.r2.dev/sm.webp"], externalId: `lpv-${style === "Óleo" ? "A" : "B"}-PACK`, attributes: { Tipo: "Mayoristas", Estilo: style } });
+    }
+    await createManualProduct(brandId, { name: "Aves · Óleo", slug: "surtido-aves-oleo", price: 90000, stock: 5, status: "ACTIVE", images: ["https://pub-x.r2.dev/a.webp"], externalId: "lpv-AVE-PACK", attributes: { Tipo: "Mayoristas" } });
+    expect(await applyPalmeraSurtidosSantaMarta(brandId)).toBe(2);
+    expect(await applyPalmeraSurtidosSantaMarta(brandId)).toBe(0);
+    expect(await prisma.productDestination.count({ where: { brandId, slug: "santa-marta" } })).toBe(2);
   });
 });

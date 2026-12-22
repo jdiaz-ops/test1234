@@ -1,6 +1,6 @@
 import { retireFromCatalog, RETIRED_COLLECTION_PREFIXES } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { prisma } from "@/lib/prisma";
-import { applyPalmeraMenuColeccionesEnteras, applyPalmeraPostalesSueltas } from "@/server/services/store-presets/lapalmeraviajera-postales";
+import { applyPalmeraMenuColeccionesEnteras, applyPalmeraPostalesSueltas, applyPalmeraSurtidosSantaMarta } from "@/server/services/store-presets/lapalmeraviajera-postales";
 import { applyPalmeraRetoqueSurtidos, RETOQUE_PILOTO_SLUGS } from "@/server/services/store-presets/lapalmeraviajera-retoque";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
 import { applyPalmeraTodoSoloPostales, groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5, organizeMenuV6, applyPalmeraAvesSinSubmenu } from "@/server/services/store-presets/lapalmeraviajera-unir";
@@ -1179,6 +1179,17 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       return applyPalmeraMenuColeccionesEnteras(brandId);
+    },
+  },
+  {
+    // Las colecciones enteras de «Santa Marta Clásica» no tenían categoría: se etiquetan con el lugar «Santa Marta».
+    id: "lapalmeraviajera:091-surtidos-santa-marta-destino",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraSurtidosSantaMarta(brandId);
+      return "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

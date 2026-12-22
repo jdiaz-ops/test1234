@@ -80,3 +80,21 @@ export async function applyPalmeraMenuColeccionesEnteras(brandId: string): Promi
   for (const item of items) if (item.label !== "Colecciones enteras") await prisma.storefrontMenuItem.update({ where: { id: item.id }, data: { label: "Colecciones enteras" } });
   return "done";
 }
+
+/// 2026-12-22: las colecciones enteras de «Santa Marta Clásica» no tenían categoría (sus postales no traen el dato
+/// «Colección» ni están en una colección del menú). Se les pone la etiqueta de lugar «Santa Marta»: así caen en
+/// Destinos → Santa Marta. Devuelve cuántas etiquetó. Se puede repetir.
+export async function applyPalmeraSurtidosSantaMarta(brandId: string): Promise<number> {
+  const surtidos = await prisma.product.findMany({
+    where: { brandId, name: { startsWith: "Santa Marta Clásica" }, externalId: { endsWith: "-PACK" } },
+    select: { id: true },
+  });
+  let tagged = 0;
+  for (const s of surtidos) {
+    const exists = await prisma.productDestination.findUnique({ where: { productId_slug: { productId: s.id, slug: "santa-marta" } }, select: { id: true } });
+    if (exists) continue;
+    await prisma.productDestination.create({ data: { brandId, productId: s.id, slug: "santa-marta", name: "Santa Marta", kind: "ciudad" } });
+    tagged++;
+  }
+  return tagged;
+}
