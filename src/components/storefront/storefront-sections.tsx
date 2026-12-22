@@ -844,8 +844,10 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
           {row && config.buttonText && config.buttonLink && resolveLink(config.buttonLink, basePath) && (
             <Link href={resolveLink(config.buttonLink, basePath)!} className="w-[44%] shrink-0 snap-start sm:w-[26%] lg:w-[15.5%]" aria-label={config.buttonText}>
               <div className="flex flex-col items-center gap-3 text-center">
-                <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-brand-accent/40 bg-brand-accent-soft px-3 sm:aspect-auto sm:py-[4.2rem]">
-                  <span className="font-display text-base font-semibold leading-snug text-brand-ink sm:text-lg">{config.buttonText}</span>
+                {/* Misma altura que las tarjetas de colección: el marco guarda el sitio de una postal. */}
+                <div className="relative flex w-full justify-center rounded-xl border border-brand-accent/40 bg-brand-accent-soft py-5 sm:py-7">
+                  <div className="aspect-[2/3] w-[46%]" aria-hidden="true" />
+                  <span className="absolute inset-0 flex items-center justify-center px-3 text-center font-display text-base font-semibold leading-snug text-brand-ink sm:text-lg">{config.buttonText}</span>
                 </div>
               </div>
             </Link>
