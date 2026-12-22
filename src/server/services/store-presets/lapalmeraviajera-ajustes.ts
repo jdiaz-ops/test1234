@@ -930,6 +930,19 @@ export async function applyPalmeraFranjas(brandId: string): Promise<"done" | "la
   return changed > 0 || sections.length > 0 ? "done" : "later";
 }
 
+/// 2026-12-22: pie de página con el logo, el nombre, una frase y tres columnas de enlaces. No se repite.
+export async function applyPalmeraPieDePagina(brandId: string): Promise<"done" | "later"> {
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return "later";
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    const config = { ...parsed, footer: { ...parsed.footer, layout: "brand", tagline: "Postales de Colombia, encontradas en el camino." } } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+  }
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.

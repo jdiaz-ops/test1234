@@ -1,6 +1,8 @@
 import Link from "@/components/storefront/store-link";
 import type { ThemeConfig } from "@/lib/brand-theme";
 import { resolveColorRef } from "@/lib/brand-theme";
+import { splitBrandName } from "@/lib/brand-wordmark";
+import { storefrontLogoSrc } from "@/lib/logo-src";
 
 type MenuItem = { id: string; label: string; url: string };
 
@@ -21,6 +23,9 @@ export function StoreFooter({
   menuItems,
   pages = [],
   basePath,
+  brandSlug = "",
+  brandName = "",
+  logoUrl = null,
 }: {
   config: ThemeConfig["footer"];
   colors: ThemeConfig["colors"];
@@ -33,6 +38,9 @@ export function StoreFooter({
   /// segunda columna; si no hay, esa columna repite el menú como antes.
   pages?: { title: string; slug: string }[];
   basePath: string;
+  brandSlug?: string;
+  brandName?: string;
+  logoUrl?: string | null;
 }) {
   const bg = config.useCustomColors ? resolveColorRef(colors, config.bgColorRef) : "var(--brand-ink)";
   const text = config.useCustomColors ? resolveColorRef(colors, config.textColorRef) : "var(--brand-bg)";
@@ -47,6 +55,80 @@ export function StoreFooter({
     (config.menuSecondary.show && (hasPages || menuItems.length > 0)) ||
     hasContact ||
     hasSocial;
+
+  if (config.layout === "brand") {
+    const name = splitBrandName(brandName);
+    const col = (title: string, links: { label: string; href: string }[]) => (
+      <div>
+        <p className="mb-2 font-display text-base font-semibold">{title}</p>
+        <ul className="space-y-1.5">
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link href={`${basePath}${l.href}`} className="opacity-85 hover:opacity-100">{l.label}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+    return (
+      <footer style={{ background: bg, color: text }} className="mt-0">
+        <div className="mx-auto max-w-[1600px] px-5 pb-5 pt-9 sm:px-8 sm:pt-12">
+          <div className="grid gap-8 sm:grid-cols-[1.2fr_2fr] sm:gap-12">
+            <div>
+              <div className="flex items-center gap-3">
+                {logoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- logo subido por la marca
+                  <img src={storefrontLogoSrc(brandSlug, logoUrl) ?? logoUrl} alt="" className="h-14 w-auto object-contain" />
+                )}
+                <span className="flex flex-col leading-none">
+                  <span className="font-display text-xl font-semibold tracking-wide sm:text-2xl">{name.top}</span>
+                  {name.bottom && <span className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.34em] opacity-80 sm:text-xs">{name.bottom}</span>}
+                </span>
+              </div>
+              {config.tagline && <p className="mt-3 max-w-xs text-sm opacity-80">{config.tagline}</p>}
+            </div>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-6 text-sm sm:grid-cols-3">
+              {col("Explora", [
+                { label: "Todas las postales", href: "/coleccion/todas-las-postales" },
+                { label: "Colecciones", href: "/coleccion" },
+                { label: "Destinos", href: "/destinos" },
+              ])}
+              {col("Tienda", [
+                { label: "Series de 6 postales", href: "/coleccion/series-de-6" },
+                { label: "Mayoristas", href: "/coleccion/mayoristas" },
+              ])}
+              <div>
+                <p className="mb-2 font-display text-base font-semibold">Ayuda</p>
+                <ul className="space-y-1.5">
+                  {pages.map((page) => (
+                    <li key={page.slug}>
+                      <Link href={`${basePath}/pagina/${page.slug}`} className="opacity-85 hover:opacity-100">{page.title}</Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link href={`${basePath}/politica-de-privacidad`} className="opacity-85 hover:opacity-100">Privacidad</Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm" style={{ borderColor: "color-mix(in srgb, currentColor 18%, transparent)" }}>
+            {instagramHandle && (
+              <a href={`https://instagram.com/${instagramHandle.replace(/^@/, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 hover:opacity-100" style={{ borderColor: "color-mix(in srgb, currentColor 40%, transparent)" }}>
+                <svg viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current" strokeWidth={1.8} aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.2" cy="6.8" r=".6" />
+                </svg>
+                Instagram
+              </a>
+            )}
+            <span className="text-xs opacity-70">Envíos a todo el país</span>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   if (!hasAnything) return null;
 

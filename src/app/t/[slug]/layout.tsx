@@ -159,6 +159,9 @@ export default async function StorefrontLayout({
                 menuItems={menuItems}
                 pages={pages}
                 basePath={basePath}
+                brandSlug={slug}
+                brandName={brand.companyName}
+                logoUrl={brand.logoUrl}
               />
             </HideInCheckout>
             <PromoPopup config={theme.popup} brandSlug={slug} />

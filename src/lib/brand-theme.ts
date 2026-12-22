@@ -251,6 +251,10 @@ const announcementBarSchema = withDefaults({
 // ----------------------------------------------------------------------------
 
 const footerSchema = withDefaults({
+  /// «classic»: las columnas de siempre. «brand»: el logo con el nombre, una frase y tres columnas
+  /// de enlaces (Explora, Tienda, Ayuda), con Instagram abajo (pedido del 2026-12-22, La Palmera Viajera).
+  layout: z.enum(["classic", "brand"]).default("classic"),
+  tagline: z.string().max(120).default(""),
   useCustomColors: z.boolean().default(false),
   bgColorRef: z.enum(["principal", "secundario", "acento", "fondo", "texto"]).default("texto"),
   textColorRef: z.enum(["principal", "secundario", "acento", "fondo", "texto"]).default("fondo"),
