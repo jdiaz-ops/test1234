@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toWholesaleUrl, wholesaleMenu } from "@/lib/wholesale-menu";
+import { toWholesaleUrl, wholesaleMenu, wholesaleMobileNavUrl } from "@/lib/wholesale-menu";
 import { searchWholesale, paquetesDe, type WholesaleCatalog } from "@/server/services/wholesale-catalog-service";
 
 describe("menú de mayoristas", () => {
@@ -19,6 +19,16 @@ describe("menú de mayoristas", () => {
     ]);
     expect(menu.map((m) => m.label)).toEqual(["Naturaleza", "Colecciones enteras"]);
     expect(menu[0].children?.map((c) => c.url)).toEqual(["/mayoristas/coleccion/aves"]);
+  });
+});
+
+describe("barra de abajo del celular en mayoristas", () => {
+  it("lleva Inicio y Explorar a mayoristas y deja el carrito", () => {
+    expect(wholesaleMobileNavUrl("/")).toBe("/mayoristas");
+    expect(wholesaleMobileNavUrl("/coleccion")).toBe("/mayoristas/coleccion/todas");
+    expect(wholesaleMobileNavUrl("/coleccion/todas-las-postales")).toBe("/mayoristas/coleccion/todas");
+    expect(wholesaleMobileNavUrl("/coleccion/flores")).toBe("/mayoristas/coleccion/flores");
+    expect(wholesaleMobileNavUrl("/carrito")).toBe("/carrito");
   });
 });
 

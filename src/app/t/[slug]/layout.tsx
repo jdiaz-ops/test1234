@@ -3,6 +3,7 @@ import { AdPixels } from "@/components/storefront/ad-pixels";
 import { AnnouncementBar } from "@/components/storefront/announcement-bar";
 import { StoreFooter } from "@/components/storefront/store-footer";
 import { HideInWholesale, ShowInWholesale } from "@/components/storefront/wholesale-zone";
+import { wholesaleMobileNavUrl } from "@/lib/wholesale-menu";
 import { WholesaleFooter } from "@/components/storefront/wholesale-footer";
 import { HideInCheckout } from "@/components/storefront/hide-in-checkout";
 import { PromoPopup } from "@/components/storefront/promo-popup";
@@ -183,6 +184,9 @@ export default async function StorefrontLayout({
             <HideInWholesale>
               <MobileBottomNav config={theme.mobileNav} basePath={basePath} />
             </HideInWholesale>
+            <ShowInWholesale>
+              <MobileBottomNav config={{ ...theme.mobileNav, items: theme.mobileNav.items.map((i) => ({ ...i, url: wholesaleMobileNavUrl(i.url) })) }} basePath={basePath} />
+            </ShowInWholesale>
             <PoweredByBadge />
             <CartDrawer brandSlug={slug} basePath={basePath} />
           </div>

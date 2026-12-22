@@ -41,3 +41,14 @@ export function wholesaleTrail(trail: Trail | null): Trail | null {
   });
   return chips.length > 0 ? { ...trail, chips } : null;
 }
+
+/// La barra de abajo del celular (Inicio · Explorar · Carrito) para la tienda de mayoristas: los mismos botones de la
+/// tienda, con enlaces de mayoristas (Inicio → la portada de mayoristas, Explorar → todas las postales de mayoristas).
+/// El carrito sigue abriendo el panel del carrito. Lo que no tiene equivalente se deja como está.
+export function wholesaleMobileNavUrl(url: string): string {
+  const clean = url.trim();
+  if (clean === "" || clean === "/") return "/mayoristas";
+  if (clean === "/carrito") return clean;
+  if (/^\/coleccion\/?$/.test(clean) || /^\/coleccion\/todas-las-postales\/?$/.test(clean)) return "/mayoristas/coleccion/todas";
+  return toWholesaleUrl(clean) ?? clean;
+}
