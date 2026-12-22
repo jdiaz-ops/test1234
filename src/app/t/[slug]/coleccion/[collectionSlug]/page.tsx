@@ -20,6 +20,9 @@ import { stripHtml } from "@/lib/sanitize-html";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
 import { prisma } from "@/lib/prisma";
+import { PaquetesDe6 } from "@/components/storefront/paquetes-de-6";
+import { getWholesalePaquetes } from "@/server/services/storefront-discovery-service";
+import { WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
 import { WholesaleIntro, WholesaleOutro } from "@/components/storefront/wholesale-landing";
 
 export async function generateMetadata({
@@ -82,6 +85,7 @@ export default async function StorefrontCollectionPage({
   const isWholesale = collection.slug === "mayoristas";
   let wholesaleTiles: { imageUrl: string | null; title: string; text: string; link: string; cta: string; external?: boolean }[] = [];
   let bandImages: string[] = [];
+  const paquetes = isWholesale ? await getWholesalePaquetes(brand.id, WHOLESALE_PACK_SIZE, { showSoldOut: theme.productListing.showSoldOut }) : [];
   if (isWholesale) {
     const montaje = (await prisma.storefrontSection.findMany({ where: { brandId: brand.id, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Montaje de postales");
     bandImages = ((montaje?.config as { items?: { imageUrl?: string }[] } | null)?.items ?? []).map((i) => i.imageUrl ?? "").filter(Boolean);
@@ -89,7 +93,7 @@ export default async function StorefrontCollectionPage({
     const handle = brand.instagramHandle?.replace(/^@/, "");
     wholesaleTiles = [
       { imageUrl: surtido?.imageUrl ?? null, title: "Surtidos", text: "Listos para exhibir", link: "#surtidos", cta: "Ver surtidos →" },
-      ...(surtido?.slug ? [{ imageUrl: bandImages[1] ?? null, title: "Postales sueltas", text: "Arma tu surtido en paquetes de 6 del mismo diseño", link: `/${surtido.slug}`, cta: "Armar mi surtido →" }] : []),
+      ...(paquetes.length > 0 ? [{ imageUrl: bandImages[1] ?? null, title: "Postales sueltas", text: "Escoge tus diseños, en paquetes de 6 del mismo diseño", link: "#paquetes", cta: "Armar mi surtido →" }] : []),
       ...(handle ? [{ imageUrl: bandImages[3] ?? null, title: "Escríbeme", text: "Por Instagram, para pedidos grandes", link: `https://instagram.com/${handle}`, cta: `@${handle} →`, external: true }] : []),
     ];
   }
@@ -154,6 +158,7 @@ export default async function StorefrontCollectionPage({
           </>
         )}
       </div>
+      {isWholesale && paquetes.length > 0 && <PaquetesDe6 items={paquetes} />}
       {isWholesale && <WholesaleOutro instagramHandle={brand.instagramHandle} />}
       <CollectionSimilar products={recommendations.similar} basePath={basePath} />
       <ExploreThemes collections={recommendations.explore} basePath={basePath} />

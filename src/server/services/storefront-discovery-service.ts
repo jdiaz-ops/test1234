@@ -3,6 +3,7 @@ import { cardProductSelect } from "@/lib/card-product-select";
 import { stockWhere, type StockOptions } from "@/lib/product-stock";
 import { afinidadDe, LPV_LETTERS, lpvExternalId, parseLpv, pickExplore, pickExploreSurtidos, prefixesDeAfinidad, rankRelated, seeded } from "@/lib/palmera-afinidad";
 import { getPublicBrandCollections } from "@/server/services/brand-collection-service";
+import { isRetiredProduct } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
 
 /// Productos similares y «explorar otras temáticas» de la ficha de producto
@@ -251,4 +252,32 @@ export async function getCartSuggestions(brandId: string, cartProductIds: string
     if (chosen.length >= limit) break;
   }
   return chosen.length > 0 ? chosen : null;
+}
+
+export type PaqueteDe6 = { id: string; slug: string; name: string; imageUrl: string | null; stock: number | null; attributes: Record<string, string> };
+
+/// «Paquetes de 6» (pedido del 2026-12-22): cada postal suelta de la tienda vista como un paquete de 6 del mismo
+/// diseño para mayoristas. No son productos nuevos: es la misma postal (mismo código e inventario), que el carrito
+/// guarda en postales sueltas mayoristas. Quedan fuera las retiradas y las que no alcanzan para un paquete.
+export async function getWholesalePaquetes(brandId: string, packSize: number, options?: StockOptions): Promise<PaqueteDe6[]> {
+  const rows = await prisma.product.findMany({
+    where: {
+      brandId,
+      manual: true,
+      status: "ACTIVE",
+      available: true,
+      externalId: { startsWith: "lpv-" },
+      NOT: [{ externalId: { endsWith: "-KIT" } }, { externalId: { endsWith: "-PACK" } }, { brandCollections: { some: { collection: { slug: "mayoristas" } } } }],
+      ...stockWhere(options),
+    },
+    select: { id: true, slug: true, name: true, imageUrl: true, stock: true, externalId: true, attributes: true },
+    orderBy: { createdAt: "asc" },
+  });
+  return rows
+    .filter((r) => parseLpv(r.externalId)?.kind === "postal" && r.slug && !isRetiredProduct(r.externalId, r.attributes) && (r.stock == null || r.stock >= packSize))
+    .map((r) => {
+      const attrs: Record<string, string> = {};
+      for (const [k, v] of Object.entries((r.attributes as Record<string, unknown> | null) ?? {})) if (typeof v === "string") attrs[k] = v;
+      return { id: r.id, slug: r.slug!, name: r.name, imageUrl: r.imageUrl, stock: r.stock, attributes: attrs };
+    });
 }
