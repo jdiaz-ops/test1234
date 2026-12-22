@@ -12,6 +12,7 @@
 import { gzipSync } from "node:zlib";
 import { parseShopifyStorefront } from "@/lib/shopify-theme";
 import { readShopifyStorefront } from "@/server/services/shopify-store-reader";
+import { dibujoArriba, quitarTituloSurtido } from "@/lib/retoque-titulo";
 
 const MARKERS: Record<string, RegExp> = {
   main: /<main\b/gi,
@@ -276,6 +277,25 @@ async function main() {
     const { theme } = await readShopifyStorefront(url);
     console.log("---- letra y colores ----");
     console.log(JSON.stringify({ fonts: theme.fonts, colors: theme.colors }, null, 1));
+    console.log("---- fin ----");
+    return;
+  }
+  if (process.argv[3] === "retoque") {
+    // Modo "retoque": en la página de un producto, prueba el borrado del título de «Surtido Starter» en cada foto
+    // (sin guardar nada) y dibuja la parte de arriba antes y después, para revisarlo sin ver la foto.
+    const html = await (await fetchWithWww(url)).text();
+    const urls = Array.from(new Set((html.match(/https:\/\/[a-z0-9.-]+\.r2\.dev\/[^"'\s)\\]+\.(?:webp|png|jpe?g)/gi) ?? []).map((u) => u)));
+    console.log(`Fotos en la página: ${urls.length}`);
+    for (const u of urls) {
+      const res = await fetch(u);
+      if (!res.ok) { console.log(`✗ ${u} → ${res.status}`); continue; }
+      const buffer = Buffer.from(await res.arrayBuffer());
+      const result = await quitarTituloSurtido(buffer);
+      if (!result.ok) { console.log(`· sin tocar (${result.motivo}): ${u}`); continue; }
+      console.log(`✔ se pintaría: ${u}\n  ${result.width}×${result.height} · postales desde y=${result.artStart} · bandas ${result.bandas.map((b) => `${b.y0}-${b.y1}`).join(", ")}`);
+      console.log("ANTES\n" + (await dibujoArriba(buffer)));
+      console.log("DESPUÉS\n" + (await dibujoArriba(result.buffer)));
+    }
     console.log("---- fin ----");
     return;
   }
