@@ -4,6 +4,7 @@ import type { StoreHeaderMenuItem } from "@/components/storefront/store-header";
 /// (series de 6, la propia colección «Mayoristas», páginas de la tienda pública…).
 export function toWholesaleUrl(url: string): string | null {
   if (url.trim() === "" || url.trim() === "#") return "#";
+  if (/^\/destinos\/?$/.test(url)) return "/mayoristas/destinos";
   if (/^\/coleccion\/?$/.test(url)) return "/mayoristas/coleccion/todas";
   if (/^\/coleccion\/(mayoristas|series-de-6|kits-de-6)\/?$/.test(url)) return null;
   const c = /^\/coleccion\/([^/?#]+)/.exec(url);

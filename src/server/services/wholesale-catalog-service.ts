@@ -30,7 +30,7 @@ export async function getWholesaleThemeTiles(brandId: string): Promise<{ imageUr
   const section = sections.find((x) => ["¿Qué postal buscas hoy?", "Encuentra tu postal"].includes((x.config as { name?: string } | null)?.name ?? ""));
   const items = ((section?.config as { items?: { imageUrl?: string; title?: string; text?: string; link?: string }[] } | null)?.items ?? []);
   return items.flatMap((i) => {
-    const link = i.link ? toWholesaleUrl(i.link) : null;
+    const link = (i.link ? toWholesaleUrl(i.link) : null) ?? (i.title === "Destinos" ? "/mayoristas/destinos" : null);
     if (!i.title || !link || link === "#") return [];
     return [{ imageUrl: i.imageUrl ?? null, title: i.title, text: "Paquetes de 6 postales", link, cta: "Ver paquetes →" }];
   });

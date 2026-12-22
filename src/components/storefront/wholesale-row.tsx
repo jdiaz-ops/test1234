@@ -11,7 +11,7 @@ export function WholesaleRow({ title, text, cards, href, endLabel, contain = fal
     <section className="mx-auto max-w-[1600px] px-4 pt-10 sm:px-8">
       <h2 className="font-display text-xl font-semibold text-brand-ink sm:text-2xl">{title}</h2>
       <p className="mb-4 text-sm text-brand-ink-soft">{text}</p>
-      <ScrollRow className="gap-3">
+      <ScrollRow className="flex gap-3 overflow-x-auto">
         {cards.map((c) => (
           <Link key={c.key} href={href} className="block w-36 shrink-0 sm:w-44">
             <div className="aspect-[2/3] overflow-hidden rounded-md border border-brand-line bg-brand-accent-soft">
