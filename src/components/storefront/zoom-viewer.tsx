@@ -95,6 +95,8 @@ export function ZoomViewer({
   }, [go, images.length, onClose]);
 
   function onPointerDown(e: React.PointerEvent) {
+    // Un botón dentro del cuadro (flechas, +/−) recibe su clic: sin esto el cuadro «captura» el puntero y el clic se pierde.
+    if ((e.target as HTMLElement).closest("button")) return;
     stage.current?.setPointerCapture(e.pointerId);
     setTouching(true);
     pointers.current.set(e.pointerId, rel(e.clientX, e.clientY));
@@ -130,6 +132,7 @@ export function ZoomViewer({
   }
 
   function onPointerUp(e: React.PointerEvent) {
+    if (!pointers.current.has(e.pointerId)) return;
     const wasPinch = pinch.current != null;
     pointers.current.delete(e.pointerId);
     if (pointers.current.size === 0) setTouching(false);
@@ -146,6 +149,16 @@ export function ZoomViewer({
     const dy = e.clientY - d.y;
     const now = Date.now();
     if (!d.moved && now - d.at < 300) {
+      // Con mouse, un clic acerca (o aleja) donde se hizo clic.
+      if (e.pointerType === "mouse") {
+        const cur = viewRef.current;
+        if (cur.scale > 1.05) apply(FIT);
+        else {
+          const z = zoomAround(rel(e.clientX, e.clientY), cur, DOUBLE_TAP_SCALE);
+          place(z.scale, z.tx, z.ty);
+        }
+        return;
+      }
       // Un toque; dos seguidos y cerca: acerca o aleja.
       const last = lastTap.current;
       if (now - last.at < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40) {
@@ -168,7 +181,7 @@ export function ZoomViewer({
 
   function onWheel(e: React.WheelEvent) {
     const cur = viewRef.current;
-    const z = zoomAround(rel(e.clientX, e.clientY), cur, cur.scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2));
+    const z = zoomAround(rel(e.clientX, e.clientY), cur, cur.scale * Math.exp(-e.deltaY * 0.002));
     if (z.scale <= 1.02) apply(FIT);
     else place(z.scale, z.tx, z.ty);
   }
@@ -206,9 +219,13 @@ export function ZoomViewer({
           src={images[index]}
           alt={alt}
           draggable={false}
-          className="max-h-full max-w-full object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.25)]"
+          className={`max-h-full max-w-full object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.25)] ${zoomed ? "cursor-grab" : "cursor-zoom-in"}`}
           style={{ transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`, transition: touching ? "none" : "transform 160ms ease-out" }}
         />
+        <div className="absolute bottom-3 right-3 z-10 hidden items-center gap-1 rounded-full bg-[#3f4c22]/15 p-1 text-[#3f4c22] sm:flex">
+          <button type="button" aria-label="Alejar" onClick={() => { const z = zoomAround({ x: 0, y: 0 }, viewRef.current, viewRef.current.scale / 1.5); if (z.scale <= 1.02) apply(FIT); else place(z.scale, z.tx, z.ty); }} className="h-8 w-8 rounded-full text-lg leading-none hover:bg-[#3f4c22]/20">−</button>
+          <button type="button" aria-label="Acercar" onClick={() => { const z = zoomAround({ x: 0, y: 0 }, viewRef.current, viewRef.current.scale * 1.5); place(z.scale, z.tx, z.ty); }} className="h-8 w-8 rounded-full text-lg leading-none hover:bg-[#3f4c22]/20">+</button>
+        </div>
         {images.length > 1 && !zoomed && (
           <>
             <button type="button" onClick={() => go(-1)} aria-label="Foto anterior" className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-[#3f4c22]/15 px-3 py-2 text-xl text-[#3f4c22] hover:bg-[#3f4c22]/25 sm:block">
@@ -220,7 +237,7 @@ export function ZoomViewer({
           </>
         )}
       </div>
-      <p className="hidden px-4 pb-3 pt-2 text-center text-[11px] text-[#3f4c22]/60 lg:block">{zoomed ? "Arrastra para mover · clic dos veces o rueda para alejar" : "Rueda del mouse o clic dos veces para acercar · flechas del teclado para cambiar de foto"}</p>
+      <p className="hidden px-4 pb-3 pt-2 text-center text-[11px] text-[#3f4c22]/60 lg:block">{zoomed ? "Arrastra para mover · clic o rueda para alejar" : "Clic en la foto o rueda del mouse para acercar · flechas del teclado para cambiar de foto"}</p>
       </div>
       {/* Computador: la compra a la derecha, junto a la foto grande. Celular: abajo, como siempre. */}
       <div className="flex flex-col lg:w-[400px] lg:shrink-0 lg:h-full lg:justify-start lg:gap-4 lg:overflow-y-auto lg:p-4 lg:pl-2 lg:pt-16">
