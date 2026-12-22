@@ -830,7 +830,8 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
   if (layout === "search") {
     const ideas = items.filter((i) => i.title);
     return (
-      <section className="mx-auto max-w-[1600px] px-4 py-10 sm:px-8 sm:py-14">
+      <section style={{ backgroundColor: config.background || undefined }}>
+      <div className="mx-auto max-w-[1600px] px-4 py-10 sm:px-8 sm:py-14">
         <div className="mx-auto max-w-2xl text-center">
           {config.title && <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">{config.title}</h2>}
           {config.text && <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">{config.text}</p>}
@@ -853,6 +854,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
             </div>
           )}
         </div>
+      </div>
       </section>
     );
   }
@@ -862,7 +864,8 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
     const cards = items.filter((i) => i.imageUrl);
     if (cards.length === 0) return null;
     return (
-      <section className="mx-auto max-w-[1600px] px-4 py-8 sm:px-8 sm:py-12">
+      <section style={{ backgroundColor: config.background || undefined }}>
+      <div className="mx-auto max-w-[1600px] px-4 py-8 sm:px-8 sm:py-12">
         {(config.title || config.text) && (
           <div className="mx-auto mb-6 max-w-2xl text-center">
             {config.title && <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">{config.title}</h2>}
@@ -920,6 +923,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
             </Link>
           </p>
         )}
+      </div>
       </section>
     );
   }

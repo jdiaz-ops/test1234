@@ -905,6 +905,31 @@ export async function applyPalmeraMayoristasVitrina(brandId: string): Promise<"d
   return "done";
 }
 
+/// 2026-12-22: franjas de color alternadas en la portada para que cada sección se vea como una sección:
+/// crema · arena · crema · rosado suave · arena (la de Mayoristas ya es arena). No se repite.
+export async function applyPalmeraFranjas(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
+  const colors: Record<string, string> = {
+    "¿Qué postal buscas hoy?": "#F5EDDA",
+    "Encuentra tu postal": "#F5EDDA",
+    [PALMERA_VALORES_NOMBRE]: "#EFE5C8",
+    "Una colección, una pared": "#F5EDDA",
+    "Colecciones para enamorarse": "#F5EDDA",
+    Buscador: "#F3E4E8",
+    Mayoristas: "#EFE5C8",
+  };
+  let changed = 0;
+  for (const sec of sections) {
+    const config = sec.config as { name?: string; background?: string; textColor?: string };
+    const color = config.name ? colors[config.name] : undefined;
+    if (!color || config.background === color) continue;
+    // «Lo que encontré» y Mayoristas ya traen su color de letra; el resto usa el del tema.
+    await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, background: color } as Prisma.InputJsonValue } });
+    changed++;
+  }
+  return changed > 0 || sections.length > 0 ? "done" : "later";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
