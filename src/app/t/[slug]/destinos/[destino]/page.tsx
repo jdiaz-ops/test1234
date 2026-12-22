@@ -52,9 +52,11 @@ export default async function DestinationPage({ params }: { params: Promise<{ sl
             ))}
           </p>
         )}
-        <CollectionBrowser basePath={basePath} products={page.products.map((p) => toCardProduct(p))} />
+        {/* Solo postales sueltas: las series y los surtidos viven en sus colecciones (pedido del 2026-12-22). */}
+        <CollectionBrowser basePath={basePath} products={page.products.filter((p) => !["Serie", "Kit", "Surtido", "Pack"].includes(String((p.attributes as Record<string, unknown> | null)?.Tipo ?? ""))).map((p) => toCardProduct(p))} />
         <p className="mt-8 text-sm text-brand-ink-soft">
-          Cada postal se compra suelta. Si prefieres una serie de 6 de un mismo estilo, está en la página de su colección.{" "}
+          Cada postal se compra suelta. Si prefieres una serie de 6, mira{" "}
+          <Link href={`${basePath}/coleccion/series-de-6`} className="underline hover:text-brand-ink">Series de 6 postales</Link>.{" "}
           <Link href={`${basePath}/destinos`} className="underline hover:text-brand-ink">Ver todos los destinos</Link>
         </p>
       </div>
