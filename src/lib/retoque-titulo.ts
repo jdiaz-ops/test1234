@@ -14,6 +14,9 @@ const TINTA = 40; // distancia de color con el fondo para contar un píxel como 
 const CENTRO = [0.08, 0.92] as const; // columnas donde se mide la tinta de cada fila
 const BORDE = [0.012, 0.04] as const; // franja del borde izquierdo con el color de fondo
 const PINTAR = [0.05, 0.95] as const; // columnas que se pintan
+/// El título de la plantilla vive arriba (hasta ~12 % de la altura) y las postales empiezan más abajo. Una postal clara
+/// (cielo, papel) no se distingue por su tinta, así que no se mira más abajo de este tope.
+const TECHO = 0.122;
 
 function median(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -69,14 +72,15 @@ export function analizarTitulo(data: Buffer, width: number, height: number, chan
 
   // Dónde empiezan las postales: primera fila con mucha tinta que se mantiene por el 2 % de la altura.
   const sostener = Math.max(3, Math.floor(height * 0.02));
-  let artStart = -1;
+  let artStart = -1; // dónde acaban las letras: donde empiezan las postales o, si no se ven, el tope de la zona del título
   for (let y = 0; y < limite - sostener; y++) {
     let todas = true;
     for (let k = 0; k < sostener; k++) if (ratio[y + k] < 0.45) { todas = false; break; }
     if (todas) { artStart = y; break; }
   }
-  if (artStart < 0) return { motivo: "no encuentro las postales debajo del título" };
-  if (artStart > height * 0.35) return { motivo: "las postales empiezan muy abajo" };
+  // Sin postales «llenas» a la vista (o muy abajo): solo se mira la zona del título.
+  const techo = Math.floor(height * TECHO);
+  if (artStart < 0 || artStart > techo) artStart = techo;
 
   // Filas con letras: algo de tinta pero poca, antes de las postales.
   const hayLetras = (y: number) => ratio[y] >= 0.002 && ratio[y] < 0.45;
