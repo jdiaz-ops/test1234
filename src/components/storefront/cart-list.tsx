@@ -7,6 +7,7 @@ import Link from "@/components/storefront/store-link";
 import { useCart } from "@/components/storefront/cart-context";
 import { useStorefrontTheme } from "@/components/storefront/storefront-theme-context";
 import { cartLineKey } from "@/lib/storefront-cart";
+import { splitCartName } from "@/lib/cart-name";
 import { CARD_BUTTON_CLASS, CARD_PRIMARY_BUTTON_CLASS } from "@/components/storefront/product-card";
 
 type Suggestion = {
@@ -109,15 +110,18 @@ export function CartList({
             <img
               src={item.imageUrl}
               alt={item.name}
-              className="w-16 h-16 rounded-lg object-cover border border-brand-line shrink-0"
+              className="h-24 w-16 rounded-md object-contain bg-brand-accent-soft border border-brand-line shrink-0"
             />
           ) : (
-            <div className="w-16 h-16 rounded-lg bg-brand-accent-soft shrink-0" />
+            <div className="h-24 w-16 rounded-md bg-brand-accent-soft shrink-0" />
           )}
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-brand-ink leading-snug break-words">
-              {item.name}
+              {splitCartName(item.name, item.wholesale).title}
             </p>
+            {splitCartName(item.name, item.wholesale).style && (
+              <p className="text-xs text-brand-accent"><span className="font-bold">Estilo:</span> {splitCartName(item.name, item.wholesale).style}</p>
+            )}
             {item.variantLabel && (
               <p className="text-xs text-brand-ink-soft">{item.variantLabel}</p>
             )}
@@ -179,15 +183,16 @@ export function CartList({
                 <Link href={href} onClick={closeDrawer} className="shrink-0">
                   {s.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- foto del producto
-                    <img src={s.imageUrl} alt={s.name} className="w-14 h-14 object-cover border border-brand-line" />
+                    <img src={s.imageUrl} alt={s.name} className="h-20 w-14 object-contain bg-brand-accent-soft border border-brand-line" />
                   ) : (
-                    <div className="w-14 h-14 bg-brand-accent-soft" />
+                    <div className="h-20 w-14 bg-brand-accent-soft" />
                   )}
                 </Link>
                 <div className="flex-1 min-w-0">
                   <Link href={href} onClick={closeDrawer} className="text-sm font-medium text-brand-ink leading-snug break-words">
-                    {s.name}
+                    {splitCartName(s.name).title}
                   </Link>
+                  {splitCartName(s.name).style && <p className="text-xs text-brand-accent"><span className="font-bold">Estilo:</span> {splitCartName(s.name).style}</p>}
                   <p className="text-xs font-mono text-brand-ink-soft"><CartPrice price={s.price} compareAtPrice={s.compareAtPrice} /></p>
                 </div>
                 {canAdd ? (

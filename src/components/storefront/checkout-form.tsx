@@ -1,5 +1,6 @@
 "use client";
 
+import { splitCartName } from "@/lib/cart-name";
 import { WholesaleProgress } from "@/components/storefront/wholesale-progress";
 import { useEffect, useId, useState } from "react";
 import { useCart } from "@/components/storefront/cart-context";
@@ -565,17 +566,18 @@ export function CheckoutForm({
                 <img
                   src={item.imageUrl}
                   alt=""
-                  className="w-16 h-16 rounded-lg object-cover border border-brand-line bg-brand-surface"
+                  className="h-24 w-16 rounded-md object-contain border border-brand-line bg-brand-accent-soft"
                 />
               ) : (
-                <span className="block w-16 h-16 rounded-lg border border-brand-line bg-brand-surface" />
+                <span className="block h-24 w-16 rounded-md border border-brand-line bg-brand-accent-soft" />
               )}
               <span className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1 rounded-full bg-brand-ink text-brand-bg text-xs font-medium flex items-center justify-center">
                 {item.quantity}
               </span>
             </span>
             <span className="flex-1 min-w-0 text-sm">
-              <span className="block text-brand-ink truncate">{item.name}</span>
+              <span className="block text-brand-ink">{splitCartName(item.name, item.wholesale).title}</span>
+              {splitCartName(item.name, item.wholesale).style && <span className="block text-xs text-brand-accent"><span className="font-bold">Estilo:</span> {splitCartName(item.name, item.wholesale).style}</span>}
               {item.variantLabel && <span className="block text-xs text-brand-ink-soft">{item.variantLabel}</span>}
               {item.wholesale && (
                 <span className="block text-xs text-brand-ink-soft">
