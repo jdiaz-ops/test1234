@@ -1161,6 +1161,16 @@ export const DATA_STEPS: DataStep[] = [
       return applyPalmeraPostalesSueltas(brandId);
     },
   },
+  {
+    // «Postales sueltas» de la portada: ahora con una reserva de postales y 12 al azar en cada visita.
+    id: "lapalmeraviajera:089-postales-sueltas-al-azar",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      return applyPalmeraPostalesSueltas(brandId);
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.filter((spec) => !RETIRED_COLLECTION_PREFIXES.includes(spec.prefix)).flatMap((spec): DataStep[] => [

@@ -18,12 +18,19 @@ describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
       await createManualProduct(brandId, { name: `Postal ${prefix} · Serigrafía`, slug: `serigrafia-${prefix}`, price: 6000, stock: 10, status: "ACTIVE", images: [`https://pub-x.r2.dev/s-${prefix}.webp`], externalId: `lpv-${prefix}-A1`, attributes: { Estilo: "Serigrafía", Colección: prefix } });
       await createManualProduct(brandId, { name: `Postal ${prefix} · Óleo`, slug: `oleo-${prefix}`, price: 6000, stock: 10, status: "ACTIVE", images: [`https://pub-x.r2.dev/o-${prefix}.webp`], externalId: `lpv-${prefix}-A2`, attributes: { Estilo: "Óleo", Colección: prefix } });
     }
+    // Una colección con muchas óleo: en la reserva entran a lo sumo 4 de ella.
+    for (const n of [3, 4, 5, 6]) {
+      await createManualProduct(brandId, { name: `Postal VIR${n} · Óleo`, slug: `oleo-VIR${n}`, price: 6000, stock: 10, status: "ACTIVE", images: [`https://pub-x.r2.dev/o-VIR${n}.webp`], externalId: `lpv-VIR-A${n + 1}`, attributes: { Estilo: "Óleo", Colección: "VIR" } });
+    }
     expect(await applyPalmeraPostalesSueltas(brandId)).toBe("done");
     expect(await applyPalmeraPostalesSueltas(brandId)).toBe("done");
     const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
     expect(sections.map((s) => (s.config as { name: string }).name)).toEqual(["¿Qué postal buscas hoy?", "Postales sueltas", "Una colección, una pared"]);
     const items = (sections[1].config as { items: { imageUrl: string; link: string; text: string; title: string }[] }).items;
-    expect(items).toHaveLength(6);
+    const config = sections[1].config as { pool: unknown[]; sample: number; items: unknown[] };
+    expect(config.sample).toBe(12);
+    expect(config.pool).toHaveLength(9); // 4 de VIR + 1 de cada una de las otras 5
+    expect(items).toHaveLength(9);
     expect(items.every((i) => i.imageUrl.includes("/o-"))).toBe(true);
     expect(items[0].link).toMatch(/^\/products\/oleo-/);
     expect(items[0].text).toBe("");

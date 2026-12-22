@@ -5,7 +5,9 @@ import { isRetiredProduct } from "@/server/services/store-presets/lapalmeraviaje
 import { splitStyleFromName } from "@/components/storefront/product-card";
 
 export const POSTALES_SUELTAS_NOMBRE = "Postales sueltas";
-const MAX_POSTALES = 12;
+const MAX_MUESTRA = 12; // las que se ven en cada visita
+const POR_COLECCION = 4;
+const MAX_RESERVA = 100;
 
 /// 2026-12-22: sección «Postales sueltas» en la portada de la tienda, con el diseño de «Una colección, una pared»,
 /// justo encima de ella. Muestra una postal por colección (la de estilo óleo si hay), cada una con enlace a su
@@ -24,14 +26,16 @@ export async function applyPalmeraPostalesSueltas(brandId: string): Promise<"don
   });
   const postales = rows.filter((r) => parseLpv(r.externalId)?.kind === "postal" && !isRetiredProduct(r.externalId, r.attributes));
   const attrs = (r: { attributes: unknown }) => (r.attributes as Record<string, string> | null) ?? {};
-  // Una por colección, de estilo óleo si la hay.
-  const byCollection = new Map<string, (typeof postales)[number]>();
+  // Hasta 4 por colección (de estilo óleo si las hay): una reserva de la que cada visita sortea 12.
+  const byCollection = new Map<string, (typeof postales)[number][]>();
   for (const p of postales) {
     const key = attrs(p)["Colección"] ?? attrs(p).Coleccion ?? p.name;
-    const current = byCollection.get(key);
-    if (!current || (attrs(current).Estilo !== "Óleo" && attrs(p).Estilo === "Óleo")) byCollection.set(key, p);
+    byCollection.set(key, [...(byCollection.get(key) ?? []), p]);
   }
-  const picked = [...byCollection.values()].slice(0, MAX_POSTALES);
+  const picked = [...byCollection.values()].flatMap((list) => {
+    const oleo = list.filter((p) => attrs(p).Estilo === "Óleo");
+    return (oleo.length > 0 ? oleo : list).slice(0, POR_COLECCION);
+  }).slice(0, MAX_RESERVA);
   if (picked.length < 5) return "later";
 
   const items = picked.map((p) => {
@@ -51,7 +55,10 @@ export async function applyPalmeraPostalesSueltas(brandId: string): Promise<"don
     background: "",
     textColor: "",
     layout: "postcards",
-    items,
+    // Se muestran 12 al azar de la reserva; `items` queda con las primeras 12 por si el sorteo no está disponible.
+    items: items.slice(0, MAX_MUESTRA),
+    pool: items,
+    sample: MAX_MUESTRA,
   };
   const existing = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === POSTALES_SUELTAS_NOMBRE);
   const row = existing

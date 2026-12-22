@@ -320,6 +320,10 @@ const customBlockConfigSchema = z.object({
   background: optionalHexColor,
   textColor: optionalHexColor,
   items: z.array(customBlockItemSchema).max(12).default([]),
+  /// Reserva de recuadros de la que se sortean `sample` en cada visita (la fila «Una postal, un recuerdo» muestra
+  /// postales distintas cada vez). Si está vacía, se usan `items` tal cual.
+  pool: z.array(customBlockItemSchema).max(120).default([]),
+  sample: z.number().int().min(1).max(12).default(12),
 });
 export type CustomBlockConfig = z.infer<typeof customBlockConfigSchema>;
 export const CUSTOM_BLOCK_MAX_ITEMS = 12;

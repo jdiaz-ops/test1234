@@ -667,6 +667,8 @@ function CustomBlockFields({ config: raw, onChange }: { config: CustomBlockConfi
     background: raw.background ?? "",
     textColor: raw.textColor ?? "",
     items: raw.items ?? [],
+    pool: raw.pool ?? [],
+    sample: raw.sample ?? 12,
   };
   const labels = ITEM_LABELS[config.layout];
   function updateItem(i: number, patch: Partial<CustomBlockItem>) {

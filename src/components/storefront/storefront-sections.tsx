@@ -759,10 +759,22 @@ function ValueIcon({ name }: { name: string }) {
   );
 }
 
+/// Copia en orden al azar (Fisher–Yates).
+function shuffled<T>(list: T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 /// Bloque personalizado (ver CUSTOM_BLOCK en storefront-sections.ts): con
 /// colores propios, el texto toma el color del bloque en vez del del tema.
 export function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; basePath: string }) {
-  const items: CustomBlockItem[] = (config.items ?? []).filter((i) => i.imageUrl || i.title || i.text);
+  // Con «pool», cada visita sortea `sample` recuadros de la reserva (postales distintas cada vez).
+  const source = config.pool && config.pool.length > 0 ? shuffled(config.pool).slice(0, config.sample ?? 12) : (config.items ?? []);
+  const items: CustomBlockItem[] = source.filter((i) => i.imageUrl || i.title || i.text);
   const layout = config.layout ?? "cards";
   // Carrusel de portada: foto vertical con el texto y el botón abajo, en HTML.
   if (layout === "hero") {
