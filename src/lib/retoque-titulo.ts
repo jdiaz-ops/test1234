@@ -14,9 +14,9 @@ const TINTA = 40; // distancia de color con el fondo para contar un píxel como 
 const CENTRO = [0.08, 0.92] as const; // columnas donde se mide la tinta de cada fila
 const BORDE = [0.012, 0.04] as const; // franja del borde izquierdo con el color de fondo
 const PINTAR = [0.05, 0.95] as const; // columnas que se pintan
-/// El título de la plantilla vive arriba (hasta ~12 % de la altura) y las postales empiezan más abajo. Una postal clara
+/// El título de la plantilla vive arriba (hasta ~13 % de la altura, con su segunda línea) y las postales empiezan más abajo. Una postal clara
 /// (cielo, papel) no se distingue por su tinta, así que no se mira más abajo de este tope.
-const TECHO = 0.122;
+const TECHO = 0.1355;
 
 function median(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);

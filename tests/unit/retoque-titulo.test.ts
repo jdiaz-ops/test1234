@@ -50,7 +50,7 @@ describe("quitar el título de los surtidos", () => {
     const res = await quitarTituloSurtido(await foto({ clara: true }));
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.bandas.every((b) => b.y1 < 62)).toBe(true);
+    expect(res.bandas.every((b) => b.y1 < 68)).toBe(true);
     const { data, info } = await sharp(res.buffer).raw().toBuffer({ resolveWithObject: true });
     const at = (x: number, y: number) => [data[(y * info.width + x) * 3], data[(y * info.width + x) * 3 + 1], data[(y * info.width + x) * 3 + 2]];
     const t = at(130, 30);
