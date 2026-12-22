@@ -1,5 +1,6 @@
 import { retireFromCatalog, RETIRED_COLLECTION_PREFIXES } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { prisma } from "@/lib/prisma";
+import { applyPalmeraRetoqueSurtidos, RETOQUE_PILOTO_SLUGS } from "@/server/services/store-presets/lapalmeraviajera-retoque";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
 import { applyPalmeraTodoSoloPostales, groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5, organizeMenuV6 } from "@/server/services/store-presets/lapalmeraviajera-unir";
 import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
@@ -1095,6 +1096,17 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       await applyPalmeraSurtidoUnico(brandId);
       return "done";
+    },
+  },
+  {
+    // Prueba: borra el título «Surtido Starter» de las fotos de 3 surtidos (la foto original se conserva).
+    id: "lapalmeraviajera:083-retoque-surtidos-piloto",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      const nota = await applyPalmeraRetoqueSurtidos(brandId, RETOQUE_PILOTO_SLUGS);
+      return nota === null ? "later" : "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

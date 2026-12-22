@@ -95,6 +95,10 @@ export function analizarTitulo(data: Buffer, width: number, height: number, chan
     ultima = y;
   }
   if (actual) bandas.push(actual);
+  // Una franja finita pegada a las postales es su borde o su sombra, no letras: se deja intacta.
+  for (let i = bandas.length - 1; i >= 0; i--) {
+    if (bandas[i].y1 >= artStart - height * 0.02 && bandas[i].y1 - bandas[i].y0 < height * 0.015) bandas.splice(i, 1);
+  }
   if (bandas.length === 0) return { motivo: "no hay letras arriba" };
   // Se ensancha un poco para cubrir el borde suave de las letras, sin tocar las postales.
   for (const b of bandas) {
