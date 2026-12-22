@@ -19,6 +19,8 @@ import { getStoreBasePath } from "@/lib/store-base-path";
 import { stripHtml } from "@/lib/sanitize-html";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
+import { prisma } from "@/lib/prisma";
+import { WholesaleIntro, WholesaleOutro } from "@/components/storefront/wholesale-landing";
 
 export async function generateMetadata({
   params,
@@ -76,6 +78,21 @@ export default async function StorefrontCollectionPage({
   const isBundle = (attributes: unknown) => ["Serie", "Kit", "Surtido", "Pack"].includes(String((attributes as Record<string, unknown> | null)?.Tipo ?? ""));
   const products = collection.products.map((p) => p.product).filter((p) => keepsBundles || !isBundle(p.attributes));
   const trail = collectionTrail(menuItems, collection.slug);
+  // «Mayoristas» se arma como la portada: franja de postales, atajos, niveles de precio, surtidos y cierre.
+  const isWholesale = collection.slug === "mayoristas";
+  let wholesaleTiles: { imageUrl: string | null; title: string; text: string; link: string; cta: string; external?: boolean }[] = [];
+  let bandImages: string[] = [];
+  if (isWholesale) {
+    const montaje = (await prisma.storefrontSection.findMany({ where: { brandId: brand.id, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Montaje de postales");
+    bandImages = ((montaje?.config as { items?: { imageUrl?: string }[] } | null)?.items ?? []).map((i) => i.imageUrl ?? "").filter(Boolean);
+    const surtido = products.find((p) => (p.attributes as Record<string, unknown> | null)?.Tipo === "Mayoristas");
+    const handle = brand.instagramHandle?.replace(/^@/, "");
+    wholesaleTiles = [
+      { imageUrl: surtido?.imageUrl ?? null, title: "Surtidos", text: "Listos para exhibir", link: "#surtidos", cta: "Ver surtidos →" },
+      ...(surtido?.slug ? [{ imageUrl: bandImages[1] ?? null, title: "Postales sueltas", text: "Arma tu surtido en paquetes de 6 del mismo diseño", link: `/${surtido.slug}`, cta: "Armar mi surtido →" }] : []),
+      ...(handle ? [{ imageUrl: bandImages[3] ?? null, title: "Escríbeme", text: "Por Instagram, para pedidos grandes", link: `https://instagram.com/${handle}`, cta: `@${handle} →`, external: true }] : []),
+    ];
+  }
   // Cuenta regresiva de la marca (ej. hasta cuándo van unos precios
   // especiales): solo mientras no haya terminado.
   const countdownEndsAt = collection.countdownEndsAt && collection.countdownEndsAt > new Date() ? collection.countdownEndsAt : null;
@@ -91,18 +108,21 @@ export default async function StorefrontCollectionPage({
       />
       {/* Banner de borde a borde, con versión para celular si la marca la
           subió. Ver conversación del 2026-10-02. */}
-      {collection.bannerUrl && (
+      {isWholesale && <WholesaleIntro basePath={basePath} images={bandImages} tiles={wholesaleTiles} />}
+      {!isWholesale && collection.bannerUrl && (
         <picture className="block w-full bg-brand-accent-soft">
           {collection.bannerMobileUrl && <source media="(max-width: 639px)" srcSet={collection.bannerMobileUrl} />}
           <img src={collection.bannerUrl} alt={collection.name} className="block w-full h-auto" />
         </picture>
       )}
-      {!collection.bannerUrl && collection.bannerMobileUrl && (
+      {!isWholesale && !collection.bannerUrl && collection.bannerMobileUrl && (
         // Solo subió el de celular: se usa en todos los tamaños.
         // eslint-disable-next-line @next/next/no-img-element -- banner subido por la marca
         <img src={collection.bannerMobileUrl} alt={collection.name} className="block w-full h-auto sm:max-h-[60vh] sm:object-cover" />
       )}
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-8 py-10">
+      <div className={`max-w-[1600px] mx-auto px-4 sm:px-8 ${isWholesale ? "py-6" : "py-10"}`}>
+        {!isWholesale && (
+          <>
         {!collection.bannerUrl && !collection.bannerMobileUrl && (
           <p className="font-mono text-xs text-brand-accent tracking-widest mb-2">
             COLECCIÓN
@@ -120,6 +140,8 @@ export default async function StorefrontCollectionPage({
         {countdownEndsAt && (
           <StoreCountdown endsAt={countdownEndsAt.toISOString()} text={collection.countdownText?.trim() || DEFAULT_COUNTDOWN_TEXT} />
         )}
+          </>
+        )}
 
         {products.length === 0 ? (
           <p className="text-sm text-brand-ink-soft text-center py-16">
@@ -127,11 +149,12 @@ export default async function StorefrontCollectionPage({
           </p>
         ) : (
           <>
-            <SurtidoNiveles products={products.map((p) => toCardProduct(p))} />
+            {!isWholesale && <SurtidoNiveles products={products.map((p) => toCardProduct(p))} />}
             <CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />
           </>
         )}
       </div>
+      {isWholesale && <WholesaleOutro instagramHandle={brand.instagramHandle} />}
       <CollectionSimilar products={recommendations.similar} basePath={basePath} />
       <ExploreThemes collections={recommendations.explore} basePath={basePath} />
     </div>
