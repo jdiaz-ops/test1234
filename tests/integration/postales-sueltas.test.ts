@@ -26,6 +26,7 @@ describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
     expect(items).toHaveLength(6);
     expect(items.every((i) => i.imageUrl.includes("/o-"))).toBe(true);
     expect(items[0].link).toMatch(/^\/products\/oleo-/);
-    expect(items[0].text).toContain("Óleo");
+    expect(items[0].text).toBe("Estilo: Óleo");
+    expect(items.some((i) => /\$/.test(i.text))).toBe(false);
   });
 });

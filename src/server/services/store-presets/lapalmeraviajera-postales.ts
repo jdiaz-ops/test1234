@@ -1,7 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { parseLpv } from "@/lib/palmera-afinidad";
-import { copFormat } from "@/lib/pack-pricing";
 import { isRetiredProduct } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { splitStyleFromName } from "@/components/storefront/product-card";
 
@@ -20,7 +19,7 @@ export async function applyPalmeraPostalesSueltas(brandId: string): Promise<"don
 
   const rows = await prisma.product.findMany({
     where: { brandId, manual: true, status: "ACTIVE", available: true, externalId: { startsWith: "lpv-" }, slug: { not: null }, imageUrl: { not: null } },
-    select: { name: true, slug: true, imageUrl: true, price: true, externalId: true, attributes: true },
+    select: { name: true, slug: true, imageUrl: true, externalId: true, attributes: true },
     orderBy: { createdAt: "asc" },
   });
   const postales = rows.filter((r) => parseLpv(r.externalId)?.kind === "postal" && !isRetiredProduct(r.externalId, r.attributes));
@@ -37,7 +36,7 @@ export async function applyPalmeraPostalesSueltas(brandId: string): Promise<"don
 
   const items = picked.map((p) => {
     const { title, style } = splitStyleFromName(p.name, attrs(p));
-    return { imageUrl: p.imageUrl!, title, text: [style, copFormat(Number(p.price))].filter(Boolean).join(" · "), buttonText: "", link: `/products/${p.slug}` };
+    return { imageUrl: p.imageUrl!, title, text: style ? `Estilo: ${style}` : "", buttonText: "", link: `/products/${p.slug}` };
   });
   const config = {
     name: POSTALES_SUELTAS_NOMBRE,

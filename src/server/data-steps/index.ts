@@ -1141,6 +1141,16 @@ export const DATA_STEPS: DataStep[] = [
       return applyPalmeraPostalesSueltas(brandId);
     },
   },
+  {
+    // «Postales sueltas» de la portada sin precios (el paso 086 ya corrió con precio): se vuelve a armar.
+    id: "lapalmeraviajera:087-postales-sueltas-sin-precio",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      return applyPalmeraPostalesSueltas(brandId);
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.filter((spec) => !RETIRED_COLLECTION_PREFIXES.includes(spec.prefix)).flatMap((spec): DataStep[] => [
