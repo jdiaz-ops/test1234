@@ -1192,6 +1192,18 @@ export const DATA_STEPS: DataStep[] = [
       return "done";
     },
   },
+  {
+    // Segunda pasada del borrado de «Surtido Starter» en las fotos de todas las colecciones enteras, con el analizador
+    // corregido (la primera pasada, 085, dejó fuera las fotos de postales claras). Lo ya retocado se salta.
+    id: "lapalmeraviajera:092-retoque-surtidos-segunda-pasada",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      const nota = await applyPalmeraRetoqueSurtidos(brandId, "todos");
+      return nota === null ? "later" : "done";
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.filter((spec) => !RETIRED_COLLECTION_PREFIXES.includes(spec.prefix)).flatMap((spec): DataStep[] => [
