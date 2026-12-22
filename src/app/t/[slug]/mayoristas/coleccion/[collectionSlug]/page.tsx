@@ -61,7 +61,7 @@ export default async function WholesaleCollectionPage({ params }: { params: Prom
   return (
     <div className="min-h-screen bg-brand-bg">
       <StoreHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} menuItems={wholesaleMenu(menu)} wholesale />
-      <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} categories={categories} basePath={basePath} trail={wholesaleTrail(collectionTrail(menu, collectionSlug))} heading={heading ?? "Colección"} intro={intro ?? "Paquetes de 6 postales del mismo diseño. Mezcla los que quieras: a más postales, menos pagas por cada una."} />
+      <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} categories={categories} basePath={basePath} trail={wholesaleTrail(collectionTrail(menu, collectionSlug))} heading={heading ?? "Colección"} intro={intro} />
       <EndSearchBand brandId={brand.id} basePath={basePath} searchPath={`${basePath}/mayoristas/buscar`} />
       <WholesaleOrderBar />
     </div>

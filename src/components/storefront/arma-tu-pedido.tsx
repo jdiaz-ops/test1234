@@ -158,8 +158,8 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
       <span id="pedido-paquetes" className="block scroll-mt-24" />
       <div className="mx-auto max-w-[1600px] px-4 py-10 sm:px-8">
         <p className="mb-2 font-mono text-xs tracking-widest text-brand-accent">COLECCIÓN</p>
-        <h1 className="mb-2 font-display text-2xl font-semibold text-brand-ink">{heading}</h1>
-        <p className="mb-5 max-w-2xl text-sm leading-relaxed text-brand-ink-soft">{intro ?? `Colecciones enteras o paquetes de ${WHOLESALE_PACK_SIZE} del mismo diseño. Mezcla los que quieras: a más postales, menos pagas por cada una.`}</p>
+        <h1 className={`${intro ? "mb-2" : "mb-4"} font-display text-2xl font-semibold text-brand-ink`}>{heading}</h1>
+        {intro && <p className="mb-5 max-w-2xl text-sm leading-relaxed text-brand-ink-soft">{intro}</p>}
         <ul className="mb-6 flex max-w-3xl flex-wrap gap-x-5 gap-y-1 rounded-xl bg-[#EFE5C8] px-4 py-2 text-xs text-[#4D5A1F] sm:text-sm">
           <li><strong>Mínimo {WHOLESALE_MIN_POSTALES} postales</strong></li>
           <li>Más postales, menos pagas por cada una</li>
