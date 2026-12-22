@@ -13,6 +13,7 @@ import { gzipSync } from "node:zlib";
 import { parseShopifyStorefront } from "@/lib/shopify-theme";
 import { readShopifyStorefront } from "@/server/services/shopify-store-reader";
 import { dibujoArriba, quitarTituloSurtido } from "@/lib/retoque-titulo";
+import sharp from "sharp";
 
 const MARKERS: Record<string, RegExp> = {
   main: /<main\b/gi,
@@ -277,6 +278,53 @@ async function main() {
     const { theme } = await readShopifyStorefront(url);
     console.log("---- letra y colores ----");
     console.log(JSON.stringify({ fonts: theme.fonts, colors: theme.colors }, null, 1));
+    console.log("---- fin ----");
+    return;
+  }
+  if (process.argv[3] === "galerias") {
+    // Modo "galerias": en la página de «Colecciones enteras» saca cada colección (id y nombre), pide sus fotos a la
+    // tienda y mide cada una: las postales sueltas son verticales 2:3. Dice cuántas fotos tiene cada colección y
+    // cuántas son de una postal sola (deberían ser 6), para ver cuáles están completas y cuáles faltan.
+    const res0 = await fetchWithWww(url);
+    const html = await res0.text();
+    const origin = new URL(res0.url).origin;
+    const slug = process.env.PATRON || "lapalmeraviajera";
+    const found = new Map<string, string>();
+    for (const m of html.matchAll(/id\\":\\"(cm[a-z0-9]+)\\",\\"name\\":\\"([^\\]+)\\",\\"slug\\"/g)) found.set(m[1], m[2]);
+    console.log(`Colecciones en la página: ${found.size}`);
+    const rows: { name: string; total: number; postales: number; other: string }[] = [];
+    const entries = [...found.entries()];
+    let next = 0;
+    async function worker() {
+      while (next < entries.length) {
+        const [id, name] = entries[next++];
+        try {
+          const r = await fetch(`${origin}/api/tienda/${slug}/fotos?id=${id}`);
+          const { images = [] } = (await r.json()) as { images?: string[] };
+          let postales = 0;
+          const other: string[] = [];
+          for (const u of images) {
+            try {
+              const b = Buffer.from(await (await fetch(u)).arrayBuffer());
+              const meta = await sharp(b).metadata();
+              const ar = (meta.width ?? 1) / (meta.height ?? 1);
+              if (ar > 0.62 && ar < 0.71) postales++;
+              else other.push(ar.toFixed(2));
+            } catch {
+              other.push("?");
+            }
+          }
+          rows.push({ name, total: images.length, postales, other: other.join(" ") });
+        } catch (e) {
+          rows.push({ name, total: -1, postales: 0, other: String(e).slice(0, 40) });
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: 6 }, () => worker()));
+    rows.sort((a, b) => a.postales - b.postales || a.name.localeCompare(b.name));
+    for (const r of rows) console.log(`${r.postales >= 6 ? "OK " : "FALTA"} | ${r.postales}/6 postales | ${r.total} fotos | ${r.name} | otras: ${r.other}`);
+    const ok = rows.filter((r) => r.postales >= 6).length;
+    console.log(`RESUMEN: ${ok} completas, ${rows.length - ok} incompletas, de ${rows.length}`);
     console.log("---- fin ----");
     return;
   }
