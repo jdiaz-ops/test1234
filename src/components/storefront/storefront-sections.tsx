@@ -3,6 +3,7 @@ import Link from "@/components/storefront/store-link";
 import { PALMERA_LOGO_DATA_URI } from "@/lib/palmera-logo";
 import { HeroSlides } from "@/components/storefront/hero-slides";
 import { StoreImage } from "@/components/storefront/store-image";
+import { shuffled } from "@/lib/shuffle";
 import { ScrollRow } from "@/components/storefront/scroll-row";
 import { PostcardBand } from "@/components/storefront/postcard-band";
 import type {
@@ -757,16 +758,6 @@ function ValueIcon({ name }: { name: string }) {
       {paths[name] ?? paths.hecho}
     </svg>
   );
-}
-
-/// Copia en orden al azar (Fisher–Yates).
-function shuffled<T>(list: T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
 }
 
 /// Bloque personalizado (ver CUSTOM_BLOCK en storefront-sections.ts): con

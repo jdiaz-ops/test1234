@@ -11,6 +11,7 @@ import { WholesaleIntro, WholesaleOutro } from "@/components/storefront/wholesal
 import { CustomBlockSection } from "@/components/storefront/storefront-sections";
 import type { CustomBlockConfig } from "@/lib/storefront-sections";
 import { splitStyleFromName } from "@/components/storefront/product-card";
+import { shuffled } from "@/lib/shuffle";
 import { StoreHeader } from "@/components/storefront/store-header";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { wholesaleMenu } from "@/lib/wholesale-menu";
@@ -57,7 +58,7 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
       <WholesaleRow
         title="Colecciones enteras"
         text="Surtidos de 36: 6 de cada uno de los 6 diseños, listos para exhibir"
-        cards={surtidos.slice(0, 12).map((s) => ({ key: s.id, imageUrl: s.imageUrl, ...splitStyleFromName(s.name, s.attributes ?? {}), price: `36 postales · ${copFormat(first * 36)}` }))}
+        cards={shuffled(surtidos).slice(0, 12).map((s) => ({ key: s.id, imageUrl: s.imageUrl, ...splitStyleFromName(s.name, s.attributes ?? {}), price: `36 postales · ${copFormat(first * 36)}` }))}
         href={`${basePath}/mayoristas/coleccion/colecciones-enteras`}
         endLabel="Ver todas las colecciones →"
         contain
@@ -65,7 +66,7 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
       <WholesaleRow
         title="Postales sueltas"
         text="Escoge tus diseños, en paquetes de 6 del mismo diseño"
-        cards={paquetes.slice(0, 12).map((p) => ({ key: p.id, imageUrl: p.imageUrl, ...splitStyleFromName(p.name, p.attributes), price: `Paquete de 6 · ${copFormat(first * 6)}` }))}
+        cards={shuffled(paquetes).slice(0, 12).map((p) => ({ key: p.id, imageUrl: p.imageUrl, ...splitStyleFromName(p.name, p.attributes), price: `Paquete de 6 · ${copFormat(first * 6)}` }))}
         href={`${basePath}/mayoristas/coleccion/todas`}
         endLabel="Ver todas las postales →"
       />
