@@ -1,3 +1,4 @@
+import { COLECCION_NOMBRES_CORTOS } from "@/lib/palmera-colecciones";
 import { prisma } from "@/lib/prisma";
 import { serieYSurtido, slugSerieYSurtido } from "@/lib/palmera-vocabulario";
 import { saveRedirects } from "@/server/services/storefront-redirect-service";
@@ -723,9 +724,11 @@ export async function applyPalmeraColeccionesBanner(brandId: string): Promise<"d
     data: { config: { ...old, name: "¿Qué postal buscas hoy?", title: "¿Qué postal buscas hoy?", text: "Para ti, para enmarcar o para regalar", items } as Prisma.InputJsonValue },
   });
   // Banner de colecciones.
-  const cols = await prisma.brandCollection.findMany({ where: { brandId, name: { in: COLECCIONES_BANNER.map((c) => c.name) } }, select: { name: true, slug: true, imageUrl: true } });
+  // Con el nombre largo o con el corto (el paso de nombres cortos puede haber corrido ya).
+  const namesOf = (name: string) => [name, COLECCION_NOMBRES_CORTOS[name]].filter((n): n is string => Boolean(n));
+  const cols = await prisma.brandCollection.findMany({ where: { brandId, name: { in: COLECCIONES_BANNER.flatMap((c) => namesOf(c.name)) } }, select: { name: true, slug: true, imageUrl: true } });
   const cards = COLECCIONES_BANNER.flatMap((c) => {
-    const f = cols.find((x) => x.name === c.name);
+    const f = namesOf(c.name).map((n) => cols.find((x) => x.name === n)).find(Boolean);
     return f?.imageUrl ? [{ imageUrl: f.imageUrl, title: c.label, text: c.text, buttonText: "", link: `/coleccion/${f.slug}` }] : [];
   });
   if (cards.length < 4) return "later";
@@ -822,12 +825,13 @@ export async function applyPalmeraColeccionesMas(brandId: string): Promise<"done
     { names: ["Reptiles y anfibios de Colombia"], label: "Reptiles y anfibios", text: "Para los curiosos de la selva" },
     { names: ["Objetos de devoción"], label: "Objetos de devoción", text: "Para tu altar" },
   ];
+  const withShort = (names: string[]) => names.flatMap((n) => [n, COLECCION_NOMBRES_CORTOS[n]].filter((x): x is string => Boolean(x)));
   const config = sec.config as { items?: { imageUrl?: string; link?: string }[] };
   const items = [...(config.items ?? [])];
-  const cols = await prisma.brandCollection.findMany({ where: { brandId, name: { in: more.flatMap((m) => m.names) } }, select: { name: true, slug: true, imageUrl: true } });
+  const cols = await prisma.brandCollection.findMany({ where: { brandId, name: { in: more.flatMap((m) => withShort(m.names)) } }, select: { name: true, slug: true, imageUrl: true } });
   let added = 0;
   for (const m of more) {
-    const c = m.names.map((n) => cols.find((x) => x.name === n)).find((x) => x?.imageUrl);
+    const c = withShort(m.names).map((n) => cols.find((x) => x.name === n)).find((x) => x?.imageUrl);
     if (!c?.imageUrl) continue;
     const link = `/coleccion/${c.slug}`;
     if (items.some((i) => i.link === link || i.imageUrl === c.imageUrl)) continue;
@@ -859,6 +863,17 @@ export async function applyPalmeraBuscador(brandId: string): Promise<"done" | "l
   rest.splice(at, 0, row);
   for (const [position, sec] of rest.entries()) if (sec.position !== position) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { position } });
   return "done";
+}
+
+/// 2026-12-22: nombres cortos de las colecciones (sin «de Colombia» ni «I»), para que no se corten en la página
+/// de colecciones. Solo cambia el nombre: los enlaces (slug) quedan igual. No se repite.
+export async function applyPalmeraNombresCortos(brandId: string): Promise<number> {
+  let renamed = 0;
+  for (const [long, short] of Object.entries(COLECCION_NOMBRES_CORTOS)) {
+    const r = await prisma.brandCollection.updateMany({ where: { brandId, name: long }, data: { name: short } });
+    renamed += r.count;
+  }
+  return renamed;
 }
 
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
