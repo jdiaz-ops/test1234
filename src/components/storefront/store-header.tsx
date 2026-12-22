@@ -527,11 +527,6 @@ export function StoreHeader({
             {desktopCentered && <div className="hidden sm:flex justify-center">{desktopNav}</div>}
             <div className={`flex items-center gap-4 ${desktopCentered ? "justify-end" : ""}`}>
               {!desktopCentered && desktopNav}
-              {wholesale && (
-                <Link href={basePath || "/"} className="whitespace-nowrap rounded-full border border-brand-line px-3 py-1.5 text-sm font-semibold text-brand-ink hover:bg-brand-accent-soft">
-                  Ir a la tienda →
-                </Link>
-              )}
               {searchLink(false)}
               {cartButton}
             </div>
@@ -570,11 +565,6 @@ export function StoreHeader({
             </div>
             {searchBar && <div className="px-4 pt-4">{searchBar}</div>}
             <nav className="flex-1 overflow-y-auto p-4 flex flex-col gap-1">
-              {wholesale && (
-                <Link href={basePath || "/"} onClick={() => setMenuOpen(false)} className="mb-2 rounded-full border border-brand-line px-4 py-2 text-center text-sm font-semibold text-brand-ink">
-                  Ir a la tienda →
-                </Link>
-              )}
               {renderMobileItems(menuItems, 0)}
             </nav>
           </div>
