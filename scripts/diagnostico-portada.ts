@@ -294,7 +294,16 @@ async function main() {
       if (!res.ok) { console.log(`✗ ${u} → ${res.status}`); continue; }
       const buffer = Buffer.from(await res.arrayBuffer());
       const result = await quitarTituloSurtido(buffer);
-      if (!result.ok) { console.log(`· sin tocar (${result.motivo}): ${u}`); continue; }
+      if (!result.ok) {
+        console.log(`· sin tocar (${result.motivo}): ${u}`);
+        // Con PATRON (fotos concretas) se dibuja también la parte de arriba de las rechazadas, las primeras de cada motivo.
+        if (only) {
+          const seen = (globalThis as { __motivos?: Record<string, number> }).__motivos ?? ((globalThis as { __motivos?: Record<string, number> }).__motivos = {});
+          seen[result.motivo] = (seen[result.motivo] ?? 0) + 1;
+          if (seen[result.motivo] <= 2) console.log("DIBUJO\n" + (await dibujoArriba(buffer)));
+        }
+        continue;
+      }
       console.log(`✔ se pintaría: ${u}\n  ${result.width}×${result.height} · postales desde y=${result.artStart} · bandas ${result.bandas.map((b) => `${b.y0}-${b.y1}`).join(", ")}`);
       console.log("ANTES\n" + (await dibujoArriba(buffer)));
       console.log("DESPUÉS\n" + (await dibujoArriba(result.buffer)));
