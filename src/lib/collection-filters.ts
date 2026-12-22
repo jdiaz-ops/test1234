@@ -193,11 +193,19 @@ export function buildFacets(products: FilterableProduct[]): { facets: Facet[]; p
     const values = Array.from(facet.counts, ([value, count]) => ({ value, count })).sort((a, b) =>
       key === COLOR_FAMILY_FACET ? compareColorFamilies(a.value, b.value) : b.count - a.count || a.value.localeCompare(b.value, "es", { numeric: true }),
     );
+    // «Toda Colombia» (las postales que no son de un lugar en particular) va al final de «Lugar».
+    if (key === facetKey(PLACE_LABEL)) values.sort((a, b) => Number(a.value === "Toda Colombia") - Number(b.value === "Toda Colombia"));
     facets.push({ key, label: facet.label, values });
   }
   // Las más útiles primero: la familia de color, después pocas opciones
   // claras antes que listas largas, y el tamaño al final.
+  // En una colección que junta varias (Toda la naturaleza, Todas las postales) lo primero es elegir cuál:
+  // «Colección» (hasta 30 opciones), después «Tema» y el estilo.
+  const contextRank = (f: Facet) => (f.key === "coleccion" && f.values.length <= 30 ? 0 : f.key === "tema" ? 1 : f.key === "estilo" ? 2 : 9);
   facets.sort((a, b) => {
+    const ra = contextRank(a);
+    const rb = contextRank(b);
+    if (ra !== rb) return ra - rb;
     if (a.key === COLOR_FAMILY_FACET) return -1;
     if (b.key === COLOR_FAMILY_FACET) return 1;
     if (a.key === facetKey(SIZE_LABEL)) return 1;

@@ -70,7 +70,11 @@ export default async function StorefrontCollectionPage({
     getCollectionRecommendations(brand.id, collection.slug, { showSoldOut: theme.productListing.showSoldOut }),
   ]);
 
-  const products = collection.products.map((p) => p.product);
+  // En las colecciones de postales (todas menos «Series de 6 postales» y «Mayoristas») van solo las postales
+  // sueltas: las series y los surtidos viven en sus propias colecciones. Pedido del 2026-12-22.
+  const keepsBundles = ["series-de-6", "kits-de-6", "mayoristas"].includes(collection.slug);
+  const isBundle = (attributes: unknown) => ["Serie", "Kit", "Surtido", "Pack"].includes(String((attributes as Record<string, unknown> | null)?.Tipo ?? ""));
+  const products = collection.products.map((p) => p.product).filter((p) => keepsBundles || !isBundle(p.attributes));
   const trail = collectionTrail(menuItems, collection.slug);
   // Cuenta regresiva de la marca (ej. hasta cuándo van unos precios
   // especiales): solo mientras no haya terminado.

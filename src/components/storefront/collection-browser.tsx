@@ -37,8 +37,8 @@ function FacetGroup({
   onToggle: (value: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
-  // «Colección» tiene decenas de opciones: va cerrada hasta que la abran (o la usen).
-  const [open, setOpen] = useState(facet.key !== "coleccion" || chosen.length > 0);
+  // «Colección» con decenas de opciones va cerrada hasta que la abran (o la usen); con pocas, abierta.
+  const [open, setOpen] = useState(facet.key !== "coleccion" || chosen.length > 0 || facet.values.length <= 12);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const values = q ? facet.values.filter((v) => v.value.toLowerCase().includes(q)) : facet.values;

@@ -176,3 +176,18 @@ describe("filtros fusionados de La Palmera Viajera", () => {
     expect(mine.map((x) => x.price)).toContain(30000);
   });
 });
+
+describe("filtros según la colección (2026-12-22)", () => {
+  const item = (id: string, attrs: Record<string, string>) => ({ id, name: id, price: 6000, stock: null, attributes: attrs });
+  it("pone «Colección» primero y «Toda Colombia» al final de «Lugar»", () => {
+    const products = [
+      item("a", { Estilo: "Óleo", Destino: "Colombia", "Colección": "Palmas" }),
+      item("b", { Estilo: "Serigrafía", Destino: "Cartagena", "Colección": "Árboles" }),
+      item("c", { Estilo: "Óleo", Destino: "Cartagena", "Colección": "Árboles" }),
+    ];
+    const { facets } = buildFacets(products);
+    expect(facets.map((f) => f.key)[0]).toBe("coleccion");
+    const lugar = facets.find((f) => f.key === "lugar")!;
+    expect(lugar.values.at(-1)!.value).toBe("Toda Colombia");
+  });
+});
