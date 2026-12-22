@@ -128,6 +128,18 @@ export const CARD_BUTTON_CLASS =
 export const CARD_PRIMARY_BUTTON_CLASS =
   "bg-brand-button text-brand-button-text hover:opacity-90 disabled:opacity-40";
 
+/// El estilo va en su propia línea (pedido del 2026-12-22): «Postal Portón de La Candelaria · Papel recortado»
+/// pasa a «Postal Portón de La Candelaria» y, debajo, «Estilo: Papel recortado». En las series también se
+/// quita el «de Colombia» del final del nombre.
+export function splitStyleFromName(name: string, attributes?: Record<string, string>): { title: string; style: string | null } {
+  const style = attributes?.Estilo?.trim() || null;
+  if (!style) return { title: name, style: null };
+  const suffix = ` · ${style}`;
+  if (!name.endsWith(suffix)) return { title: name, style };
+  const title = name.slice(0, -suffix.length).replace(/ de Colombia$/, "");
+  return { title, style };
+}
+
 /// % de descuento cuando hay un precio tachado mayor al real — null si
 /// el producto no está en oferta.
 export function discountPercent(price: number, compareAtPrice: number | null | undefined) {
@@ -197,6 +209,7 @@ export function ProductCard({
   const href = `${basePath}/${product.slug}`;
   const withVariants = Boolean(product.hasVariants && product.variants && product.variants.length > 0);
   const buttonClass = `${CARD_BUTTON_CLASS} ${CARD_PRIMARY_BUTTON_CLASS}`;
+  const cardTitle = splitStyleFromName(product.name, product.attributes);
   return (
     <div className={`flex flex-col ${className}`}>
       <CardMedia shape={product.shape} productId={product.id} href={href} src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw" cart={product.type === "PHYSICAL" && product.slug ? { id: product.id, slug: product.slug, name: product.name, price: product.price, compareAtPrice: product.compareAtPrice, imageUrl: product.imageUrl, stock: product.stock, type: product.type, hasVariants: withVariants, priceFrom: product.priceFrom, ...(withVariants ? { optionNames: product.optionNames, variants: product.variants } : {}) } : undefined}>
@@ -221,7 +234,12 @@ export function ProductCard({
           {product.attributes?.Tipo === "Mayoristas" && (
             <p className="text-[10px] font-mono uppercase tracking-widest text-brand-accent mb-0.5">Surtido mayorista</p>
           )}
-          <p className="text-sm font-semibold text-brand-ink leading-snug line-clamp-2">{product.name}</p>
+          <p className="text-sm font-semibold text-brand-ink leading-snug line-clamp-2">{cardTitle.title}</p>
+          {cardTitle.style && (
+            <p className="mt-0.5 text-xs text-brand-accent sm:text-sm">
+              <span className="font-bold">Estilo:</span> {cardTitle.style}
+            </p>
+          )}
         </Link>
         {withVariants ? (
           <CardVariantPicker product={product} basePath={basePath} buttonClassName={buttonClass} />

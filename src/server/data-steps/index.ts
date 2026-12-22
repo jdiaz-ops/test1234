@@ -1,3 +1,4 @@
+import { retireFromCatalog, RETIRED_COLLECTION_PREFIXES } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { prisma } from "@/lib/prisma";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
 import { applyPalmeraTodoSoloPostales, groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5, organizeMenuV6 } from "@/server/services/store-presets/lapalmeraviajera-unir";
@@ -1053,9 +1054,20 @@ export const DATA_STEPS: DataStep[] = [
       return applyPalmeraPieDePagina(brandId);
     },
   },
+  {
+    // Retira del catálogo la colección de Navidad (postales, series, surtidos, menú) y todo lo de estilo Grabado antiguo.
+    id: "lapalmeraviajera:079-retirar-navidad-y-grabado",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await retireFromCatalog(brandId);
+      return "done";
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
-  ...NEW_COLLECTIONS.flatMap((spec): DataStep[] => [
+  ...NEW_COLLECTIONS.filter((spec) => !RETIRED_COLLECTION_PREFIXES.includes(spec.prefix)).flatMap((spec): DataStep[] => [
     {
       id: `lapalmeraviajera:coleccion-${spec.prefix}-armar`,
       independent: true,

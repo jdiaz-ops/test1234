@@ -1,3 +1,4 @@
+import { isRetiredProduct } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { prisma } from "@/lib/prisma";
 import { optimizeImageUpload } from "@/lib/image-optimize";
 import { uploadFile } from "@/lib/file-upload";
@@ -110,13 +111,15 @@ export async function publishLaPalmeraProducts(brandId: string, stock: number | 
       NOT: [{ externalId: { in: ["lpv-kit-6", "lpv-pack-mayorista"] } }, { externalId: { endsWith: "-kit" } }, { externalId: { endsWith: "-pack" } }],
       images: { some: {}, none: { url: { contains: "drive.google.com" } } },
     },
-    select: { id: true, hasVariants: true },
+    select: { id: true, hasVariants: true, externalId: true, attributes: true },
   });
+  // Lo retirado del catálogo (Navidad, estilo Grabado antiguo) no se vuelve a activar.
+  const toPublish = products.filter((p) => !isRetiredProduct(p.externalId, p.attributes));
   const total = await prisma.product.count({
     where: { brandId, externalId: { startsWith: "lpv-" }, NOT: [{ externalId: { in: ["lpv-kit-6", "lpv-pack-mayorista"] } }, { externalId: { endsWith: "-kit" } }, { externalId: { endsWith: "-pack" } }] },
   });
   await prisma.$transaction(
-    products.flatMap((p) => [
+    toPublish.flatMap((p) => [
       prisma.product.update({
         where: { id: p.id },
         data: { status: "ACTIVE", available: true, ...(p.hasVariants || stock == null ? {} : { stock }) },
@@ -124,5 +127,5 @@ export async function publishLaPalmeraProducts(brandId: string, stock: number | 
       ...(p.hasVariants && stock != null ? [prisma.productVariant.updateMany({ where: { productId: p.id }, data: { stock } })] : []),
     ]),
   );
-  return { published: products.length, waitingForPhotos: total - products.length };
+  return { published: toPublish.length, waitingForPhotos: total - toPublish.length };
 }
