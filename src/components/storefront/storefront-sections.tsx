@@ -828,6 +828,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
                 <div>
                   <p className="font-display text-lg font-semibold leading-tight text-brand-ink sm:text-xl">{card.title}</p>
                   {card.text && <p className="mt-0.5 text-xs text-brand-ink-soft sm:text-sm">{card.text}</p>}
+                  {card.buttonText && href && <p className="mt-1 text-xs font-semibold text-brand-accent sm:text-sm">{card.buttonText}</p>}
                 </div>
               </div>
             );

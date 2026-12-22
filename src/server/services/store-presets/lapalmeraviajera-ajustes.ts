@@ -742,6 +742,17 @@ export async function applyPalmeraColeccionesBanner(brandId: string): Promise<"d
   return "done";
 }
 
+/// 2026-12-22: micro-enlace «Ver postales →» (y «Ver todas →») en los 4 recuadros de «¿Qué postal buscas hoy?». No se repite.
+export async function applyPalmeraVerPostales(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } });
+  const sec = sections.find((x) => ["¿Qué postal buscas hoy?", "Encuentra tu postal"].includes((x.config as { name?: string } | null)?.name ?? ""));
+  if (!sec) return "later";
+  const config = sec.config as { items?: { link?: string }[] };
+  const items = (config.items ?? []).map((i) => ({ ...i, buttonText: /todas-las-postales/.test(i.link ?? "") ? "Ver todas →" : "Ver postales →" }));
+  await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
