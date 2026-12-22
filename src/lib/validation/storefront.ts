@@ -27,6 +27,8 @@ export const quoteShippingSchema = z.object({
   region: z.string().min(1, "Elige tu departamento"),
   orderAmountCents: z.coerce.number().min(0),
   weightKg: z.coerce.number().min(0),
+  /// Pedido mayorista: el envío gratis es el suyo, no el de la tienda.
+  wholesale: z.boolean().optional(),
 });
 
 /// shippingAddress/shippingCity y servicePreferredAt son mutuamente

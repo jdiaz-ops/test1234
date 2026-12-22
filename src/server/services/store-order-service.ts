@@ -3,7 +3,7 @@ import { cardProductSelect } from "@/lib/card-product-select";
 import { stockWhere, type StockOptions } from "@/lib/product-stock";
 import { cache } from "react";
 import { parseLpv } from "@/lib/palmera-afinidad";
-import { WHOLESALE_MIN_POSTALES, WHOLESALE_PACK_SIZE, wholesaleQuote } from "@/lib/wholesale-pricing";
+import { WHOLESALE_FREE_SHIPPING_FROM, WHOLESALE_MIN_POSTALES, WHOLESALE_PACK_SIZE, wholesaleQuote } from "@/lib/wholesale-pricing";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { newStoreOrderReference } from "@/lib/payment-reference";
@@ -271,9 +271,21 @@ export async function getComplementaryProducts(brandId: string, cartProductIds: 
 /// tienda no tiene zonas, ninguna cubre el departamento, o ninguna tarifa
 /// de la zona aplica al pedido — el checkout muestra el mensaje
 /// correspondiente en cada caso.
+/// La tarifa de envío de un pedido. En un pedido mayorista no vale el envío gratis por monto de la tienda
+/// ($120.000): el mayorista tiene el suyo, desde WHOLESALE_FREE_SHIPPING_FROM.
+function pickRateForChannel<T extends { price: number | string | { toString(): string }; condition: string; conditionValue: number | string | { toString(): string } | null; conditionMaxValue?: number | string | { toString(): string } | null }>(
+  priced: T[],
+  cart: { orderAmountCents: number; weightKg: number },
+  wholesale: boolean,
+): { rate: T | null; free: boolean } {
+  if (!wholesale) return { rate: pickShippingRate(priced, cart), free: false };
+  const paid = priced.filter((r) => !(Number(r.price) === 0 && r.condition === "MIN_ORDER_AMOUNT"));
+  return { rate: pickShippingRate(paid.length > 0 ? paid : priced, cart), free: cart.orderAmountCents >= WHOLESALE_FREE_SHIPPING_FROM * 100 };
+}
+
 export async function quoteShipping(
   brandId: string,
-  params: { region: string; orderAmountCents: number; weightKg: number },
+  params: { region: string; orderAmountCents: number; weightKg: number; wholesale?: boolean },
 ) {
   const zones = await listShippingZones(brandId);
   if (zones.length === 0) return { ok: false as const, reason: "NO_ZONES" as const };
@@ -283,14 +295,11 @@ export async function quoteShipping(
   // permite) no se cotiza: si es la única que aplica, la zona queda
   // bloqueada hasta que la marca le ponga precio.
   const priced = zone.rates.filter((r) => !r.pendingPrice);
-  const rate = pickShippingRate(priced, {
-    orderAmountCents: params.orderAmountCents,
-    weightKg: params.weightKg,
-  });
+  const { rate, free } = pickRateForChannel(priced, { orderAmountCents: params.orderAmountCents, weightKg: params.weightKg }, Boolean(params.wholesale));
   if (!rate) {
     return { ok: false as const, reason: priced.length < zone.rates.length ? ("RATE_PENDING_PRICE" as const) : ("NO_RATE_MATCH" as const) };
   }
-  return { ok: true as const, shippingCents: Math.round(Number(rate.price) * 100), rateName: rate.name };
+  return { ok: true as const, shippingCents: free ? 0 : Math.round(Number(rate.price) * 100), rateName: rate.name };
 }
 
 /// El código que escribió la compradora: el de una creadora (un % y su
@@ -636,10 +645,7 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
     }
     // Sin las tarifas que todavía no tienen precio (ver quoteShipping).
     const priced = zone.rates.filter((r) => !r.pendingPrice);
-    const rate = pickShippingRate(priced, {
-      orderAmountCents: afterDiscount,
-      weightKg: totalWeightKg,
-    });
+    const { rate, free: wholesaleFree } = pickRateForChannel(priced, { orderAmountCents: afterDiscount, weightKg: totalWeightKg }, wholesale);
     if (!rate) {
       throw new StoreOrderError(
         priced.length < zone.rates.length
@@ -649,7 +655,7 @@ export async function createStoreOrder(slug: string, input: CreateOrderInput) {
     }
     // Con un código de envío gratis la zona igual tiene que cubrir el
     // departamento (la marca envía allá), pero no se cobra.
-    shippingCents = freeShipping ? 0 : Math.round(Number(rate.price) * 100);
+    shippingCents = freeShipping || wholesaleFree ? 0 : Math.round(Number(rate.price) * 100);
     shippingMethod = rate.name;
   }
 

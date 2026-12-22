@@ -8,6 +8,9 @@
 /// Lo usan el carrito (para mostrar), el pago y el servidor (para cobrar).
 
 export const WHOLESALE_MIN_POSTALES = 36;
+/// Envío gratis en pedidos mayoristas desde este monto (COP), pedido del 2026-12-22. Reemplaza al envío gratis
+/// de $120.000 de la tienda, que no aplica a mayoristas.
+export const WHOLESALE_FREE_SHIPPING_FROM = 150000;
 /// Las postales sueltas se piden en paquetes de 6 del mismo diseño.
 export const WHOLESALE_PACK_SIZE = 6;
 export const WHOLESALE_TIERS = [

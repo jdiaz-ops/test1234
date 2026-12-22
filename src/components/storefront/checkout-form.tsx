@@ -340,7 +340,7 @@ export function CheckoutForm({
     fetch(`/api/tienda/${brandSlug}/envio`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ region, orderAmountCents: Math.round(afterDiscount * 100), weightKg: 0 }),
+      body: JSON.stringify({ region, orderAmountCents: Math.round(afterDiscount * 100), weightKg: 0, wholesale: Boolean(wholesale) }),
     })
       .then((r) => r.json())
       .then((body) => {

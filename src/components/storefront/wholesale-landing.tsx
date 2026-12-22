@@ -2,7 +2,7 @@ import Link from "@/components/storefront/store-link";
 import { PostcardBand } from "@/components/storefront/postcard-band";
 import { StoreImage } from "@/components/storefront/store-image";
 import { copFormat } from "@/lib/pack-pricing";
-import { WHOLESALE_TIERS } from "@/lib/wholesale-pricing";
+import { WHOLESALE_FREE_SHIPPING_FROM, WHOLESALE_MIN_POSTALES, WHOLESALE_TIERS } from "@/lib/wholesale-pricing";
 
 type Tile = { imageUrl: string | null; title: string; text: string; link: string; cta: string; external?: boolean };
 
@@ -17,6 +17,9 @@ export function WholesaleIntro({ basePath, images, tiles }: { basePath: string; 
         <div className="mx-auto max-w-[1600px] px-4 py-10 text-center sm:px-8 sm:py-14">
           <h1 className="font-display text-2xl font-semibold text-brand-ink sm:text-4xl">¿Qué necesitas para tu vitrina?</h1>
           <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">Para hoteles, hostales y tiendas</p>
+          <p className="mx-auto mt-3 inline-block rounded-full border border-brand-accent/50 bg-brand-accent-soft px-4 py-1.5 text-sm font-semibold text-brand-ink">
+            Pedido mínimo: {WHOLESALE_MIN_POSTALES} postales · Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)}
+          </p>
           <div className="mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
             {tiles.map((t) => {
               const body = (
@@ -42,17 +45,23 @@ export function WholesaleIntro({ basePath, images, tiles }: { basePath: string; 
       </section>
       <section className="bg-[#EFE5C8] text-[#4D5A1F]">
         <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:px-8 sm:py-14">
-          <h2 className="font-display text-2xl font-semibold sm:text-3xl">Cuantas más postales, menos pagas por cada una</h2>
-          <p className="mt-1 text-sm opacity-80 sm:text-base">El precio por postal baja según el total de tu pedido.</p>
+          <h2 className="font-display text-2xl font-semibold sm:text-3xl">Tu pedido crece, tu precio baja</h2>
+          <p className="mt-1 text-sm opacity-80 sm:text-base">Mezcla surtidos y postales sueltas: todo suma.</p>
           <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-5">
-            {WHOLESALE_TIERS.map((tier, i) => (
-              <div key={tier.from} className={`rounded-2xl border bg-[#FBF7EA] px-2 py-4 sm:py-6 ${i === 1 ? "border-2 border-brand-accent" : "border-brand-line"}`}>
-                <p className="font-display text-3xl font-semibold leading-none sm:text-4xl">{tier.from}</p>
-                <p className="text-xs opacity-70">{i === WHOLESALE_TIERS.length - 1 ? "o más postales" : "postales"}</p>
-                <p className="mt-2 text-sm font-bold sm:text-base">{copFormat(tier.unit)} c/u</p>
-              </div>
-            ))}
+            {WHOLESALE_TIERS.map((tier, i) => {
+              const labels = ["Pedido mínimo", "Para surtir bien", "El mejor precio"];
+              return (
+                <div key={tier.from} className={`rounded-2xl border bg-[#FBF7EA] px-2 py-4 sm:py-6 ${i === 0 ? "border-2 border-brand-accent" : "border-brand-line"}`}>
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand-accent">{labels[i]}</p>
+                  <p className="mt-1 font-display text-3xl font-semibold leading-none sm:text-4xl">{tier.from}</p>
+                  <p className="text-xs opacity-70">{i === WHOLESALE_TIERS.length - 1 ? "o más postales" : "postales"}</p>
+                  <p className="mt-2 text-sm font-bold sm:text-base">{copFormat(tier.unit)} c/u</p>
+                  <p className="text-xs opacity-70">{i === WHOLESALE_TIERS.length - 1 ? "desde " : ""}{copFormat(tier.from * tier.unit)}</p>
+                </div>
+              );
+            })}
           </div>
+          <p className="mt-5 text-sm font-semibold">Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)}</p>
         </div>
       </section>
       <div id="surtidos" className="scroll-mt-24 bg-brand-bg pt-10 text-center sm:pt-14">

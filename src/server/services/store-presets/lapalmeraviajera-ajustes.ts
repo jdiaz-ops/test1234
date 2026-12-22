@@ -1004,6 +1004,30 @@ export async function applyPalmeraMontaje(brandId: string): Promise<"done" | "la
   return "done";
 }
 
+/// 2026-12-22: los surtidos mayoristas se ofrecen solo en tamaño de 36 (6 de cada diseño): para más postales se
+/// suma otro surtido o se agregan paquetes de 6. Se quitan los tamaños de 72 y 144. Si una opción ya tuvo pedidos
+/// no se borra: queda sin inventario. Devuelve cuántas quitó. No se repite.
+export async function applyPalmeraSurtidoUnico(brandId: string): Promise<number> {
+  const variants = await prisma.productVariant.findMany({
+    where: {
+      product: { brandId, externalId: { startsWith: "lpv-" }, OR: [{ externalId: { endsWith: "-PACK" } }, { externalId: "lpv-pack-mayorista" }] },
+      OR: [{ sku: { endsWith: "-P72" } }, { sku: { endsWith: "-P144" } }, { option1Value: { startsWith: "Surtido de 72" } }, { option1Value: { startsWith: "Surtido de 144" } }],
+    },
+    select: { id: true },
+  });
+  let removed = 0;
+  for (const v of variants) {
+    if ((await prisma.storeOrderItem.count({ where: { variantId: v.id } })) > 0) {
+      await prisma.productVariant.update({ where: { id: v.id }, data: { stock: 0 } });
+      continue;
+    }
+    await prisma.productBundleItem.deleteMany({ where: { bundleVariantId: v.id } });
+    await prisma.productVariant.delete({ where: { id: v.id } });
+    removed++;
+  }
+  return removed;
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
