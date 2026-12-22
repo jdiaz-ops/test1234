@@ -5,6 +5,7 @@ import { getStorefrontTheme } from "@/server/services/brand-theme-service";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { getStoreBasePath } from "@/lib/store-base-path";
 import { StoreHeader } from "@/components/storefront/store-header";
+import { withSurtidoCategories } from "@/lib/wholesale-categories";
 import { collectionTrail } from "@/lib/collection-trail";
 import { wholesaleMenu, wholesaleTrail } from "@/lib/wholesale-menu";
 import { ArmaTuPedido } from "@/components/storefront/arma-tu-pedido";
@@ -39,7 +40,9 @@ export default async function WholesaleCollectionPage({ params }: { params: Prom
   const [basePath, menu, catalog] = await Promise.all([getStoreBasePath(slug), listStorefrontMenuForShoppers(brand.id), getWholesaleCatalog(brand.id, showSoldOut)]);
   if (["mayoristas", "series-de-6", "kits-de-6"].includes(collectionSlug)) redirect(`${basePath}/mayoristas`);
 
-  const categories = await getCollectionCategories(brand.id, menu, collectionSlug);
+  // «Todas» y «Colecciones enteras» filtran por las categorías de primer nivel del menú (Naturaleza, Religiosas, Destinos…).
+  const menuSlug = ["todas", "colecciones-enteras"].includes(collectionSlug) ? "todas-las-postales" : collectionSlug;
+  const baseCategories = await getCollectionCategories(brand.id, menu, menuSlug);
   let heading = titleOf(collectionSlug);
   let intro: string | undefined;
   let paquetes = catalog.paquetes;
@@ -58,10 +61,12 @@ export default async function WholesaleCollectionPage({ params }: { params: Prom
     if (paquetes.length === 0) notFound();
   }
 
+  const categories = withSurtidoCategories(baseCategories, catalog.paquetes, catalog.surtidos);
+
   return (
     <div className="min-h-screen bg-brand-bg">
       <StoreHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} menuItems={wholesaleMenu(menu)} wholesale />
-      <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} categories={categories} basePath={basePath} trail={wholesaleTrail(collectionTrail(menu, collectionSlug))} heading={heading ?? "Colección"} intro={intro} />
+      <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} categories={categories} basePath={basePath} trail={collectionSlug === "colecciones-enteras" ? null : wholesaleTrail(collectionTrail(menu, menuSlug))} heading={heading ?? "Colección"} intro={intro} />
       <EndSearchBand brandId={brand.id} basePath={basePath} searchPath={`${basePath}/mayoristas/buscar`} />
       <WholesaleOrderBar />
     </div>

@@ -102,6 +102,8 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
         qty,
         stock: v.stock == null ? null : v.stock * SURTIDO_UNITS,
         attributes: attrs,
+        categories: categories?.byProduct[s.id],
+        subcategories: categories?.subByProduct[s.id],
         addLabel: `Agregar surtido de ${SURTIDO_UNITS}`,
         add: () => fail(addItem({ productId: s.id, variantId: v.id, variantLabel: label, slug: s.slug ?? "", name: s.name, price: v.price ?? s.price, imageUrl: v.imageUrl ?? s.imageUrl, stock: v.stock, type: "PHYSICAL" }, 1)),
         remove: () => updateQuantity(s.id, v.id, qty - 1),
