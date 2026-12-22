@@ -35,7 +35,14 @@ export async function getWholesaleThemeTiles(brandId: string): Promise<{ imageUr
   return items.flatMap((i) => {
     const link = (i.link ? toWholesaleUrl(i.link) : null) ?? (i.title === "Destinos" ? "/mayoristas/destinos" : null);
     if (!i.title || !link || link === "#") return [];
-    return [{ imageUrl: i.imageUrl ?? null, title: i.title, text: "Paquetes de 6 postales", link, cta: "Ver paquetes →" }];
+    // Las frases de la tienda, en clave de negocio (pedido del 2026-12-22).
+    const frases: Record<string, string> = {
+      Naturaleza: "Aves, flores y paisajes que se llevan de recuerdo",
+      Destinos: "El lugar que tus clientes quieren recordar, o regalar",
+      Religiosas: "Vírgenes y santuarios que acompañan",
+      "Todas las postales": "Más de mil, y seguro una es para tu vitrina",
+    };
+    return [{ imageUrl: i.imageUrl ?? null, title: i.title, text: frases[i.title] ?? "Postales en paquetes de 6", link, cta: i.title === "Todas las postales" ? "Ver todas →" : "Ver postales →" }];
   });
 }
 

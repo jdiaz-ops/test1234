@@ -16,9 +16,9 @@ export function WholesaleIntro({ basePath, images, tiles, afterTiles }: { basePa
       <section className="bg-brand-bg">
         <div className="mx-auto max-w-[1600px] px-4 py-10 text-center sm:px-8 sm:py-14">
           <h1 className="font-display text-2xl font-semibold text-brand-ink sm:text-4xl">¿Qué necesitas para tu vitrina?</h1>
-          <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">Para hoteles, hostales y tiendas</p>
+          <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">Para hoteles, hostales y tiendas que quieren contar el país.</p>
           <p className="mx-auto mt-3 inline-block rounded-full border border-brand-accent/50 bg-brand-accent-soft px-4 py-1.5 text-sm font-semibold text-brand-ink">
-            Pedido mínimo: {WHOLESALE_MIN_POSTALES} postales · Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)}
+            Desde {WHOLESALE_MIN_POSTALES} postales · Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)}
           </p>
           <div className="mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {tiles.map((t) => {
