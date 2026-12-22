@@ -12,6 +12,7 @@ import { CustomBlockSection } from "@/components/storefront/storefront-sections"
 import type { CustomBlockConfig } from "@/lib/storefront-sections";
 import { splitStyleFromName } from "@/components/storefront/product-card";
 import { shuffled } from "@/lib/shuffle";
+import { surtidoTarjeta } from "@/lib/palmera-colecciones";
 import { getSearchSectionBlock } from "@/server/services/storefront-search-block";
 import { StoreHeader } from "@/components/storefront/store-header";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
@@ -58,8 +59,11 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
       <WholesaleIntro basePath={basePath} images={bandImages} tiles={tiles} />
       <WholesaleRow
         title="Colecciones enteras"
-        text="Surtidos de 36: 6 de cada uno de los 6 diseños, listos para exhibir"
-        cards={shuffled(surtidos).slice(0, 12).map((s) => ({ key: s.id, imageUrl: s.imageUrl, ...splitStyleFromName(s.name, s.attributes ?? {}), price: `36 postales · ${copFormat(first * 36)}` }))}
+        text="Seis postales que combinan entre sí"
+        cards={shuffled(surtidos).slice(0, 12).map((s) => {
+          const { nombre, frase } = surtidoTarjeta(s.attributes?.["Colección"] ?? s.name.split(" · ")[0]);
+          return { key: s.id, imageUrl: s.imageUrl, title: nombre, style: s.attributes?.Estilo ?? null, price: frase };
+        })}
         href={`${basePath}/mayoristas/coleccion/colecciones-enteras`}
         endLabel="Ver todas las colecciones →"
         contain
