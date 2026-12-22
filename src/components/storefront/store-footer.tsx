@@ -78,7 +78,7 @@ export function StoreFooter({
               <div className="flex items-center gap-3">
                 {logoUrl && (
                   // eslint-disable-next-line @next/next/no-img-element -- logo subido por la marca
-                  <img src={storefrontLogoSrc(brandSlug, logoUrl) ?? logoUrl} alt="" className="h-14 w-auto rounded-xl object-contain" />
+                  <img src={storefrontLogoSrc(brandSlug, logoUrl) ?? logoUrl} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-white/25" />
                 )}
                 <span className="flex flex-col leading-none">
                   <span className="font-display text-xl font-semibold tracking-wide sm:text-2xl">{name.top}</span>

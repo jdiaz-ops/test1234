@@ -4,6 +4,5 @@ export const WHOLESALE_NAV = [
   { label: "Precios por volumen", href: "/mayoristas#precios" },
   { label: "Colecciones enteras", href: "/mayoristas/coleccion/colecciones-enteras" },
   { label: "Postales sueltas", href: "/mayoristas/coleccion/todas" },
-  { label: "Cómo comprar", href: "/mayoristas#como-comprar" },
   { label: "Contacto", href: "/mayoristas#contacto" },
 ];

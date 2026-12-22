@@ -7,7 +7,7 @@ import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
 import { prisma } from "@/lib/prisma";
 import { WholesaleOrderBar } from "@/components/storefront/wholesale-order-bar";
-import { WholesaleIntro, WholesaleOutro } from "@/components/storefront/wholesale-landing";
+import { WholesaleIntro } from "@/components/storefront/wholesale-landing";
 import { CustomBlockSection } from "@/components/storefront/storefront-sections";
 import type { CustomBlockConfig } from "@/lib/storefront-sections";
 import { splitStyleFromName } from "@/components/storefront/product-card";
@@ -76,7 +76,6 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
       ) : (
         <WholesaleSearchBand basePath={basePath} />
       )}
-      <WholesaleOutro instagramHandle={brand.instagramHandle} />
       <WholesaleOrderBar />
     </div>
   );
