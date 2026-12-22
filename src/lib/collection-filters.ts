@@ -214,9 +214,16 @@ export function buildFacets(products: FilterableProduct[], options: { categoryOr
   // «Colección» (hasta 30 opciones), después «Tema» y el estilo.
   const contextRank = (f: Facet) => (f.key === facetKey(CATEGORY_LABEL) ? -1 : f.key === "coleccion" && f.values.length <= 30 ? 0 : f.key === "tema" ? 1 : f.key === "estilo" ? 2 : 9);
   // Con «Categoría» (las del menú), «Colección» sobra: sus nombres internos solo confunden.
-  if (facets.some((f) => f.key === facetKey(CATEGORY_LABEL))) {
+  const categoria = facets.find((f) => f.key === facetKey(CATEGORY_LABEL));
+  if (categoria) {
     const i = facets.findIndex((f) => f.key === "coleccion");
     if (i >= 0) facets.splice(i, 1);
+    // «Tema» (Naturaleza, Religiosas) repite lo mismo que «Categoría»: si todas sus opciones ya están ahí, sobra.
+    const t = facets.findIndex((f) => f.key === "tema");
+    if (t >= 0) {
+      const names = new Set(categoria.values.map((v) => facetKey(v.value)));
+      if (facets[t].values.every((v) => names.has(facetKey(v.value)))) facets.splice(t, 1);
+    }
   }
   facets.sort((a, b) => {
     const ra = contextRank(a);

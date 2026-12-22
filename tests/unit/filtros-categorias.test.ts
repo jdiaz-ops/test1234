@@ -61,4 +61,16 @@ describe("filtros con números en vivo", () => {
     expect(oleo.facets.categoria.get("Árboles y palmas") ?? 0).toBe(0); // ninguna serigrafía de árboles: se apaga
     expect(oleo.facets.categoria.get("Flores")).toBe(1);
   });
+
+  it("«Tema» no se repite cuando «Categoría» ya trae las mismas opciones", () => {
+    const items: FilterableProduct[] = [
+      { id: "1", name: "A", price: 6000, stock: 5, attributes: { Tema: "Naturaleza", Estilo: "Óleo" }, categories: ["Naturaleza"] },
+      { id: "2", name: "B", price: 6000, stock: 5, attributes: { Tema: "Religiosas", Estilo: "Óleo" }, categories: ["Religiosas"] },
+    ];
+    const keys = buildFacets(items).facets.map((f) => f.key);
+    expect(keys).toContain("categoria");
+    expect(keys).not.toContain("tema");
+    // Sin categorías, «Tema» se queda.
+    expect(buildFacets(items.map((p) => ({ ...p, categories: undefined }))).facets.map((f) => f.key)).toContain("tema");
+  });
 });
