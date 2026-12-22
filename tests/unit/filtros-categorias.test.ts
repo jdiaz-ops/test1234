@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { collectionCategoryOptions, type TrailNode } from "@/lib/collection-trail";
+import { buildFacets, EMPTY_FILTERS, liveCounts, productFacetValues, type FilterableProduct } from "@/lib/collection-filters";
+
+const menu: TrailNode[] = [
+  {
+    id: "g1", label: "Naturaleza", url: "#", children: [
+      { id: "h1", label: "Ver toda la naturaleza", url: "/coleccion/toda-la-naturaleza" },
+      { id: "c1", label: "Árboles y palmas", url: "/coleccion/arboles" },
+      { id: "c2", label: "Aves y animales", url: "/coleccion/todas-las-aves-y-animales" },
+      { id: "c3", label: "Flores", url: "/coleccion/flores" },
+    ],
+  },
+  { id: "g2", label: "Religiosas", url: "#", children: [{ id: "h2", label: "Ver todo lo religioso", url: "/coleccion/todo-lo-religioso" }, { id: "r1", label: "Vírgenes", url: "/coleccion/virgenes" }, { id: "r2", label: "Objetos", url: "/coleccion/objetos" }] },
+  { id: "t", label: "Todas las postales", url: "/coleccion/todas-las-postales" },
+];
+
+describe("categorías del filtro, según el menú", () => {
+  it("en «Ver toda la naturaleza» son sus hermanas, sin la «Ver toda…»", () => {
+    expect(collectionCategoryOptions(menu, "toda-la-naturaleza")).toEqual([
+      { label: "Árboles y palmas", slugs: ["arboles"] },
+      { label: "Aves y animales", slugs: ["todas-las-aves-y-animales"] },
+      { label: "Flores", slugs: ["flores"] },
+    ]);
+  });
+  it("en la colección de primer nivel son los grupos", () => {
+    expect(collectionCategoryOptions(menu, "todas-las-postales")).toEqual([
+      { label: "Naturaleza", slugs: ["toda-la-naturaleza", "arboles", "todas-las-aves-y-animales", "flores"] },
+      { label: "Religiosas", slugs: ["todo-lo-religioso", "virgenes", "objetos"] },
+    ]);
+  });
+  it("en una colección concreta (Flores) no hay categorías", () => {
+    expect(collectionCategoryOptions(menu, "flores")).toBeNull();
+  });
+});
+
+describe("filtros con números en vivo", () => {
+  const products: FilterableProduct[] = [
+    { id: "1", name: "A", price: 6000, stock: 5, attributes: { Estilo: "Óleo" }, categories: ["Flores"] },
+    { id: "2", name: "B", price: 6000, stock: 5, attributes: { Estilo: "Serigrafía" }, categories: ["Flores"] },
+    { id: "3", name: "C", price: 6000, stock: 5, attributes: { Estilo: "Óleo" }, categories: ["Árboles y palmas"] },
+  ];
+  const { facets } = buildFacets(products, { categoryOrder: ["Árboles y palmas", "Flores"] });
+  const owns = products.map((p) => productFacetValues(p));
+
+  it("«Categoría» va primero, en el orden del menú", () => {
+    expect(facets[0].key).toBe("categoria");
+    expect(facets[0].values.map((v) => v.value)).toEqual(["Árboles y palmas", "Flores"]);
+  });
+  it("los números de un grupo cuentan con los demás filtros puestos, y no con el propio", () => {
+    const state = { ...EMPTY_FILTERS, values: { categoria: ["Flores"] } };
+    const counts = liveCounts(products, owns, facets, [], state);
+    // Estilo, viendo solo Flores: 1 óleo y 1 serigrafía.
+    expect(counts.facets.estilo.get("Óleo")).toBe(1);
+    expect(counts.facets.estilo.get("Serigrafía")).toBe(1);
+    // Categoría se cuenta sin su propia selección: se puede sumar «Árboles y palmas».
+    expect(counts.facets.categoria.get("Árboles y palmas")).toBe(1);
+    const oleo = liveCounts(products, owns, facets, [], { ...EMPTY_FILTERS, values: { estilo: ["Serigrafía"] } });
+    expect(oleo.facets.categoria.get("Árboles y palmas") ?? 0).toBe(0); // ninguna serigrafía de árboles: se apaga
+    expect(oleo.facets.categoria.get("Flores")).toBe(1);
+  });
+});

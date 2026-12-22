@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { prisma } from "@/lib/prisma";
+import { createBrandManually } from "@/server/services/admin-brand-service";
+import { createManualProduct } from "@/server/services/brand-store-product-service";
+import { getCollectionCategories } from "@/server/services/collection-categories-service";
+import { hasDb } from "./helpers";
+
+describe.skipIf(!hasDb)("categorías del filtro de una colección", () => {
+  it("salen del menú y cada producto trae las suyas", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: "categorias-test" } });
+    const user = await createBrandManually({ companyName: "Categorias Test", storefrontSlug: "categorias-test" });
+    const brandId = user.brandProfile!.id;
+    const col = async (name: string, slug: string) => prisma.brandCollection.create({ data: { brandId, name, slug } });
+    const todo = await col("Toda la naturaleza", "toda-la-naturaleza");
+    const flores = await col("Flores", "flores");
+    const mar = await col("Mar y aguas", "mar-y-aguas");
+    const p = async (name: string, slug: string, into: { id: string }[]) => {
+      const product = await createManualProduct(brandId, { name, slug, price: 6000, stock: 5, status: "ACTIVE", images: [`https://x/${slug}.webp`], attributes: { Estilo: "Óleo" } });
+      for (const c of into) await prisma.productBrandCollection.create({ data: { productId: product.id, collectionId: c.id, position: 0 } });
+      return product;
+    };
+    const rosa = await p("Rosa", "rosa", [todo, flores]);
+    const coral = await p("Coral", "coral", [todo, mar]);
+    const group = await prisma.storefrontMenuItem.create({ data: { brandId, label: "Naturaleza", url: "#", position: 0 } });
+    const item = (label: string, url: string, position: number) => prisma.storefrontMenuItem.create({ data: { brandId, label, url, parentId: group.id, position } });
+    await item("Ver toda la naturaleza", "/coleccion/toda-la-naturaleza", 0);
+    await item("Flores", "/coleccion/flores", 1);
+    await item("Mar y aguas", "/coleccion/mar-y-aguas", 2);
+    const menu = [{ id: group.id, label: "Naturaleza", url: "#", children: (await prisma.storefrontMenuItem.findMany({ where: { brandId, parentId: group.id }, orderBy: { position: "asc" } })).map((m) => ({ id: m.id, label: m.label, url: m.url })) }];
+
+    const result = await getCollectionCategories(brandId, menu, "toda-la-naturaleza");
+    expect(result?.order).toEqual(["Flores", "Mar y aguas"]);
+    expect(result?.byProduct[rosa.id]).toEqual(["Flores"]);
+    expect(result?.byProduct[coral.id]).toEqual(["Mar y aguas"]);
+    expect(await getCollectionCategories(brandId, menu, "flores")).toBeNull();
+  });
+});

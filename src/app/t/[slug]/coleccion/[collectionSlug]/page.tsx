@@ -15,6 +15,7 @@ import { CollectionSimilar, ExploreThemes } from "@/components/storefront/explor
 import { getCollectionRecommendations } from "@/server/services/storefront-discovery-service";
 import { StoreCountdown } from "@/components/storefront/store-countdown";
 import { DEFAULT_COUNTDOWN_TEXT } from "@/lib/countdown";
+import { getCollectionCategories } from "@/server/services/collection-categories-service";
 import { getStoreBasePath } from "@/lib/store-base-path";
 import { stripHtml } from "@/lib/sanitize-html";
 import { storeCanonical } from "@/lib/store-url";
@@ -79,6 +80,8 @@ export default async function StorefrontCollectionPage({
   const isBundle = (attributes: unknown) => ["Serie", "Kit", "Surtido", "Pack"].includes(String((attributes as Record<string, unknown> | null)?.Tipo ?? ""));
   const products = collection.products.map((p) => p.product).filter((p) => keepsBundles || !isBundle(p.attributes));
   const trail = collectionTrail(menuItems, collection.slug);
+  const categories = await getCollectionCategories(brand.id, menuItems, collection.slug);
+  const cardProducts = products.map((p) => ({ ...toCardProduct(p), categories: categories?.byProduct[p.id] }));
   // Cuenta regresiva de la marca (ej. hasta cuándo van unos precios
   // especiales): solo mientras no haya terminado.
   const countdownEndsAt = collection.countdownEndsAt && collection.countdownEndsAt > new Date() ? collection.countdownEndsAt : null;
@@ -134,8 +137,8 @@ export default async function StorefrontCollectionPage({
           </p>
         ) : (
           <>
-            {<SurtidoNiveles products={products.map((p) => toCardProduct(p))} />}
-            {<CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />}
+            {<SurtidoNiveles products={cardProducts} />}
+            {<CollectionBrowser basePath={basePath} products={cardProducts} categoryOrder={categories?.order} />}
           </>
         )}
       </div>

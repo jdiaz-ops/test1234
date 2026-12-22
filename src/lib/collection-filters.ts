@@ -24,7 +24,12 @@ export type FilterableProduct = {
   optionNames?: string[];
   variants?: FilterableVariant[];
   attributes?: Record<string, string>;
+  /// Categorías del menú a las que pertenece (Naturaleza → «Flores», «Mar y aguas»…): el primer filtro de una
+  /// colección que junta varias. Ver collection-categories-service.ts.
+  categories?: string[];
 };
+
+export const CATEGORY_LABEL = "Categoría";
 
 export type FacetValue = { value: string; count: number };
 export type Facet = { key: string; label: string; values: FacetValue[] };
@@ -120,6 +125,7 @@ export function productFacetValues(product: FilterableProduct): Map<string, { la
       if (theme !== null) add(label, theme ?? value);
     } else add(label, value);
   }
+  for (const c of product.categories ?? []) add(CATEGORY_LABEL, c);
   if (product.hasVariants && product.variants && product.optionNames) {
     product.optionNames.forEach((name, idx) => {
       const label = GENERIC_AXES.has(facetKey(name)) ? "Opción" : name;
@@ -176,7 +182,7 @@ export function priceBuckets(prices: number[]): PriceBucket[] {
 
 /// Facetas con al menos dos valores distintos (con uno solo no hay nada
 /// que filtrar), valores ordenados por frecuencia y nombre.
-export function buildFacets(products: FilterableProduct[]): { facets: Facet[]; priceBuckets: PriceBucket[] } {
+export function buildFacets(products: FilterableProduct[], options: { categoryOrder?: string[] } = {}): { facets: Facet[]; priceBuckets: PriceBucket[] } {
   const byKey = new Map<string, { label: string; counts: Map<string, number> }>();
   for (const product of products) {
     for (const [key, entry] of productFacetValues(product)) {
@@ -193,6 +199,11 @@ export function buildFacets(products: FilterableProduct[]): { facets: Facet[]; p
     const values = Array.from(facet.counts, ([value, count]) => ({ value, count })).sort((a, b) =>
       key === COLOR_FAMILY_FACET ? compareColorFamilies(a.value, b.value) : b.count - a.count || a.value.localeCompare(b.value, "es", { numeric: true }),
     );
+    // «Categoría»: en el mismo orden del menú, no por cantidad.
+    if (key === facetKey(CATEGORY_LABEL) && options.categoryOrder) {
+      const order = options.categoryOrder;
+      values.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value));
+    }
     // «Toda Colombia» (las postales que no son de un lugar en particular) va al final de «Lugar».
     if (key === facetKey(PLACE_LABEL)) values.sort((a, b) => Number(a.value === "Toda Colombia") - Number(b.value === "Toda Colombia"));
     facets.push({ key, label: facet.label, values });
@@ -201,7 +212,12 @@ export function buildFacets(products: FilterableProduct[]): { facets: Facet[]; p
   // claras antes que listas largas, y el tamaño al final.
   // En una colección que junta varias (Toda la naturaleza, Todas las postales) lo primero es elegir cuál:
   // «Colección» (hasta 30 opciones), después «Tema» y el estilo.
-  const contextRank = (f: Facet) => (f.key === "coleccion" && f.values.length <= 30 ? 0 : f.key === "tema" ? 1 : f.key === "estilo" ? 2 : 9);
+  const contextRank = (f: Facet) => (f.key === facetKey(CATEGORY_LABEL) ? -1 : f.key === "coleccion" && f.values.length <= 30 ? 0 : f.key === "tema" ? 1 : f.key === "estilo" ? 2 : 9);
+  // Con «Categoría» (las del menú), «Colección» sobra: sus nombres internos solo confunden.
+  if (facets.some((f) => f.key === facetKey(CATEGORY_LABEL))) {
+    const i = facets.findIndex((f) => f.key === "coleccion");
+    if (i >= 0) facets.splice(i, 1);
+  }
   facets.sort((a, b) => {
     const ra = contextRank(a);
     const rb = contextRank(b);
@@ -222,15 +238,18 @@ function isAvailable(product: FilterableProduct) {
   return product.stock == null || product.stock > 0;
 }
 
-export function matchesFilters(product: FilterableProduct, state: FilterState, buckets: PriceBucket[]): boolean {
+type Own = ReturnType<typeof productFacetValues>;
+
+/// ¿Cumple el producto los filtros? `skipFacet`/`skipPrice` dejan de lado un grupo (para contar cuántos
+/// resultados daría cada opción de ese grupo, ver liveCounts).
+function matchesOwn(product: FilterableProduct, own: Own, state: FilterState, buckets: PriceBucket[], skip: { facet?: string; price?: boolean } = {}): boolean {
   if (state.onlyAvailable && !isAvailable(product)) return false;
-  const own = productFacetValues(product);
   for (const [key, chosen] of Object.entries(state.values)) {
-    if (chosen.length === 0) continue;
+    if (chosen.length === 0 || key === skip.facet) continue;
     const values = own.get(key)?.values;
     if (!values || !chosen.some((c) => values.has(c))) return false;
   }
-  if (state.price.length > 0) {
+  if (state.price.length > 0 && !skip.price) {
     const inRange = state.price.some((key) => {
       const b = buckets.find((x) => x.key === key);
       return b ? product.price > b.min && (b.max == null || product.price <= b.max) : false;
@@ -243,6 +262,38 @@ export function matchesFilters(product: FilterableProduct, state: FilterState, b
     if (!text.split(/\s+/).every((word) => haystack.includes(word))) return false;
   }
   return true;
+}
+
+export function matchesFilters(product: FilterableProduct, state: FilterState, buckets: PriceBucket[]): boolean {
+  return matchesOwn(product, productFacetValues(product), state, buckets);
+}
+
+/// Cuántos productos daría cada opción con los demás filtros ya puestos (los números de la columna se mueven
+/// al filtrar y una opción que daría 0 se apaga). Cada grupo se cuenta sin su propia selección, para que se
+/// pueda sumar otra opción del mismo grupo. `owns` = productFacetValues de cada producto, calculado una vez.
+export function liveCounts(
+  products: FilterableProduct[],
+  owns: Own[],
+  facets: Facet[],
+  buckets: PriceBucket[],
+  state: FilterState,
+): { facets: Record<string, Map<string, number>>; price: Record<string, number> } {
+  const out: Record<string, Map<string, number>> = {};
+  for (const facet of facets) {
+    const counts = new Map<string, number>();
+    products.forEach((p, i) => {
+      if (!matchesOwn(p, owns[i], state, buckets, { facet: facet.key })) return;
+      for (const v of owns[i].get(facet.key)?.values ?? []) counts.set(v, (counts.get(v) ?? 0) + 1);
+    });
+    out[facet.key] = counts;
+  }
+  const price: Record<string, number> = {};
+  for (const b of buckets) price[b.key] = 0;
+  products.forEach((p, i) => {
+    if (!matchesOwn(p, owns[i], state, buckets, { price: true })) return;
+    for (const b of buckets) if (p.price > b.min && (b.max == null || p.price <= b.max)) price[b.key]++;
+  });
+  return { facets: out, price };
 }
 
 export function sortProducts<T extends FilterableProduct>(products: T[], sort: SortKey): T[] {

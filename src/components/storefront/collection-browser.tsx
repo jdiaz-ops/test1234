@@ -8,6 +8,8 @@ import {
   activeFilterCount,
   applyFilters,
   buildFacets,
+  liveCounts,
+  productFacetValues,
   type Facet,
   type FilterState,
   type PriceBucket,
@@ -30,10 +32,13 @@ function toggle(list: string[], value: string) {
 function FacetGroup({
   facet,
   chosen,
+  live,
   onToggle,
 }: {
   facet: Facet;
   chosen: string[];
+  /// Cuántos productos daría cada opción con los demás filtros puestos.
+  live: Map<string, number>;
   onToggle: (value: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -62,10 +67,13 @@ function FacetGroup({
         />
       )}
       <ul className={`space-y-1.5 ${open ? "" : "hidden"}`}>
-        {visible.map((v) => (
+        {visible.map((v) => {
+          const count = live.get(v.value) ?? 0;
+          const off = count === 0 && !chosen.includes(v.value);
+          return (
           <li key={v.value}>
-            <label className="flex items-start gap-2 text-sm text-brand-ink cursor-pointer">
-              <input type="checkbox" checked={chosen.includes(v.value)} onChange={() => onToggle(v.value)} className="accent-brand-ink mt-[3px] shrink-0" />
+            <label className={`flex items-start gap-2 text-sm text-brand-ink ${off ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}>
+              <input type="checkbox" checked={chosen.includes(v.value)} disabled={off} onChange={() => onToggle(v.value)} className="accent-brand-ink mt-[3px] shrink-0" />
               {facet.key === COLOR_FAMILY_FACET && colorFamilySwatch(v.value) && (
                 <span aria-hidden className="w-3.5 h-3.5 mt-[3px] shrink-0 rounded-full border border-brand-line" style={{ background: colorFamilySwatch(v.value)! }} />
               )}
@@ -73,10 +81,11 @@ function FacetGroup({
                   Profesional") baja a otra línea en vez de salirse de la
                   columna — pedido del 2026-10-19. */}
               <span className="flex-1 min-w-0 break-words leading-snug">{v.value}</span>
-              <span className="text-xs text-brand-ink-soft tabular-nums shrink-0 mt-[2px]">{v.count}</span>
+              <span className="text-xs text-brand-ink-soft tabular-nums shrink-0 mt-[2px]">{count}</span>
             </label>
           </li>
-        ))}
+          );
+        })}
         {visible.length === 0 && <li className="text-xs text-brand-ink-soft">Nada coincide.</li>}
       </ul>
       {open && !q && values.length > SHOW_LIMIT && (
@@ -91,12 +100,14 @@ function FacetGroup({
 function FilterPanel({
   facets,
   buckets,
+  counts,
   state,
   setState,
   showAvailability,
 }: {
   facets: Facet[];
   buckets: PriceBucket[];
+  counts: ReturnType<typeof liveCounts>;
   state: FilterState;
   setState: (next: FilterState) => void;
   showAvailability: boolean;
@@ -127,6 +138,7 @@ function FilterPanel({
           key={facet.key}
           facet={facet}
           chosen={state.values[facet.key] ?? []}
+          live={counts.facets[facet.key] ?? new Map()}
           onToggle={(value) =>
             setState({ ...state, values: { ...state.values, [facet.key]: toggle(state.values[facet.key] ?? [], value) } })
           }
@@ -136,20 +148,25 @@ function FilterPanel({
         <fieldset>
           <legend className="text-sm font-semibold text-brand-ink mb-2">Precio</legend>
           <ul className="space-y-1.5">
-            {buckets.map((b) => (
+            {buckets.map((b) => {
+              const count = counts.price[b.key] ?? 0;
+              const off = count === 0 && !state.price.includes(b.key);
+              return (
               <li key={b.key}>
-                <label className="flex items-center gap-2 text-sm text-brand-ink cursor-pointer">
+                <label className={`flex items-center gap-2 text-sm text-brand-ink ${off ? "cursor-not-allowed opacity-40" : "cursor-pointer"}`}>
                   <input
                     type="checkbox"
                     checked={state.price.includes(b.key)}
+                    disabled={off}
                     onChange={() => setState({ ...state, price: toggle(state.price, b.key) })}
                     className="accent-brand-ink"
                   />
                   <span className="flex-1 min-w-0">{b.label}</span>
-                  <span className="text-xs text-brand-ink-soft tabular-nums">{b.count}</span>
+                  <span className="text-xs text-brand-ink-soft tabular-nums">{count}</span>
                 </label>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </fieldset>
       )}
@@ -163,10 +180,12 @@ function FilterPanel({
 /// recargar. En computadora van en una columna a la izquierda; en celular,
 /// en un panel que abre el botón "Filtrar". Ver collection-filters.ts y
 /// conversación del 2026-10-18.
-export function CollectionBrowser({ products, basePath }: { products: CardProduct[]; basePath: string }) {
+export function CollectionBrowser({ products, basePath, categoryOrder }: { products: CardProduct[]; basePath: string; /** Orden de las categorías del menú (primer filtro). */ categoryOrder?: string[] }) {
   const [state, setState] = useState<FilterState>(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
-  const { facets, priceBuckets } = useMemo(() => buildFacets(products), [products]);
+  const { facets, priceBuckets } = useMemo(() => buildFacets(products, { categoryOrder }), [products, categoryOrder]);
+  const owns = useMemo(() => products.map((p) => productFacetValues(p)), [products]);
+  const counts = useMemo(() => liveCounts(products, owns, facets, priceBuckets, state), [products, owns, facets, priceBuckets, state]);
   const shown = useMemo(() => applyFilters(products, state, priceBuckets), [products, state, priceBuckets]);
   const showAvailability = products.some((p) =>
     p.hasVariants && p.variants ? p.variants.some((v) => v.stock != null && v.stock <= 0) : p.stock != null && p.stock <= 0,
@@ -191,7 +210,7 @@ export function CollectionBrowser({ products, basePath }: { products: CardProduc
   if (state.text.trim()) chips.push({ label: `"${state.text.trim()}"`, clear: () => setState((s) => ({ ...s, text: "" })) });
 
   const panel = (
-    <FilterPanel facets={facets} buckets={priceBuckets} state={state} setState={setState} showAvailability={showAvailability} />
+    <FilterPanel facets={facets} buckets={priceBuckets} counts={counts} state={state} setState={setState} showAvailability={showAvailability} />
   );
 
   const grid = (

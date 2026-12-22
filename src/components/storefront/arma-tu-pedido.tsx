@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/storefront/cart-context";
 import { ZoomViewer } from "@/components/storefront/zoom-viewer";
-import { buildFacets, matchesFilters, EMPTY_FILTERS, type FilterState } from "@/lib/collection-filters";
+import { buildFacets, liveCounts, matchesFilters, productFacetValues, EMPTY_FILTERS, type FilterState } from "@/lib/collection-filters";
 import { copFormat } from "@/lib/pack-pricing";
 import { splitStyleFromName, type CardProduct } from "@/components/storefront/product-card";
 import { WHOLESALE_FREE_SHIPPING_FROM, WHOLESALE_MIN_POSTALES, WHOLESALE_PACK_SIZE, WHOLESALE_TIERS } from "@/lib/wholesale-pricing";
@@ -13,7 +13,7 @@ export type SurtidoItem = CardProduct & { images: string[] };
 
 const PAGE = 48;
 /// Los filtros que se ofrecen, por clave de faceta (ver collection-filters.ts).
-const FILTERS = ["tema", "coleccion", "estilo", "lugar"];
+const FILTERS = ["categoria", "tema", "coleccion", "estilo", "lugar"];
 const SURTIDO_UNITS = WHOLESALE_MIN_POSTALES; // un surtido = 6 de cada uno de 6 diseños = 36 postales
 
 /// Una tarjeta de pedido: la misma para un paquete de 6 (una postal) y para un surtido de 36 (una colección).
@@ -28,6 +28,7 @@ type Entry = {
   qty: number; // unidades en el pedido
   stock: number | null; // postales disponibles
   attributes: Record<string, string>;
+  categories?: string[];
   add: () => void;
   remove: () => void;
   addLabel: string;
@@ -36,7 +37,7 @@ type Entry = {
 /// «Arma tu pedido» (2026-12-22): una sola sección para el mayorista, con dos pestañas —colecciones enteras (surtido de
 /// 36: 6 de cada diseño) y paquetes de 6 (una postal)— con las mismas tarjetas, filtros y botón. El precio por postal
 /// lo pone el total del pedido.
-export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", intro }: { paquetes: PaqueteDe6[]; surtidos: SurtidoItem[]; heading?: string; intro?: string }) {
+export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", intro, categories }: { paquetes: PaqueteDe6[]; surtidos: SurtidoItem[]; heading?: string; intro?: string; /** Categorías del menú (primer filtro): orden y a cuáles pertenece cada paquete. */ categories?: { order: string[]; byProduct: Record<string, string[]> } | null }) {
   const { items: cart, addItem, updateQuantity, wholesale } = useCart();
   const [tab, setTab] = useState<"surtidos" | "paquetes">(surtidos.length > 0 ? "surtidos" : "paquetes");
   const [state, setState] = useState<FilterState>(EMPTY_FILTERS);
@@ -77,6 +78,7 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
           qty: qty / WHOLESALE_PACK_SIZE,
           stock: p.stock,
           attributes: p.attributes,
+          categories: categories?.byProduct[p.id],
           addLabel: `Agregar paquete de ${WHOLESALE_PACK_SIZE}`,
           add: () => fail(addItem({ productId: p.id, variantId: null, variantLabel: null, slug: p.slug, name: p.name, price: unit, imageUrl: p.imageUrl, stock: p.stock, type: "PHYSICAL", wholesale: true, units: 1 }, WHOLESALE_PACK_SIZE)),
           remove: () => updateQuantity(p.id, null, qty - WHOLESALE_PACK_SIZE),
@@ -105,10 +107,12 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
         remove: () => updateQuantity(s.id, v.id, qty - 1),
       }];
     });
-  }, [tab, paquetes, surtidos, cart, unit, addItem, updateQuantity]);
+  }, [tab, paquetes, surtidos, cart, unit, addItem, updateQuantity, categories]);
 
-  const filterable = useMemo(() => entries.map((e) => ({ id: e.key, name: e.title, price: 0, stock: e.stock, attributes: e.attributes })), [entries]);
-  const facets = useMemo(() => buildFacets(filterable).facets.filter((f) => FILTERS.includes(f.key)).sort((a, b) => FILTERS.indexOf(a.key) - FILTERS.indexOf(b.key)), [filterable]);
+  const filterable = useMemo(() => entries.map((e) => ({ id: e.key, name: e.title, price: 0, stock: e.stock, attributes: e.attributes, categories: e.categories })), [entries]);
+  const facets = useMemo(() => buildFacets(filterable, { categoryOrder: categories?.order }).facets.filter((f) => FILTERS.includes(f.key)).sort((a, b) => FILTERS.indexOf(a.key) - FILTERS.indexOf(b.key)), [filterable, categories]);
+  const owns = useMemo(() => filterable.map((f) => productFacetValues(f)), [filterable]);
+  const live = useMemo(() => liveCounts(filterable, owns, facets, [], state).facets, [filterable, owns, facets, state]);
   const visible = useMemo(() => {
     const byId = new Map(filterable.map((f) => [f.id, f]));
     return entries.filter((e) => matchesFilters(byId.get(e.key)!, state, []));
@@ -159,9 +163,10 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
           {facets.map((f) => (
             <select key={f.key} aria-label={f.label} value={state.values[f.key]?.[0] ?? ""} onChange={(e) => setFacet(f.key, e.target.value)} className={select}>
               <option value="">{f.label}: todos</option>
-              {f.values.map((v) => (
-                <option key={v.value} value={v.value}>{v.value} ({v.count})</option>
-              ))}
+              {f.values.map((v) => {
+                const n = live[f.key]?.get(v.value) ?? 0;
+                return <option key={v.value} value={v.value} disabled={n === 0 && state.values[f.key]?.[0] !== v.value}>{v.value} ({n})</option>;
+              })}
             </select>
           ))}
         </div>

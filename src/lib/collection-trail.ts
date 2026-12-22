@@ -32,3 +32,35 @@ export function collectionTrail(menu: TrailNode[], slug: string): Trail | null {
   }
   return null;
 }
+
+/// Las categorías por las que se filtra una colección, tal cual el menú (pedido del 2026-12-22): en «Ver toda la
+/// naturaleza» son sus hermanas (Árboles y palmas, Aves y animales, Flores…); en la colección de primer nivel
+/// (Todas las postales) son los grupos (Naturaleza, Religiosas). Cada opción trae las colecciones que la forman.
+/// null si no hay al menos dos.
+export type CategoryOption = { label: string; slugs: string[] };
+const collectionSlugOf = (url: string) => /^\/coleccion\/([^/?#]+)/.exec(url)?.[1] ?? null;
+const isHead = (label: string) => /^Ver (toda|todo|todas|todos)\b/i.test(label);
+
+export function collectionCategoryOptions(menu: TrailNode[], slug: string): CategoryOption[] | null {
+  const found = find(menu, `/coleccion/${slug}`, null);
+  if (!found) return null;
+  const { node, parent } = found;
+  let options: CategoryOption[] = [];
+  if (parent && isGroup(parent) && isHead(node.label)) {
+    options = (parent.children ?? [])
+      .filter((c) => c.id !== node.id && !isHead(c.label))
+      .flatMap((c) => {
+        const own = collectionSlugOf(c.url);
+        const slugs = own ? [own] : (c.children ?? []).map((k) => collectionSlugOf(k.url)).filter((s): s is string => Boolean(s));
+        return slugs.length > 0 ? [{ label: c.label, slugs }] : [];
+      });
+  } else if (!parent) {
+    options = menu
+      .filter((n) => isGroup(n))
+      .flatMap((g) => {
+        const slugs = (g.children ?? []).map((k) => collectionSlugOf(k.url)).filter((s): s is string => Boolean(s));
+        return slugs.length > 0 ? [{ label: g.label, slugs }] : [];
+      });
+  }
+  return options.length >= 2 ? options : null;
+}
