@@ -90,17 +90,14 @@ export function StoreFooter({
             <div className="grid grid-cols-2 gap-x-6 gap-y-6 text-sm sm:grid-cols-3">
               {col("Explora", [
                 { label: "Todas las postales", href: "/coleccion/todas-las-postales" },
-                { label: "Colecciones", href: "/coleccion" },
+                { label: "Series de 6 postales", href: "/coleccion/series-de-6" },
                 { label: "Destinos", href: "/destinos" },
               ])}
-              {col("Tienda", [
-                { label: "Series de 6 postales", href: "/coleccion/series-de-6" },
-                { label: "Mayoristas", href: "/coleccion/mayoristas" },
-              ])}
+              {col("Tienda", [{ label: "Mayoristas", href: "/coleccion/mayoristas" }])}
               <div>
                 <p className="mb-2 font-display text-base font-semibold">Ayuda</p>
                 <ul className="space-y-1.5">
-                  {pages.map((page) => (
+                  {pages.filter((page) => !/mayorist/i.test(`${page.title} ${page.slug}`)).map((page) => (
                     <li key={page.slug}>
                       <Link href={`${basePath}/pagina/${page.slug}`} className="opacity-85 hover:opacity-100">{page.title}</Link>
                     </li>
