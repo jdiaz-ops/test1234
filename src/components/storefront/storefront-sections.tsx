@@ -761,7 +761,7 @@ function ValueIcon({ name }: { name: string }) {
 
 /// Bloque personalizado (ver CUSTOM_BLOCK en storefront-sections.ts): con
 /// colores propios, el texto toma el color del bloque en vez del del tema.
-function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; basePath: string }) {
+export function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; basePath: string }) {
   const items: CustomBlockItem[] = (config.items ?? []).filter((i) => i.imageUrl || i.title || i.text);
   const layout = config.layout ?? "cards";
   // Carrusel de portada: foto vertical con el texto y el botón abajo, en HTML.

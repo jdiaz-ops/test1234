@@ -5,6 +5,9 @@ import { getPublicBrandCollection } from "@/server/services/brand-collection-ser
 import { getWholesalePaquetes, type PaqueteDe6 } from "@/server/services/storefront-discovery-service";
 import { WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
 import { toWholesaleUrl } from "@/lib/wholesale-menu";
+import { PALMERA_VALORES_NOMBRE } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { WHOLESALE_FREE_SHIPPING_FROM } from "@/lib/wholesale-pricing";
+import { copFormat } from "@/lib/pack-pricing";
 import { normalizeSearch, searchWords } from "@/lib/search-terms";
 
 export type WholesaleCatalog = { paquetes: PaqueteDe6[]; surtidos: SurtidoItem[] };
@@ -54,4 +57,15 @@ export function searchWholesale(catalog: WholesaleCatalog, query: string): Whole
     paquetes: catalog.paquetes.filter((p) => hit(p.name, p.attributes)),
     surtidos: catalog.surtidos.filter((s) => hit(s.name, s.attributes as Record<string, unknown> | null)),
   };
+}
+
+/// «Lo que encontré en el camino» de la tienda, para la portada de mayoristas: es la misma sección, pero el envío
+/// gratis habla de lo de mayoristas. null si la tienda no la tiene.
+export async function getWholesaleValuesBlock(brandId: string): Promise<Record<string, unknown> | null> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" }, select: { config: true } });
+  const found = sections.find((x) => (x.config as { name?: string } | null)?.name === PALMERA_VALORES_NOMBRE);
+  if (!found) return null;
+  const config = found.config as { items?: { icon?: string; title?: string; text?: string }[] } & Record<string, unknown>;
+  const items = (config.items ?? []).map((i) => (i.icon === "envio" ? { ...i, text: `Te las llevo gratis desde ${copFormat(WHOLESALE_FREE_SHIPPING_FROM)}` } : i));
+  return { ...config, items };
 }

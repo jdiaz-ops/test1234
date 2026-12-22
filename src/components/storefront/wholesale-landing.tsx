@@ -9,7 +9,7 @@ type Tile = { imageUrl: string | null; title: string; text: string; link: string
 /// La página de mayoristas con la estructura de la portada (pedido del 2026-12-22): franja de postales,
 /// atajos con una postal por recuadro, niveles de precio a la vista y, abajo, cómo se pide y un cierre.
 /// Los precios salen de WHOLESALE_TIERS: son los mismos que cobra el servidor.
-export function WholesaleIntro({ basePath, images, tiles }: { basePath: string; images: string[]; tiles: Tile[] }) {
+export function WholesaleIntro({ basePath, images, tiles, afterTiles }: { basePath: string; images: string[]; tiles: Tile[]; afterTiles?: React.ReactNode }) {
   return (
     <>
       {images.length >= 4 && <PostcardBand images={images} title="Postales al por mayor" background="#EFE5C8" />}
@@ -43,6 +43,7 @@ export function WholesaleIntro({ basePath, images, tiles }: { basePath: string; 
           </div>
         </div>
       </section>
+      {afterTiles}
       <section id="precios" className="scroll-mt-28 bg-[#EFE5C8] text-[#4D5A1F]">
         <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:px-8 sm:py-14">
           <h2 className="font-display text-2xl font-semibold sm:text-3xl">Tu pedido crece, tu precio baja</h2>
