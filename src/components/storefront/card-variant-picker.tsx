@@ -39,7 +39,16 @@ export function CardVariantPicker({
   const { addItem } = useCart();
   const optionNames = product.optionNames ?? [];
   const variants = product.variants ?? [];
-  const [selected, setSelected] = useState<Record<number, string>>({});
+  // Con una sola opción posible (el surtido mayorista de 36) ya viene elegida.
+  const [selected, setSelected] = useState<Record<number, string>>(() => {
+    const only = (product.variants ?? []).length === 1 ? product.variants![0] : null;
+    if (!only) return {};
+    const initial: Record<number, string> = {};
+    [only.option1Value, only.option2Value, only.option3Value].forEach((value, idx) => {
+      if (value) initial[idx] = value;
+    });
+    return initial;
+  });
   const [added, setAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

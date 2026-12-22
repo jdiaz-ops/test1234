@@ -67,6 +67,14 @@ export function VariantPicker({
       const key = `option${idx + 1}Value` as "option1Value" | "option2Value" | "option3Value";
       if (wanted && variants.some((v) => v[key] === wanted)) initial[idx] = wanted;
     });
+    // Con una sola opción posible (por ejemplo el surtido mayorista de 36) ya viene elegida: no hay nada que escoger.
+    if (variants.length === 1) {
+      optionNames.forEach((_, idx) => {
+        const key = `option${idx + 1}Value` as "option1Value" | "option2Value" | "option3Value";
+        const only = variants[0][key];
+        if (only) initial[idx] = only;
+      });
+    }
     return initial;
   });
   const { productDetail } = useStorefrontTheme();
