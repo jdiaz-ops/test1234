@@ -1,11 +1,13 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "@/components/storefront/store-link";
 import { usePathname } from "next/navigation";
 import type { ThemeConfig } from "@/lib/brand-theme";
 import { resolveStoreLink } from "@/lib/resolve-store-link";
 import { useCart } from "@/components/storefront/cart-context";
 import { MOBILE_NAV_DEFAULT_ICONS } from "./mobile-nav-icons";
+import { openWholesaleConditions } from "./wholesale-conditions";
 
 /// Navegador flotante fijo abajo, solo en celular (tipo app nativa) —
 /// Inicio/Categorías/Carrito por defecto, personalizable en Diseño →
@@ -14,9 +16,12 @@ import { MOBILE_NAV_DEFAULT_ICONS } from "./mobile-nav-icons";
 export function MobileBottomNav({
   config,
   basePath,
+  conditions = false,
 }: {
   config: ThemeConfig["mobileNav"];
   basePath: string;
+  /// Botón «Condiciones» (mayoristas) justo antes del carrito.
+  conditions?: boolean;
 }) {
   const pathname = usePathname();
   const { openDrawer, count } = useCart();
@@ -34,6 +39,7 @@ export function MobileBottomNav({
       aria-label="Navegación"
     >
       {visible.map((item) => {
+        const isCartItem = item.url === "/carrito";
         const href = resolveStoreLink(item.url, basePath);
         // El ítem "Carrito" (el link que apunta a /carrito, sin importar
         // en qué posición lo dejó la marca) abre el drawer en vez de
@@ -73,10 +79,23 @@ export function MobileBottomNav({
         const className = `flex-1 flex flex-col items-center justify-center gap-0.5 ${
           active ? "text-brand-accent" : "text-brand-ink-soft"
         }`;
+        const conditionsButton =
+          conditions && isCartItem ? (
+            <button key="condiciones" type="button" onClick={openWholesaleConditions} className="flex-1 flex flex-col items-center justify-center gap-0.5 text-brand-ink-soft">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5" aria-hidden>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v5M12 8h.01" />
+              </svg>
+              <span className="text-[10px] font-medium leading-none">Condiciones</span>
+            </button>
+          ) : null;
         return isCart ? (
-          <button key={item.index} type="button" onClick={openDrawer} className={className}>
-            {content}
-          </button>
+          <Fragment key={item.index}>
+            {conditionsButton}
+            <button type="button" onClick={openDrawer} className={className}>
+              {content}
+            </button>
+          </Fragment>
         ) : (
           <Link key={item.index} href={href} className={className}>
             {content}

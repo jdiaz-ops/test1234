@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { WholesaleConditionsLink } from "@/components/storefront/wholesale-conditions";
 
 import { useState } from "react";
 import Link from "@/components/storefront/store-link";
@@ -397,6 +398,7 @@ export function StoreHeader({
           </div>
         );
       })}
+      {wholesale && <WholesaleConditionsLink className="text-sm text-brand-ink-soft hover:text-brand-ink whitespace-nowrap" />}
     </nav>
   );
 
