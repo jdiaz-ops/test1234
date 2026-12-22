@@ -10,6 +10,8 @@ import { StoreHeader } from "@/components/storefront/store-header";
 import { CollectionBrowser } from "@/components/storefront/collection-browser";
 import { toCardProduct } from "@/components/storefront/product-card";
 import { getStoreBasePath } from "@/lib/store-base-path";
+import { logEmptySearch } from "@/server/services/store-search-service";
+import { SearchRequestForm } from "@/components/storefront/search-request-form";
 
 export async function generateMetadata({
   params,
@@ -49,6 +51,9 @@ export default async function StorefrontSearchPage({
     searchStorefrontProducts(brand.id, q, { showSoldOut: theme.productListing.showSoldOut }),
   ]);
 
+  // Sin resultados: se anota la palabra (sin guardar quién la buscó) para saber qué falta.
+  if (q.trim() && products.length === 0) await logEmptySearch(brand.id, q);
+
   return (
     <div className="min-h-screen bg-brand-bg">
       <StoreHeader
@@ -72,11 +77,20 @@ export default async function StorefrontSearchPage({
         {q ? (
           <p className="text-sm text-brand-ink-soft mb-6">
             {products.length === 0
-              ? <>No encontramos productos para &quot;{q}&quot;.</>
+              ? null
               : <>{products.length} resultado{products.length === 1 ? "" : "s"} para &quot;{q}&quot;</>}
           </p>
         ) : (
           <p className="text-sm text-brand-ink-soft text-center py-16">Escribe algo para buscar en la tienda.</p>
+        )}
+
+        {q.trim() && products.length === 0 && (
+          <div className="mx-auto max-w-xl space-y-4 py-8 text-center">
+            <h1 className="font-display text-2xl font-semibold text-brand-ink">Todavía no tengo postales de &quot;{q}&quot;</h1>
+            <p className="text-sm text-brand-ink-soft">Gracias por contármelo: así sé qué buscas. Mientras tanto, mira todas las colecciones.</p>
+            <a href={`${basePath}/coleccion`} className="inline-block rounded-full border border-brand-line px-5 py-2 text-sm font-semibold text-brand-ink hover:bg-brand-accent-soft">Ver todas las colecciones →</a>
+            <SearchRequestForm brandSlug={slug} term={q} />
+          </div>
         )}
 
         {products.length > 0 && (

@@ -1,3 +1,4 @@
+import { searchWords } from "@/lib/search-terms";
 import { cardProductSelect } from "@/lib/card-product-select";
 import { stockWhere, type StockOptions } from "@/lib/product-stock";
 import { cache } from "react";
@@ -99,26 +100,36 @@ export async function listStorefrontProducts(brandId: string, options?: StockOpt
 export async function searchStorefrontProducts(brandId: string, query: string, options?: StockOptions) {
   const q = query.trim();
   if (!q) return [];
+  const words = searchWords(q);
+  // Coincide por nombre, SKU, destino o colección, sin importar tildes ni plural: «virgenes» encuentra «Vírgenes».
+  // Primero con todas las palabras; si no hay nada, con cualquiera de ellas.
+  const idsFor = async (mode: "all" | "any") => {
+    if (words.length === 0) return [] as string[];
+    const folded = (col: Prisma.Sql) => Prisma.sql`translate(lower(${col}), 'áéíóúüñ', 'aeiouun')`;
+    const parts = words.map((w) => {
+      const like = `%${w.replace(/[\\%_]/g, "\\$&")}%`;
+      return Prisma.sql`(${folded(Prisma.sql`p."name"`)} LIKE ${like}
+        OR ${folded(Prisma.sql`coalesce(p."sku", '')`)} LIKE ${like}
+        OR EXISTS (SELECT 1 FROM "ProductDestination" d WHERE d."productId" = p."id" AND ${folded(Prisma.sql`d."name"`)} LIKE ${like})
+        OR EXISTS (SELECT 1 FROM "ProductBrandCollection" pc JOIN "BrandCollection" c ON c."id" = pc."collectionId" WHERE pc."productId" = p."id" AND ${folded(Prisma.sql`c."name"`)} LIKE ${like}))`;
+    });
+    const rows = await prisma.$queryRaw<{ id: string }[]>(
+      Prisma.sql`SELECT p."id" FROM "Product" p WHERE p."brandId" = ${brandId} AND p."manual" = true AND p."status" = 'ACTIVE'
+        AND (${Prisma.join(parts, mode === "all" ? " AND " : " OR ")}) LIMIT 400`,
+    );
+    return rows.map((r) => r.id);
+  };
+  let ids = await idsFor("all");
+  if (ids.length === 0 && words.length > 1) ids = await idsFor("any");
+  if (ids.length === 0) return [];
   return prisma.product.findMany({
     where: {
+      id: { in: ids },
       brandId,
       manual: true,
       status: "ACTIVE",
       ...NOT_WHOLESALE,
-      // El filtro de inventario también es un OR: van los dos en un AND
-      // para que ninguno pise al otro.
-      AND: [
-        stockWhere(options),
-        {
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { sku: { contains: q, mode: "insensitive" } },
-            // También por destino («Cartagena») y por colección («Aves»).
-            { destinations: { some: { name: { contains: q, mode: "insensitive" } } } },
-            { brandCollections: { some: { collection: { name: { contains: q, mode: "insensitive" } } } } },
-          ],
-        },
-      ],
+      AND: [stockWhere(options)],
     },
     orderBy: { createdAt: "desc" },
     take: 60,

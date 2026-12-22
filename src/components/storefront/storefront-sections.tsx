@@ -798,6 +798,37 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
       </section>
     );
   }
+  // Buscador con ideas («¿No encontraste lo que buscabas?»): un formulario simple que lleva a /buscar,
+  // sin JavaScript. Cada «idea» es una palabra que lleva a su búsqueda.
+  if (layout === "search") {
+    const ideas = items.filter((i) => i.title);
+    return (
+      <section className="mx-auto max-w-[1600px] px-4 py-10 sm:px-8 sm:py-14">
+        <div className="mx-auto max-w-2xl text-center">
+          {config.title && <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">{config.title}</h2>}
+          {config.text && <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">{config.text}</p>}
+          <form action={`${basePath}/buscar`} method="GET" role="search" className="mx-auto mt-5 flex max-w-xl items-center gap-2 rounded-full border border-brand-line bg-brand-surface py-1.5 pl-4 pr-1.5">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-brand-ink-soft" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
+            <input type="search" name="q" required minLength={2} maxLength={80} placeholder="Un colibrí, el Cocora, mi pueblo…" aria-label="Buscar postales" className="min-w-0 flex-1 bg-transparent py-2 text-sm text-brand-ink placeholder:text-brand-ink-soft focus:outline-none sm:text-base" />
+            <button type="submit" className="shrink-0 rounded-full bg-brand-button px-4 py-2 text-sm font-semibold text-brand-button-text hover:opacity-90 sm:px-5">Buscar</button>
+          </form>
+          {ideas.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <span className="w-full text-xs text-brand-ink-soft">Algunas ideas</span>
+              {ideas.map((idea, i) => (
+                <Link key={i} href={`${basePath}/buscar?q=${encodeURIComponent(idea.title)}`} className="rounded-full border border-brand-line bg-brand-surface px-3 py-1 text-sm text-brand-ink hover:bg-brand-accent-soft">
+                  {idea.title}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
   // Una postal por recuadro (pedido del 2026-12-21): la postal sobre un fondo suave y el nombre debajo,
   // sin tapar la imagen. En celular, dos por fila.
   if (layout === "postcards") {

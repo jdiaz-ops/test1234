@@ -63,5 +63,9 @@ describe.skipIf(!hasDb)("destinos de las postales", () => {
     // El buscador encuentra por destino y por colección.
     expect((await searchStorefrontProducts(brandId, "Zipaquirá")).map((p) => p.name).sort()).toEqual(["Postal Catedral de Sal · Minimal de línea".replace("Minimal de línea", "Serigrafía"), "Postal Catedral de Sal · Óleo"].sort());
     expect((await searchStorefrontProducts(brandId, "Santuarios")).length).toBeGreaterThanOrEqual(12);
+    // Sin tildes, en plural o con varias palabras también encuentra.
+    expect((await searchStorefrontProducts(brandId, "zipaquira")).length).toBe(2);
+    expect((await searchStorefrontProducts(brandId, "santuario iglesia")).length).toBeGreaterThanOrEqual(12);
+    expect(await searchStorefrontProducts(brandId, "xyzqwerty")).toHaveLength(0);
   });
 });

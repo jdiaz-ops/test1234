@@ -3557,3 +3557,42 @@ model StoreDataStepRun {
   runs      Int      @default(1)
   updatedAt DateTime @updatedAt
 }
+
+/// Estado de una idea que dejó alguien en el buscador de la tienda.
+enum StoreSearchRequestStatus {
+  NEW
+  STUDYING
+  DONE
+}
+
+/// Palabras que alguien buscó en la tienda y no tuvieron resultados, juntadas por
+/// palabra: cuántas veces y la última vez. Sirve para saber qué falta, sin pedirle nada a nadie.
+model StoreSearchTerm {
+  id        String   @id @default(cuid())
+  brandId   String
+  /// En minúsculas y sin tildes.
+  term      String
+  count     Int      @default(1)
+  lastAt    DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@unique([brandId, term])
+  @@index([brandId, count])
+}
+
+/// Una idea que dejó alguien cuando la tienda no tenía lo que buscaba, con su correo
+/// si quiso que le avisen (con su permiso).
+model StoreSearchRequest {
+  id        String                   @id @default(cuid())
+  brandId   String
+  term      String
+  idea      String?
+  email     String?
+  /// Prueba de que aceptó que le avisen a ese correo (Ley 1581).
+  consentAt DateTime?
+  status    StoreSearchRequestStatus @default(NEW)
+  createdAt DateTime                 @default(now())
+
+  @@index([brandId, createdAt])
+  @@index([brandId, term])
+}

@@ -839,6 +839,28 @@ export async function applyPalmeraColeccionesMas(brandId: string): Promise<"done
   return "done";
 }
 
+/// 2026-12-22: sección «¿No encontraste lo que buscabas?» (buscador con ideas) justo antes de «Mayoristas».
+/// Si ya existe, no la duplica. No se repite.
+export async function applyPalmeraBuscador(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const nameOf = (x: { config: unknown }) => (x.config as { name?: string } | null)?.name;
+  const mayoristas = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Mayoristas");
+  if (!mayoristas) return "later";
+  if (sections.some((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Buscador")) return "done";
+  const ideas = ["Colibrí", "Orquídeas", "Cartagena", "Navidad", "Café"];
+  const config = {
+    name: "Buscador", title: "¿No encontraste lo que buscabas?", text: "Escribe lo que tienes en mente y yo lo busco.",
+    layout: "search", buttonText: "", buttonLink: "", imageUrl: "", imagePosition: "left", columns: 3, align: "center", background: "", textColor: "",
+    items: ideas.map((title) => ({ imageUrl: "", title, text: "", buttonText: "", link: "" })),
+  };
+  const row = await prisma.storefrontSection.create({ data: { brandId, position: mayoristas.position, enabled: true, type: "CUSTOM_BLOCK", config: config as Prisma.InputJsonValue } });
+  const rest = sections.filter((x) => x.id !== row.id);
+  const at = rest.findIndex((x) => x.id === mayoristas.id);
+  rest.splice(at, 0, row);
+  for (const [position, sec] of rest.entries()) if (sec.position !== position) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { position } });
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
