@@ -16,7 +16,7 @@ import { getSearchSectionBlock } from "@/server/services/storefront-search-block
 import { StoreHeader } from "@/components/storefront/store-header";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { wholesaleMenu } from "@/lib/wholesale-menu";
-import { getWholesaleCatalog, getWholesaleThemeTiles, getWholesaleValuesBlock } from "@/server/services/wholesale-catalog-service";
+import { getWholesaleCatalog, getWholesaleThemeTiles } from "@/server/services/wholesale-catalog-service";
 import { WholesaleRow } from "@/components/storefront/wholesale-row";
 import { WholesaleSearchBand } from "@/components/storefront/wholesale-search-band";
 import { copFormat } from "@/lib/pack-pricing";
@@ -39,12 +39,11 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
   const brand = await getStorefrontBrand(slug);
   if (!brand) notFound();
   const theme = await getStorefrontTheme(brand.id);
-  const [basePath, menu, catalog, themeTiles, values, searchBlock] = await Promise.all([
+  const [basePath, menu, catalog, themeTiles, searchBlock] = await Promise.all([
     getStoreBasePath(slug),
     listStorefrontMenuForShoppers(brand.id),
     getWholesaleCatalog(brand.id, theme.productListing.showSoldOut),
     getWholesaleThemeTiles(brand.id),
-    getWholesaleValuesBlock(brand.id),
     getSearchSectionBlock(brand.id),
   ]);
   const { paquetes, surtidos } = catalog;
@@ -56,7 +55,7 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
   return (
     <div className="min-h-screen bg-brand-bg">
       <StoreHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} menuItems={wholesaleMenu(menu)} wholesale />
-      <WholesaleIntro basePath={basePath} images={bandImages} tiles={tiles} afterTiles={values ? <CustomBlockSection config={values as unknown as CustomBlockConfig} basePath={basePath} /> : null} />
+      <WholesaleIntro basePath={basePath} images={bandImages} tiles={tiles} />
       <WholesaleRow
         title="Colecciones enteras"
         text="Surtidos de 36: 6 de cada uno de los 6 diseños, listos para exhibir"

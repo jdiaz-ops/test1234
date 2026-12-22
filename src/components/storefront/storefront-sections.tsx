@@ -738,9 +738,9 @@ function CustomBlockButton({
 }
 
 /// La palmera del logo (sin el círculo, con su coquito), chiquita, encima de la frase de marca.
-function PalmeraConCocos() {
+export function PalmeraConCocos({ className = "mx-auto mb-3 h-[74px] w-auto" }: { className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={PALMERA_LOGO_DATA_URI} alt="La Palmera Viajera" width={40} height={74} className="mx-auto mb-3 h-[74px] w-auto" />;
+  return <img src={PALMERA_LOGO_DATA_URI} alt="La Palmera Viajera" width={40} height={74} className={className} />;
 }
 
 const VALUE_ICON_ORDER = ["envio", "pago", "guia", "hecho"];

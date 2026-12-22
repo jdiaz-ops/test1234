@@ -2,6 +2,7 @@ import Link from "@/components/storefront/store-link";
 import { PostcardBand } from "@/components/storefront/postcard-band";
 import { StoreImage } from "@/components/storefront/store-image";
 import { copFormat } from "@/lib/pack-pricing";
+import { PalmeraConCocos } from "@/components/storefront/storefront-sections";
 import { WHOLESALE_FREE_SHIPPING_FROM, WHOLESALE_MIN_POSTALES, WHOLESALE_TIERS } from "@/lib/wholesale-pricing";
 
 type Tile = { imageUrl: string | null; title: string; text: string; link: string; cta: string; external?: boolean };
@@ -9,7 +10,7 @@ type Tile = { imageUrl: string | null; title: string; text: string; link: string
 /// La página de mayoristas con la estructura de la portada (pedido del 2026-12-22): franja de postales,
 /// atajos con una postal por recuadro, niveles de precio a la vista y, abajo, cómo se pide y un cierre.
 /// Los precios salen de WHOLESALE_TIERS: son los mismos que cobra el servidor.
-export function WholesaleIntro({ basePath, images, tiles, afterTiles }: { basePath: string; images: string[]; tiles: Tile[]; afterTiles?: React.ReactNode }) {
+export function WholesaleIntro({ basePath, images, tiles }: { basePath: string; images: string[]; tiles: Tile[] }) {
   return (
     <>
       {images.length >= 4 && <PostcardBand images={images} title="Más de mil postales de Colombia para surtir tu negocio" background="#EFE5C8" />}
@@ -43,29 +44,55 @@ export function WholesaleIntro({ basePath, images, tiles, afterTiles }: { basePa
           </div>
         </div>
       </section>
-      {afterTiles}
-      <section id="precios" className="scroll-mt-28 bg-[#EFE5C8] text-[#4D5A1F]">
-        <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:px-8 sm:py-14">
-          <h2 className="font-display text-2xl font-semibold sm:text-3xl">Tu pedido crece, tu precio baja</h2>
-          <p className="mt-1 text-sm opacity-80 sm:text-base">Mezcla surtidos y postales sueltas: todo suma.</p>
-          <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-5">
-            {WHOLESALE_TIERS.map((tier, i) => {
-              const labels = ["Pedido mínimo", "Para surtir bien", "El mejor precio"];
-              return (
-                <div key={tier.from} className={`rounded-2xl border bg-[#FBF7EA] px-2 py-4 sm:py-6 ${i === 0 ? "border-2 border-brand-accent" : "border-brand-line"}`}>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-brand-accent">{labels[i]}</p>
-                  <p className="mt-1 font-display text-3xl font-semibold leading-none sm:text-4xl">{tier.from}</p>
-                  <p className="text-xs opacity-70">{i === WHOLESALE_TIERS.length - 1 ? "o más postales" : "postales"}</p>
-                  <p className="mt-2 text-sm font-bold sm:text-base">{copFormat(tier.unit)} c/u</p>
-                  <p className="text-xs opacity-70">{i === WHOLESALE_TIERS.length - 1 ? "desde " : ""}{copFormat(tier.from * tier.unit)}</p>
-                </div>
-              );
-            })}
-          </div>
-          <p className="mt-5 text-sm font-semibold">Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)}</p>
-        </div>
-      </section>
+      <WholesaleStoryPrices />
     </>
+  );
+}
+
+/// La historia de la Palmera y los precios por volumen en una sola franja compacta (pedido del 2026-12-22): la
+/// palmera al lado del texto, una escala 36 → 72 → 144+ con el precio por postal, y una línea con lo que da confianza.
+function WholesaleStoryPrices() {
+  const labels = ["para empezar", "para surtir bien", "el mejor precio"];
+  return (
+    <section id="precios" className="scroll-mt-28 bg-[#EFE5C8] text-[#4D5A1F]">
+      <div className="mx-auto max-w-3xl px-4 py-7 text-center sm:px-8 sm:py-9">
+        <div className="mx-auto flex max-w-2xl items-center justify-center gap-3 text-left sm:gap-4">
+          <PalmeraConCocos className="h-[46px] w-auto shrink-0 sm:h-[60px]" />
+          <div>
+            <h2 className="font-display text-base font-semibold leading-tight sm:text-xl">Lo que encontré en el camino</h2>
+            <p className="mt-1 text-xs leading-snug opacity-85 sm:text-sm">
+              Viajo, miro, encuentro. Lo que me hace sentir algo en el camino te lo traigo en postales, para que tú se lo ofrezcas a quien pasa por tu puerta: para decorar, guardar y regalar. Me llaman la Palmera Viajera.
+            </p>
+          </div>
+        </div>
+        <div className="mx-auto mt-5 border-t border-[#4D5A1F]/20 pt-5">
+          <h3 className="font-display text-lg font-semibold sm:text-2xl">Mientras más llevas, menos pagas por cada postal</h3>
+          {/* Computador: una línea con tres paradas. Celular: tres filas. */}
+          <div className="relative mx-auto mt-5 hidden max-w-xl justify-between sm:flex">
+            <div className="absolute left-[16%] right-[16%] top-6 h-1 rounded bg-gradient-to-r from-brand-accent to-[#4D5A1F]" aria-hidden="true" />
+            {WHOLESALE_TIERS.map((tier, i) => (
+              <div key={tier.from} className="relative flex flex-1 flex-col items-center">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-full border-[3px] bg-[#FBF7EA] font-display text-sm font-semibold ${i === WHOLESALE_TIERS.length - 1 ? "border-[#4D5A1F]" : "border-brand-accent"}`}>
+                  {tier.from}{i === WHOLESALE_TIERS.length - 1 ? "+" : ""}
+                </span>
+                <span className="mt-1 text-sm font-bold">{copFormat(tier.unit)} c/u</span>
+                <span className="text-xs opacity-70">{labels[i]}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mx-auto mt-3 flex max-w-sm flex-col gap-1.5 sm:hidden">
+            {WHOLESALE_TIERS.map((tier, i) => (
+              <div key={tier.from} className="flex items-baseline gap-1.5 rounded-lg bg-[#FBF7EA] px-3 py-1.5 text-left">
+                <span className="font-display text-lg font-semibold">{tier.from}{i === WHOLESALE_TIERS.length - 1 ? "+" : ""}</span>
+                <span className="text-xs opacity-80">postales</span>
+                <span className="ml-auto text-sm font-bold">{copFormat(tier.unit)} c/u</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs font-semibold sm:text-sm">Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)} · Pago con tarjeta, PSE o Nequi · Más de mil diseños para escoger</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
