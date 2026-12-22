@@ -51,8 +51,16 @@ export function plainText(html: string | null | undefined, max = 5000): string {
 }
 
 const cop = (n: number) => `${Math.round(n)} COP`;
+const copGoogle = (n: number) => `${Math.round(n)}.00 COP`;
 
-export function buildMetaCatalogXml(input: { storeName: string; storeUrl: string; items: MetaCatalogItem[] }): string {
+/// Categoría de Google para las postales (taxonomía de productos de Google Merchant Center).
+export const GOOGLE_POSTAL_CATEGORY = "Arts & Entertainment > Party & Celebration > Gift Giving > Greeting & Note Cards";
+
+/// `target: "google"` arma el mismo catálogo para Google Merchant Center (Shopping y fichas gratis) y para el
+/// catálogo de Pinterest, que leen el mismo formato: sin los campos de Meta, con categoría de Google y
+/// sin códigos de barras (identifier_exists = no).
+export function buildMetaCatalogXml(input: { storeName: string; storeUrl: string; items: MetaCatalogItem[]; target?: "meta" | "google" }): string {
+  const google = input.target === "google";
   const tag = (name: string, value: string | null | undefined) => (value ? `<g:${name}>${escapeXml(value)}</g:${name}>` : "");
   const items = input.items.map((item) => {
     const title = item.option ? `${item.title} · ${item.option.value}` : item.title;
@@ -65,8 +73,8 @@ export function buildMetaCatalogXml(input: { storeName: string; storeUrl: string
       tag("description", item.description || title),
       tag("availability", inStock ? "in stock" : "out of stock"),
       tag("condition", "new"),
-      tag("price", cop(item.price)),
-      item.salePrice != null && item.salePrice < item.price ? tag("sale_price", cop(item.salePrice)) : "",
+      tag("price", google ? copGoogle(item.price) : cop(item.price)),
+      item.salePrice != null && item.salePrice < item.price ? tag("sale_price", google ? copGoogle(item.salePrice) : cop(item.salePrice)) : "",
       tag("link", item.link),
       tag("image_link", item.imageLink),
       ...item.additionalImages.slice(0, 10).map((url) => tag("additional_image_link", url)),
@@ -74,7 +82,10 @@ export function buildMetaCatalogXml(input: { storeName: string; storeUrl: string
       tag("mpn", item.mpn),
       tag("product_type", item.productType),
       ...(item.labels ?? []).slice(0, 5).map((value, i) => tag(`custom_label_${i}`, value)),
-      item.stock != null ? `<g:quantity_to_sell_on_facebook>${Math.max(0, Math.floor(item.stock))}</g:quantity_to_sell_on_facebook>` : "",
+      google ? tag("google_product_category", GOOGLE_POSTAL_CATEGORY) : "",
+      google ? tag("identifier_exists", "no") : "",
+      google && item.option ? tag(item.option.name.toLowerCase() === "estilo" ? "pattern" : "size", item.option.value) : "",
+      !google && item.stock != null ? `<g:quantity_to_sell_on_facebook>${Math.max(0, Math.floor(item.stock))}</g:quantity_to_sell_on_facebook>` : "",
       "</item>",
     ]
       .filter(Boolean)

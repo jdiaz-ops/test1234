@@ -57,6 +57,11 @@ export async function generateMetadata({
   return {
     description: storeDescription(brand),
     openGraph: storeShare(brand),
+    // Verificación de dueño en Google Search Console y Pinterest (se activa al poner la clave en Vercel).
+    verification: {
+      ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+      ...(process.env.PINTEREST_SITE_VERIFICATION ? { other: { "p:domain_verify": process.env.PINTEREST_SITE_VERIFICATION } } : {}),
+    },
     ...(icon ? { icons: { icon, apple: icon } } : {}),
   };
 }

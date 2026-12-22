@@ -13,6 +13,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   });
   const base = brand ? publicStoreUrl(brand) : null;
   if (!base) return new Response("User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  const body = ["User-agent: *", "Allow: /", "Disallow: /carrito", "Disallow: /checkout", "Disallow: /pedido/", "Disallow: /buscar", "", `Sitemap: ${base}/sitemap.xml`, ""].join("\n");
+  const body = ["User-agent: *", "Allow: /", "Disallow: /carrito", "Disallow: /checkout", "Disallow: /pedido/", "Disallow: /buscar", "Disallow: /mayoristas/buscar", "", `Sitemap: ${base}/sitemap.xml`, ""].join("\n");
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

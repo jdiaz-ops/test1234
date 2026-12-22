@@ -7,7 +7,9 @@ import { getStoreBasePath } from "@/lib/store-base-path";
 import { listEnabledStorefrontSections } from "@/server/services/storefront-section-service";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { getStorefrontTheme } from "@/server/services/brand-theme-service";
-import { storeCanonical } from "@/lib/store-url";
+import { storeCanonical, publicStoreUrl } from "@/lib/store-url";
+import { JsonLd } from "@/components/storefront/json-ld";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo-jsonld";
 import { storeDescription, storeHomeTitle, storeShare } from "@/lib/store-share";
 
 export async function generateMetadata({
@@ -44,8 +46,17 @@ export default async function StorefrontCatalogPage({
     getStorefrontTheme(brand.id),
   ]);
 
+  const storeUrl = publicStoreUrl(brand);
   return (
     <div className="min-h-screen bg-brand-bg">
+      {storeUrl && (
+        <JsonLd
+          data={[
+            organizationJsonLd({ name: brand.companyName, url: storeUrl, logoUrl: brand.logoUrl, description: storeDescription(brand), sameAs: brand.instagramHandle ? [`https://www.instagram.com/${brand.instagramHandle.replace(/^@/, "")}`] : [] }),
+            websiteJsonLd({ name: storeHomeTitle(brand), url: storeUrl }),
+          ]}
+        />
+      )}
       <StoreHeader
         brandSlug={slug}
         brandName={brand.companyName}

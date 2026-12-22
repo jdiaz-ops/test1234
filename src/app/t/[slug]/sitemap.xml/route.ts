@@ -24,7 +24,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const [products, collections, pages, destinations] = await Promise.all([
     prisma.product.findMany({
       where: { brandId: brand.id, manual: true, status: "ACTIVE", slug: { not: null } },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, name: true, imageUrl: true, images: { orderBy: { position: "asc" }, take: 6, select: { url: true } } },
       orderBy: { updatedAt: "desc" },
       take: 5000,
     }),
@@ -33,22 +33,31 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     // Páginas de destino (solo los destinos con 2 postales o más).
     listPublicDestinations(brand.id),
   ]);
-  const entries: { path: string; lastmod?: Date; priority: string }[] = [
+  const entries: { path: string; lastmod?: Date; priority: string; images?: { url: string; title: string }[] }[] = [
     { path: "/", lastmod: brand.updatedAt, priority: "1.0" },
+    { path: "/mayoristas", priority: "0.8" },
+    { path: "/mayoristas/coleccion/todas", priority: "0.6" },
+    { path: "/mayoristas/coleccion/colecciones-enteras", priority: "0.6" },
     { path: "/coleccion", priority: "0.8" },
     ...collections.map((c) => ({ path: `/coleccion/${c.slug}`, priority: "0.8" })),
     ...(destinations.length > 0 ? [{ path: "/destinos", priority: "0.6" }] : []),
     ...destinations.map((d) => ({ path: `/destinos/${d.slug}`, priority: "0.7" })),
-    ...products.map((p) => ({ path: `/${p.slug}`, lastmod: p.updatedAt, priority: "0.7" })),
+    // Con las fotos del producto (sitemap de imágenes): así Google Imágenes las descubre.
+    ...products.map((p) => ({
+      path: `/${p.slug}`,
+      lastmod: p.updatedAt,
+      priority: "0.7",
+      images: Array.from(new Set([p.imageUrl, ...p.images.map((i) => i.url)].filter((u): u is string => Boolean(u)))).map((url) => ({ url, title: p.name })),
+    })),
     ...pages.map((p) => ({ path: `/pagina/${p.slug}`, lastmod: p.updatedAt, priority: "0.4" })),
     { path: "/politica-de-privacidad", priority: "0.2" },
   ];
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...entries.map(
       (e) =>
-        `<url><loc>${escapeXml(`${base}${e.path}`)}</loc>${e.lastmod ? `<lastmod>${e.lastmod.toISOString().slice(0, 10)}</lastmod>` : ""}<priority>${e.priority}</priority></url>`,
+        `<url><loc>${escapeXml(`${base}${e.path}`)}</loc>${e.lastmod ? `<lastmod>${e.lastmod.toISOString().slice(0, 10)}</lastmod>` : ""}<priority>${e.priority}</priority>${(e.images ?? []).map((im) => `<image:image><image:loc>${escapeXml(im.url)}</image:loc><image:title>${escapeXml(im.title)}</image:title></image:image>`).join("")}</url>`,
     ),
     "</urlset>",
   ].join("\n");

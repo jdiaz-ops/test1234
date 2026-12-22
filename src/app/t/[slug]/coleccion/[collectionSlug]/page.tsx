@@ -19,7 +19,9 @@ import { getCollectionCategories } from "@/server/services/collection-categories
 import { EndSearchBand } from "@/components/storefront/end-search-band";
 import { getStoreBasePath } from "@/lib/store-base-path";
 import { stripHtml } from "@/lib/sanitize-html";
-import { storeCanonical } from "@/lib/store-url";
+import { storeCanonical, publicStoreUrl } from "@/lib/store-url";
+import { JsonLd } from "@/components/storefront/json-ld";
+import { breadcrumbJsonLd, collectionJsonLd } from "@/lib/seo-jsonld";
 import { storeShare } from "@/lib/store-share";
 
 export async function generateMetadata({
@@ -87,8 +89,26 @@ export default async function StorefrontCollectionPage({
   // especiales): solo mientras no haya terminado.
   const countdownEndsAt = collection.countdownEndsAt && collection.countdownEndsAt > new Date() ? collection.countdownEndsAt : null;
 
+  const storeUrl = publicStoreUrl(brand);
   return (
     <div className="min-h-screen bg-brand-bg">
+      {storeUrl && (
+        <JsonLd
+          data={[
+            collectionJsonLd({
+              name: collection.name,
+              url: `${storeUrl}/coleccion/${collection.slug}`,
+              description: collection.description ? stripHtml(collection.description) : null,
+              image: collection.imageUrl,
+              items: products.filter((p) => p.slug).map((p) => ({ name: p.name, url: `${storeUrl}/${p.slug}`, image: p.imageUrl })),
+            }),
+            breadcrumbJsonLd([
+              { name: brand.companyName, url: storeUrl },
+              { name: collection.name, url: `${storeUrl}/coleccion/${collection.slug}` },
+            ]),
+          ]}
+        />
+      )}
       <StoreHeader
         brandSlug={slug}
         brandName={brand.companyName}

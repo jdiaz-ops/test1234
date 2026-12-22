@@ -40,6 +40,9 @@ import { storeShare } from "@/lib/store-share";
 import { StoreCountdown } from "@/components/storefront/store-countdown";
 import { DEFAULT_PRODUCT_COUNTDOWN_TEXT } from "@/lib/countdown";
 import { IconCheck } from "@/components/marketing/icons";
+import { JsonLd } from "@/components/storefront/json-ld";
+import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo-jsonld";
+import { publicStoreUrl } from "@/lib/store-url";
 
 export async function generateMetadata({
   params,
@@ -150,10 +153,36 @@ export default async function StorefrontProductPage({
   const includes = product.includesItems.map((item) => item.trim()).filter(Boolean);
   const countdownEndsAt = product.countdownEndsAt && product.countdownEndsAt > new Date() ? product.countdownEndsAt : null;
 
+  // Datos estructurados (Google Shopping/Imágenes y Rich Pins de Pinterest): solo datos reales del producto.
+  const storeUrl = publicStoreUrl(brand);
+  const prices = [Number(product.price), ...product.variants.map((v) => (v.price != null ? Number(v.price) : Number(product.price)))];
+  const productLd =
+    storeUrl && product.slug && product.type === "PHYSICAL"
+      ? [
+          productJsonLd({
+            name: product.name,
+            url: `${storeUrl}/${product.slug}`,
+            description: product.description ? stripHtml(product.description) : null,
+            images: [product.imageUrl, ...product.images.map((i) => i.url)].filter((u): u is string => Boolean(u)),
+            sku: product.sku,
+            brand: brand.companyName,
+            category: attrs["Tema"] ?? null,
+            price: Math.min(...prices),
+            highPrice: product.hasVariants ? Math.max(...prices) : null,
+            available: !outOfStock,
+          }),
+          breadcrumbJsonLd([
+            { name: brand.companyName, url: storeUrl },
+            { name: product.name, url: `${storeUrl}/${product.slug}` },
+          ]),
+        ]
+      : null;
+
   return (
     // La cantidad (− 1 +) la comparten la fila de compra y la barra flotante.
     <PurchaseQuantityProvider>
     <div className="min-h-screen bg-brand-bg">
+        {productLd && <JsonLd data={productLd} />}
         <TrackViewContent id={product.id} name={product.name} price={Number(product.price)} group={product.hasVariants} />
         <StoreHeader
           brandSlug={slug}
