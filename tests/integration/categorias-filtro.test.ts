@@ -51,7 +51,14 @@ describe.skipIf(!hasDb)("categorías del filtro de una colección", () => {
     expect(topResult?.subParent).toEqual({ Flores: "Naturaleza", "Mar y aguas": "Naturaleza", Cartagena: "Destinos", Medellín: "Destinos" });
     expect(topResult?.byProduct[rosa.id]).toEqual(["Naturaleza"]);
     expect(topResult?.subByProduct[rosa.id]).toEqual(["Flores"]);
-    expect(topResult?.byProduct[ciudad.id]).toEqual(["Naturaleza", "Destinos"]); // está en «Toda la naturaleza» y tiene lugar
-    expect(topResult?.subByProduct[ciudad.id]).toEqual(["Cartagena"]);
+    // Ya está en «Toda la naturaleza»: el lugar no la mete también en Destinos.
+    expect(topResult?.byProduct[ciudad.id]).toEqual(["Naturaleza"]);
+    expect(topResult?.subByProduct[ciudad.id]).toBeUndefined();
+    // Una postal sin ninguna categoría y con lugar sí cae en Destinos → Cartagena.
+    const huerfana = await p("Huérfana", "huerfana", []);
+    await prisma.productDestination.create({ data: { brandId, productId: huerfana.id, slug: "cartagena", name: "Cartagena", kind: "ciudad" } });
+    const again = await getCollectionCategories(brandId, top, "todas-las-postales");
+    expect(again?.byProduct[huerfana.id]).toEqual(["Destinos"]);
+    expect(again?.subByProduct[huerfana.id]).toEqual(["Cartagena"]);
   });
 });
