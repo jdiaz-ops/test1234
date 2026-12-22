@@ -64,10 +64,6 @@ export function WholesaleIntro({ basePath, images, tiles }: { basePath: string; 
           <p className="mt-5 text-sm font-semibold">Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)}</p>
         </div>
       </section>
-      <div id="surtidos" className="scroll-mt-24 bg-brand-bg pt-10 text-center sm:pt-14">
-        <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">Elige tus surtidos</h2>
-        <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">Mezcla los que quieras: sumas postales y baja el precio.</p>
-      </div>
     </>
   );
 }

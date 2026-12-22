@@ -21,7 +21,7 @@ import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
 import { prisma } from "@/lib/prisma";
 import { WholesaleOrderBar } from "@/components/storefront/wholesale-order-bar";
-import { PaquetesDe6 } from "@/components/storefront/paquetes-de-6";
+import { ArmaTuPedido, type SurtidoItem } from "@/components/storefront/arma-tu-pedido";
 import { getWholesalePaquetes } from "@/server/services/storefront-discovery-service";
 import { WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
 import { WholesaleIntro, WholesaleOutro } from "@/components/storefront/wholesale-landing";
@@ -86,15 +86,21 @@ export default async function StorefrontCollectionPage({
   const isWholesale = collection.slug === "mayoristas";
   let wholesaleTiles: { imageUrl: string | null; title: string; text: string; link: string; cta: string; external?: boolean }[] = [];
   let bandImages: string[] = [];
+  let surtidos: SurtidoItem[] = [];
   const paquetes = isWholesale ? await getWholesalePaquetes(brand.id, WHOLESALE_PACK_SIZE, { showSoldOut: theme.productListing.showSoldOut }) : [];
   if (isWholesale) {
     const montaje = (await prisma.storefrontSection.findMany({ where: { brandId: brand.id, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Montaje de postales");
     bandImages = ((montaje?.config as { items?: { imageUrl?: string }[] } | null)?.items ?? []).map((i) => i.imageUrl ?? "").filter(Boolean);
+    const surtidoProducts = products.filter((p) => (p.attributes as Record<string, unknown> | null)?.Tipo === "Mayoristas");
+    const photos = await prisma.productImage.findMany({ where: { productId: { in: surtidoProducts.map((p) => p.id) } }, orderBy: { position: "asc" }, select: { productId: true, url: true } });
+    const byProduct = new Map<string, string[]>();
+    for (const ph of photos) byProduct.set(ph.productId, [...(byProduct.get(ph.productId) ?? []), ph.url].slice(0, 8));
+    surtidos = surtidoProducts.map((p) => ({ ...toCardProduct(p), images: byProduct.get(p.id) ?? [] })).filter((p) => (p.variants?.length ?? 0) > 0);
     const surtido = products.find((p) => (p.attributes as Record<string, unknown> | null)?.Tipo === "Mayoristas");
     const handle = brand.instagramHandle?.replace(/^@/, "");
     wholesaleTiles = [
-      { imageUrl: surtido?.imageUrl ?? null, title: "Surtidos", text: "Listos para exhibir", link: "#surtidos", cta: "Ver surtidos →" },
-      ...(paquetes.length > 0 ? [{ imageUrl: bandImages[1] ?? null, title: "Postales sueltas", text: "Escoge tus diseños, en paquetes de 6 del mismo diseño", link: "#paquetes", cta: "Armar mi surtido →" }] : []),
+      { imageUrl: surtido?.imageUrl ?? null, title: "Colecciones enteras", text: "Surtidos de 36: 6 de cada diseño, listos para exhibir", link: "#pedido-surtidos", cta: "Ver colecciones →" },
+      ...(paquetes.length > 0 ? [{ imageUrl: bandImages[1] ?? null, title: "Postales sueltas", text: "Escoge tus diseños, en paquetes de 6 del mismo diseño", link: "#pedido-paquetes", cta: "Armar mi surtido →" }] : []),
       ...(handle ? [{ imageUrl: bandImages[3] ?? null, title: "Escríbeme", text: "Por Instagram, para pedidos grandes", link: `https://instagram.com/${handle}`, cta: `@${handle} →`, external: true }] : []),
     ];
   }
@@ -155,11 +161,11 @@ export default async function StorefrontCollectionPage({
         ) : (
           <>
             {!isWholesale && <SurtidoNiveles products={products.map((p) => toCardProduct(p))} />}
-            <CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />
+            {!isWholesale && <CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />}
           </>
         )}
       </div>
-      {isWholesale && paquetes.length > 0 && <PaquetesDe6 items={paquetes} />}
+      {isWholesale && (paquetes.length > 0 || surtidos.length > 0) && <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} />}
       {isWholesale && <WholesaleOutro instagramHandle={brand.instagramHandle} />}
       {isWholesale && <WholesaleOrderBar />}
       <CollectionSimilar products={recommendations.similar} basePath={basePath} />
