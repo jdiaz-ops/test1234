@@ -766,6 +766,21 @@ export async function applyPalmeraSinCarrusel(brandId: string): Promise<"done" |
   return "done";
 }
 
+/// 2026-12-22: «¿Qué postal buscas hoy?» va de primero en la portada, con los recuadros en el orden
+/// Naturaleza, Destinos, Religiosas, Todas las postales. No se repite.
+export async function applyPalmeraQueBuscasPrimero(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const sec = sections.find((x) => x.type === "CUSTOM_BLOCK" && ["¿Qué postal buscas hoy?", "Encuentra tu postal"].includes((x.config as { name?: string } | null)?.name ?? ""));
+  if (!sec) return "later";
+  const config = sec.config as { items?: { title?: string }[] };
+  const rank = (t?: string) => ["Naturaleza", "Destinos", "Religiosas", "Todas las postales"].indexOf(t ?? "");
+  const items = [...(config.items ?? [])].sort((p, q) => (rank(p.title) < 0 ? 99 : rank(p.title)) - (rank(q.title) < 0 ? 99 : rank(q.title)));
+  await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: { ...config, items } as Prisma.InputJsonValue } });
+  const ordered = [sec, ...sections.filter((x) => x.id !== sec.id)];
+  for (const [position, row] of ordered.entries()) if (row.position !== position) await prisma.storefrontSection.update({ where: { id: row.id }, data: { position } });
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
