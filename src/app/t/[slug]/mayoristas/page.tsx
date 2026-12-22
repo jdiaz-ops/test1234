@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /// Zona de mayoristas (B2B): su propio encabezado y pie de página (ver wholesale-zone.tsx y el layout de la
 /// vitrina), con los precios a la vista. Pedido del 2026-12-22. Los productos son los mismos de la tienda; lo que
 /// cambia es cómo se muestran y se venden.
-async function WholesalePageInner({ params }: { params: Promise<{ slug: string }> }) {
+export default async function WholesalePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const brand = await getStorefrontBrand(slug);
   if (!brand) notFound();
@@ -61,15 +61,4 @@ async function WholesalePageInner({ params }: { params: Promise<{ slug: string }
       <WholesaleOrderBar />
     </div>
   );
-}
-
-// TEMPORAL (diagnóstico del error 500): muestra el motivo en vez de la pantalla de error.
-export default async function WholesalePage(props: { params: Promise<{ slug: string }> }) {
-  try {
-    return await WholesalePageInner(props);
-  } catch (e) {
-    if (e && typeof e === "object" && "digest" in e && String((e as { digest?: string }).digest).startsWith("NEXT_")) throw e;
-    const err = e as Error;
-    return <pre style={{ whiteSpace: "pre-wrap", padding: 16 }}>{`DIAG ${err?.name}: ${err?.message}\n${String(err?.stack).split("\n").slice(0, 8).join("\n")}`}</pre>;
-  }
 }
