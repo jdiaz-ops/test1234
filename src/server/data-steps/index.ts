@@ -9,7 +9,7 @@ import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from 
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraColeccionesBanner, applyPalmeraVerPostales, applyPalmeraSinCarrusel, applyPalmeraQueBuscasPrimero, applyPalmeraColeccionesTextosB, applyPalmeraColeccionesMas, applyPalmeraBuscador, applyPalmeraNombresCortos, applyPalmeraMayoristasVitrina, applyPalmeraFranjas, applyPalmeraPieDePagina, applyPalmeraHeroSoloImagen, applyPalmeraPortadaSinFilas, applyPalmeraTodasImagen } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraColeccionesBanner, applyPalmeraVerPostales, applyPalmeraSinCarrusel, applyPalmeraQueBuscasPrimero, applyPalmeraColeccionesTextosB, applyPalmeraColeccionesMas, applyPalmeraBuscador, applyPalmeraNombresCortos, applyPalmeraMayoristasVitrina, applyPalmeraFranjas, applyPalmeraPieDePagina, applyPalmeraMayoristasEnlaces, applyPalmeraHeroSoloImagen, applyPalmeraPortadaSinFilas, applyPalmeraTodasImagen } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -1062,6 +1062,17 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       await retireFromCatalog(brandId);
+      return "done";
+    },
+  },
+  {
+    // Todo enlace «Mayoristas» (menú, portada, barra del celular) lleva a /coleccion/mayoristas.
+    id: "lapalmeraviajera:080-mayoristas-enlaces",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraMayoristasEnlaces(brandId);
       return "done";
     },
   },

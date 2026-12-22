@@ -83,7 +83,7 @@ export async function applyPalmeraAjustes(brandId: string) {
     await addCollectionToMenu(brandId, { prefix: "SMC", name: "Santa Marta Clásica", slug: "santa-marta-clasica", kind: "destino", group: "Santa Marta", description: "", designs: [] as unknown as string[] });
     // Temas: primero «Ver todas las postales», luego las series de 6, luego «Destinos» y los demás temas.
     await organizeTemasMenu(brandId);
-    await createStorefrontMenuItem(brandId, { label: "Mayoristas", url: "/pagina/mayoristas" });
+    await createStorefrontMenuItem(brandId, { label: "Mayoristas", url: "/coleccion/mayoristas" });
   }
 }
 
@@ -941,6 +941,31 @@ export async function applyPalmeraPieDePagina(brandId: string): Promise<"done" |
     await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
   }
   return "done";
+}
+
+/// 2026-12-22: todo botón o enlace «Mayoristas» lleva a la colección /coleccion/mayoristas (antes el menú iba a la
+/// página /pagina/mayoristas). Revisa el menú, las secciones de la portada y el tema (barra de abajo del celular). No se repite.
+export async function applyPalmeraMayoristasEnlaces(brandId: string): Promise<number> {
+  const OLD = "/pagina/mayoristas";
+  const NEW = "/coleccion/mayoristas";
+  let changed = 0;
+  changed += (await prisma.storefrontMenuItem.updateMany({ where: { brandId, url: OLD }, data: { url: NEW } })).count;
+  for (const sec of await prisma.storefrontSection.findMany({ where: { brandId } })) {
+    const text = JSON.stringify(sec.config);
+    if (!text.includes(OLD)) continue;
+    await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: JSON.parse(text.split(OLD).join(NEW)) as Prisma.InputJsonValue } });
+    changed++;
+  }
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (theme) {
+    for (const key of ["draftConfig", "publishedConfig"] as const) {
+      const text = theme[key] ? JSON.stringify(theme[key]) : "";
+      if (!text.includes(OLD)) continue;
+      await prisma.brandTheme.update({ where: { brandId }, data: { [key]: JSON.parse(text.split(OLD).join(NEW)) as Prisma.InputJsonValue } });
+      changed++;
+    }
+  }
+  return changed;
 }
 
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
