@@ -91,7 +91,6 @@ export function StoreFooter({
               {col("Explora", [
                 { label: "Todas las postales", href: "/coleccion/todas-las-postales" },
                 { label: "Series de 6 postales", href: "/coleccion/series-de-6" },
-                { label: "Destinos", href: "/destinos" },
               ])}
               {col("Tienda", [{ label: "Mayoristas", href: "/coleccion/mayoristas" }])}
               <div>
