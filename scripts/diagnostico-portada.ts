@@ -283,9 +283,10 @@ async function main() {
   if (process.argv[3] === "retoque") {
     // Modo "retoque": en la página de un producto, prueba el borrado del título de «Surtido Starter» en cada foto
     // (sin guardar nada) y dibuja la parte de arriba antes y después, para revisarlo sin ver la foto.
-    const html = await (await fetchWithWww(url)).text();
-    const urls = Array.from(new Set((html.match(/https:\/\/[a-z0-9.-]+\.r2\.dev\/[^"'\s)\\]+\.(?:webp|png|jpe?g)/gi) ?? []).map((u) => u)));
-    console.log(`Fotos en la página: ${urls.length}`);
+    const res0 = await fetchWithWww(url);
+    const html = await res0.text();
+    const urls = Array.from(new Set((html.match(/https:\/\/[a-z0-9.-]+\/[^"'\s)\\]*?marcas\/[^"'\s)\\]+\.(?:webp|png|jpe?g)/gi) ?? [])));
+    console.log(`Fotos en la página: ${urls.length} (estado ${res0.status}, ${html.length} caracteres)`);
     for (const u of urls) {
       const res = await fetch(u);
       if (!res.ok) { console.log(`✗ ${u} → ${res.status}`); continue; }
