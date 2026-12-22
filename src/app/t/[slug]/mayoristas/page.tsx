@@ -12,10 +12,11 @@ import { CustomBlockSection } from "@/components/storefront/storefront-sections"
 import type { CustomBlockConfig } from "@/lib/storefront-sections";
 import { splitStyleFromName } from "@/components/storefront/product-card";
 import { shuffled } from "@/lib/shuffle";
+import { getSearchSectionBlock } from "@/server/services/storefront-search-block";
 import { StoreHeader } from "@/components/storefront/store-header";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { wholesaleMenu } from "@/lib/wholesale-menu";
-import { getWholesaleCatalog, getWholesaleThemeTiles, getWholesaleValuesBlock, getWholesaleSearchBlock } from "@/server/services/wholesale-catalog-service";
+import { getWholesaleCatalog, getWholesaleThemeTiles, getWholesaleValuesBlock } from "@/server/services/wholesale-catalog-service";
 import { WholesaleRow } from "@/components/storefront/wholesale-row";
 import { WholesaleSearchBand } from "@/components/storefront/wholesale-search-band";
 import { copFormat } from "@/lib/pack-pricing";
@@ -44,7 +45,7 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
     getWholesaleCatalog(brand.id, theme.productListing.showSoldOut),
     getWholesaleThemeTiles(brand.id),
     getWholesaleValuesBlock(brand.id),
-    getWholesaleSearchBlock(brand.id),
+    getSearchSectionBlock(brand.id),
   ]);
   const { paquetes, surtidos } = catalog;
   const montaje = (await prisma.storefrontSection.findMany({ where: { brandId: brand.id, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Montaje de postales");

@@ -16,6 +16,7 @@ import { getCollectionRecommendations } from "@/server/services/storefront-disco
 import { StoreCountdown } from "@/components/storefront/store-countdown";
 import { DEFAULT_COUNTDOWN_TEXT } from "@/lib/countdown";
 import { getCollectionCategories } from "@/server/services/collection-categories-service";
+import { EndSearchBand } from "@/components/storefront/end-search-band";
 import { getStoreBasePath } from "@/lib/store-base-path";
 import { stripHtml } from "@/lib/sanitize-html";
 import { storeCanonical } from "@/lib/store-url";
@@ -144,6 +145,7 @@ export default async function StorefrontCollectionPage({
       </div>
       <CollectionSimilar products={recommendations.similar} basePath={basePath} />
       <ExploreThemes collections={recommendations.explore} basePath={basePath} />
+      <EndSearchBand brandId={brand.id} basePath={basePath} />
     </div>
   );
 }

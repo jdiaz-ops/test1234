@@ -8,6 +8,7 @@ import { getStorefrontBrand } from "@/server/services/store-order-service";
 import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
 import { getDestinationPage } from "@/server/services/destination-service";
 import { getStoreBasePath } from "@/lib/store-base-path";
+import { EndSearchBand } from "@/components/storefront/end-search-band";
 import { storeCanonical } from "@/lib/store-url";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; destino: string }> }): Promise<Metadata> {
@@ -60,6 +61,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ sl
           <Link href={`${basePath}/destinos`} className="underline hover:text-brand-ink">Ver todos los destinos</Link>
         </p>
       </div>
+      <EndSearchBand brandId={brand.id} basePath={basePath} />
     </div>
   );
 }

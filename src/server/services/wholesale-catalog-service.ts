@@ -69,11 +69,3 @@ export async function getWholesaleValuesBlock(brandId: string): Promise<Record<s
   const items = (config.items ?? []).map((i) => (i.icon === "envio" ? { ...i, text: `Te las llevo gratis desde ${copFormat(WHOLESALE_FREE_SHIPPING_FROM)}` } : i));
   return { ...config, items };
 }
-
-/// El buscador «¿No encontraste lo que buscabas?» de la portada de la tienda, para repetirlo igual en mayoristas.
-/// null si la tienda no lo tiene.
-export async function getWholesaleSearchBlock(brandId: string): Promise<Record<string, unknown> | null> {
-  const sections = await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK", enabled: true }, select: { config: true } });
-  const found = sections.find((x) => (x.config as { layout?: string } | null)?.layout === "search");
-  return found ? (found.config as Record<string, unknown>) : null;
-}

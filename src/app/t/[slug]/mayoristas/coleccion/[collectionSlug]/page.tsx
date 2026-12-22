@@ -7,6 +7,7 @@ import { getStoreBasePath } from "@/lib/store-base-path";
 import { StoreHeader } from "@/components/storefront/store-header";
 import { wholesaleMenu } from "@/lib/wholesale-menu";
 import { ArmaTuPedido } from "@/components/storefront/arma-tu-pedido";
+import { EndSearchBand } from "@/components/storefront/end-search-band";
 import { WholesaleOrderBar } from "@/components/storefront/wholesale-order-bar";
 import { getCollectionCategories } from "@/server/services/collection-categories-service";
 import { getWholesaleCatalog, paquetesDe } from "@/server/services/wholesale-catalog-service";
@@ -60,6 +61,7 @@ export default async function WholesaleCollectionPage({ params }: { params: Prom
     <div className="min-h-screen bg-brand-bg">
       <StoreHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} menuItems={wholesaleMenu(menu)} wholesale />
       <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} categories={categories} heading={heading ?? "Colección"} intro={intro ?? "Paquetes de 6 postales del mismo diseño. Mezcla los que quieras: a más postales, menos pagas por cada una."} />
+      <EndSearchBand brandId={brand.id} basePath={basePath} searchPath={`${basePath}/mayoristas/buscar`} />
       <WholesaleOrderBar />
     </div>
   );
