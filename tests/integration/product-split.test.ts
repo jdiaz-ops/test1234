@@ -72,7 +72,7 @@ describe.skipIf(!hasDb)("separar variantes en productos", () => {
 
     const created = await prisma.product.findMany({
       where: { brandId: brand.id, name: { startsWith: "Gel Polish Rosados –" } },
-      include: { variants: true, images: true, brandCollections: true },
+      include: { variants: true, images: { orderBy: { position: "asc" } }, brandCollections: true },
       orderBy: { name: "asc" },
     });
     expect(created.map((p) => p.name)).toEqual(["Gel Polish Rosados – Loca", "Gel Polish Rosados – Princesa", "Gel Polish Rosados – Reina"]);

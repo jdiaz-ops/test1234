@@ -533,6 +533,8 @@ describe.skipIf(!hasDb)("páginas, portada, fotos de variante y Google Analytics
       align: "center",
       background: "#f3e9e2",
       textColor: "#3c281e",
+      pool: [],
+      sample: 12,
       items: [
         { imageUrl: "https://cdn.shopify.com/s/files/ana.jpg", title: "Ana, Medellín", text: "Me encantó el anillo", buttonText: "", link: `/${sol.slug}`, icon: "" },
         { imageUrl: "", title: "Luisa", text: "Llegó rapidísimo", buttonText: "", link: "", icon: "" },
