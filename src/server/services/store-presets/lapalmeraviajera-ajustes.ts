@@ -781,6 +781,29 @@ export async function applyPalmeraQueBuscasPrimero(brandId: string): Promise<"do
   return "done";
 }
 
+/// 2026-12-22: textos «Una colección, una pared» del banner de colecciones. No se repite.
+export async function applyPalmeraColeccionesTextosB(brandId: string): Promise<"done" | "later"> {
+  const sec = (await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Colecciones para enamorarse");
+  if (!sec) return "later";
+  const lines: Record<string, string> = {
+    Vírgenes: "Para una mesa de noche con fe",
+    Aves: "Para una pared que canta",
+    Flores: "Para darle color a un rincón",
+    "Mar y aguas": "Para respirar hondo en casa",
+    "Santa Marta Clásica": "Para recordar tu viaje",
+    Pueblos: "Para soñar con una calle",
+    "Café y cacao": "Para la cocina",
+    "Santuarios e iglesias": "Para quien te cuida",
+  };
+  const config = sec.config as { items?: { title?: string; text?: string }[] };
+  const items = (config.items ?? []).map((i) => (i.title && lines[i.title] ? { ...i, text: lines[i.title] } : i));
+  await prisma.storefrontSection.update({
+    where: { id: sec.id },
+    data: { config: { ...config, name: "Una colección, una pared", title: "Una colección, una pared", text: "Seis postales que combinan entre sí. Enmárcalas juntas o regálalas una a una.", items } as Prisma.InputJsonValue },
+  });
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
