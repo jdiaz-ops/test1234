@@ -315,13 +315,32 @@ async function main() {
         const suyas = postales.filter((p) => col && p.attrs["Colección"] === col && p.attrs["Estilo"] === est);
         const r = await fetch(`${base}/api/tienda/${slug}/fotos?id=${sx.id}`);
         const { images = [] } = (await r.json()) as { images?: string[] };
-        if (dimsDe && sx.name.includes(dimsDe)) {
-          const dims: string[] = [];
-          for (const u of images) { const b = Buffer.from(await (await fetch(u)).arrayBuffer()); const m = await (await import("sharp")).default(b).metadata(); dims.push(`${m.width}x${m.height}/${Math.round(b.length / 1024)}k`); }
-          out.push(`DIMS | ${sx.name} | ${dims.join(" ")}`);
-        }
-        const archivos = new Set(images.map(fileOf));
-        const faltan = suyas.filter((p) => !archivos.has(fileOf(p.img)));
+        // Cada foto de la galería se compara con las 6 postales por parecido visual (la postal aparece sola, enmarcada
+        // sobre el fondo): se recorta lo que no es fondo y se compara en pequeño. Las fotos con varias postales no coinciden.
+        const huella = async (buf: Buffer, recortar: boolean): Promise<Float32Array> => {
+          const sharp = (await import("sharp")).default;
+          let img = sharp(buf).removeAlpha();
+          if (recortar) {
+            const { data, info } = await img.clone().raw().toBuffer({ resolveWithObject: true });
+            const bg = [data[0], data[1], data[2]];
+            let x0 = info.width, x1 = 0, y0 = info.height, y1 = 0;
+            for (let y = 0; y < info.height; y += 2) for (let x = 0; x < info.width; x += 2) {
+              const i = (y * info.width + x) * info.channels;
+              if (Math.hypot(data[i] - bg[0], data[i + 1] - bg[1], data[i + 2] - bg[2]) > 45) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+            }
+            if (x1 > x0 && y1 > y0) img = sharp(buf).removeAlpha().extract({ left: x0, top: y0, width: Math.min(info.width - x0, x1 - x0), height: Math.min(info.height - y0, y1 - y0) });
+          }
+          const g = await img.resize(24, 36, { fit: "fill" }).greyscale().raw().toBuffer();
+          const f = Float32Array.from(g);
+          const mean = f.reduce((t, v) => t + v, 0) / f.length;
+          const sd = Math.sqrt(f.reduce((t, v) => t + (v - mean) ** 2, 0) / f.length) || 1;
+          return f.map((v) => (v - mean) / sd);
+        };
+        const corr = (a: Float32Array, b: Float32Array) => a.reduce((t, v, i) => t + v * b[i], 0) / a.length;
+        const galeria = await Promise.all(images.map(async (u) => huella(Buffer.from(await (await fetch(u)).arrayBuffer()), true)));
+        const dePostal = await Promise.all(suyas.map(async (p) => huella(Buffer.from(await (await fetch(p.img)).arrayBuffer()), false)));
+        const faltan = suyas.filter((_, k) => !galeria.some((gf) => corr(gf, dePostal[k]) > (Number(process.env.UMBRAL) || 0.8)));
+        if (dimsDe && sx.name.includes(dimsDe)) out.push(`CORR | ${sx.name} | ${suyas.map((p, k) => `${p.name.replace(/^Postal /, "").slice(0, 14)}=${Math.max(...galeria.map((gf) => corr(gf, dePostal[k]))).toFixed(2)}`).join(" ")}`);
         if (suyas.length === 0) { resumen.sinPostales++; out.push(`SIN POSTALES | ${images.length} fotos | ${sx.name} | (no encontré sus postales: Colección=${col ?? "?"})`); continue; }
         if (faltan.length === 0 && suyas.length >= 6) { resumen.ok++; out.push(`OK | ${suyas.length}/${suyas.length} | ${images.length} fotos | ${sx.name}`); }
         else { resumen.falta++; out.push(`FALTA | ${suyas.length - faltan.length}/${suyas.length} postales en la galería | ${images.length} fotos | ${sx.name} | faltan: ${faltan.map((p) => p.name.replace(/^Postal /, "")).join("; ")}`); }
