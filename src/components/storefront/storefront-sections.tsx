@@ -841,6 +841,15 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
               <div key={i} className={cell}>{body}</div>
             );
           })}
+          {row && config.buttonText && config.buttonLink && resolveLink(config.buttonLink, basePath) && (
+            <Link href={resolveLink(config.buttonLink, basePath)!} className="w-[44%] shrink-0 snap-start sm:w-[26%] lg:w-[15.5%]" aria-label={config.buttonText}>
+              <div className="flex flex-col items-center gap-3 text-center">
+                <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-brand-accent/40 bg-brand-accent-soft px-3 sm:aspect-auto sm:py-[4.2rem]">
+                  <span className="font-display text-base font-semibold leading-snug text-brand-ink sm:text-lg">{config.buttonText}</span>
+                </div>
+              </div>
+            </Link>
+          )}
         </div>
           );
         })()}
