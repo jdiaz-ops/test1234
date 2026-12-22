@@ -32,7 +32,7 @@ export function PostcardBand({ images, title, mobileTitle, background }: { image
         ))}
       </div>
       {title && (
-        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-brand-line bg-brand-bg px-4 py-1.5 font-display text-sm text-brand-ink shadow-xl sm:px-6 sm:py-2 sm:text-lg">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 max-w-[86vw] rounded-3xl border border-brand-line bg-brand-bg px-4 py-1.5 text-center font-display text-sm leading-snug text-brand-ink shadow-xl sm:max-w-none sm:whitespace-nowrap sm:rounded-full sm:px-6 sm:py-2 sm:text-lg">
           <span className="hidden sm:inline">{title}</span>
           <span className="sm:hidden">{mobileTitle || title}</span>
         </div>

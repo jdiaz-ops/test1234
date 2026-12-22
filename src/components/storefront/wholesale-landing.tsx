@@ -12,7 +12,7 @@ type Tile = { imageUrl: string | null; title: string; text: string; link: string
 export function WholesaleIntro({ basePath, images, tiles, afterTiles }: { basePath: string; images: string[]; tiles: Tile[]; afterTiles?: React.ReactNode }) {
   return (
     <>
-      {images.length >= 4 && <PostcardBand images={images} title="Más de mil postales de Colombia para surtir tu negocio" mobileTitle="Más de mil postales de Colombia" background="#EFE5C8" />}
+      {images.length >= 4 && <PostcardBand images={images} title="Más de mil postales de Colombia para surtir tu negocio" background="#EFE5C8" />}
       <section className="bg-brand-bg">
         <div className="mx-auto max-w-[1600px] px-4 py-10 text-center sm:px-8 sm:py-14">
           <h1 className="font-display text-2xl font-semibold text-brand-ink sm:text-4xl">¿Qué necesitas para tu vitrina?</h1>
