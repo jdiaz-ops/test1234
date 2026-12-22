@@ -753,6 +753,19 @@ export async function applyPalmeraVerPostales(brandId: string): Promise<"done" |
   return "done";
 }
 
+/// 2026-12-22: se oculta (no se borra) el carrusel de portada y «Lo que encontré en el camino» queda de primero. No se repite.
+export async function applyPalmeraSinCarrusel(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const nameOf = (x: { config: unknown }) => (x.config as { name?: string } | null)?.name;
+  const hero = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Carrusel de portada");
+  const frase = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === PALMERA_VALORES_NOMBRE);
+  if (!hero || !frase) return "later";
+  if (hero.enabled) await prisma.storefrontSection.update({ where: { id: hero.id }, data: { enabled: false } });
+  const ordered = [frase, ...sections.filter((x) => x.id !== frase.id)];
+  for (const [position, sec] of ordered.entries()) if (sec.position !== position) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { position } });
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.
