@@ -798,6 +798,33 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
       </section>
     );
   }
+  // Vitrina (franja de Mayoristas, pedido del 2026-12-22): título, frase y botón arriba, y debajo las postales
+  // paradas sobre una repisa de madera. Las postales no llevan enlace: el botón lleva al surtido.
+  if (layout === "vitrina") {
+    const cards = items.filter((i) => i.imageUrl);
+    const btn = config.textColor ? { backgroundColor: config.textColor, color: config.background || contrastTextFor(config.textColor) } : undefined;
+    return (
+      <section className="overflow-hidden px-4 pt-10 sm:px-8 sm:pt-14" style={{ backgroundColor: config.background || undefined, color: config.textColor || undefined }}>
+        <div className="mx-auto max-w-2xl text-center">
+          {config.title && <h2 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">{config.title}</h2>}
+          {config.text && <p className="mt-2 text-sm opacity-85 sm:text-base">{config.text}</p>}
+          <CustomBlockButton text={config.buttonText} link={config.buttonLink} basePath={basePath} className="mt-5" style={btn} />
+        </div>
+        {cards.length > 0 && (
+          <div className="mx-auto mt-8 max-w-4xl px-[4%] sm:mt-10">
+            <div className="flex items-end justify-center gap-[2.2%]">
+              {cards.slice(0, 8).map((card, i) => (
+                <div key={i} className={`relative aspect-[2/3] w-[15%] shrink-0 overflow-hidden rounded-[3px] shadow-lg sm:w-[11.5%] ${i >= 6 ? "hidden sm:block" : ""} ${i % 3 === 0 ? "-rotate-2" : i % 3 === 2 ? "rotate-2" : ""}`}>
+                  <StoreImage src={card.imageUrl} alt="" className="object-cover" sizes="(min-width: 640px) 120px, 20vw" />
+                </div>
+              ))}
+            </div>
+            <div className="h-4 rounded-t-[3px] shadow-[inset_0_-2px_0_rgba(0,0,0,0.13)]" style={{ background: "linear-gradient(#c9a977, #a98859)" }} />
+          </div>
+        )}
+      </section>
+    );
+  }
   // Buscador con ideas («¿No encontraste lo que buscabas?»): un formulario simple que lleva a /buscar,
   // sin JavaScript. Cada «idea» es una palabra que lleva a su búsqueda.
   if (layout === "search") {

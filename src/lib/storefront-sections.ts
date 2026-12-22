@@ -271,7 +271,7 @@ export type ProductCatalogConfig = z.infer<typeof productCatalogConfigSchema>;
 /// marca lo edita como cualquier otra sección, o lo agrega a mano. Pedido
 /// del 2026-10-19: "si la sección o bloque no existe, que lo cree la IA y
 /// lo agregue al editor. Todo debe ser personalizable."
-export const CUSTOM_BLOCK_LAYOUTS = ["text", "image-text", "cards", "accordion", "quotes", "hero", "tiles", "values", "postcards", "search"] as const;
+export const CUSTOM_BLOCK_LAYOUTS = ["text", "image-text", "cards", "accordion", "quotes", "hero", "tiles", "values", "postcards", "search", "vitrina"] as const;
 export type CustomBlockLayout = (typeof CUSTOM_BLOCK_LAYOUTS)[number];
 export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   text: "Texto con botón",
@@ -283,6 +283,7 @@ export const CUSTOM_BLOCK_LAYOUT_LABEL: Record<CustomBlockLayout, string> = {
   tiles: "Bloques grandes de colección (foto cuadrada con nombre)",
   values: "Frase de marca con puntos de confianza (envío, pagos, guía)",
   postcards: "Una postal por recuadro, con el nombre debajo",
+  vitrina: "Vitrina: título, botón y postales sobre una repisa",
   search: "Buscador con ideas para buscar («¿No encontraste lo que buscabas?»)",
 };
 

@@ -876,6 +876,35 @@ export async function applyPalmeraNombresCortos(brandId: string): Promise<number
   return renamed;
 }
 
+/// 2026-12-22: la franja de Mayoristas pasa a «vitrina»: postales sobre una repisa, con el texto «Postales al
+/// por mayor». Usa 8 postales distintas. No se repite.
+export async function applyPalmeraMayoristasVitrina(brandId: string): Promise<"done" | "later"> {
+  const sec = (await prisma.storefrontSection.findMany({ where: { brandId, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Mayoristas");
+  if (!sec) return "later";
+  const imgs: string[] = [];
+  for (const externalId of ["lpv-VIR-A1", "lpv-AVE-A1", "lpv-FLO-A1", "lpv-CTG-A1", "lpv-MAR-A1", "lpv-PBA-A1", "lpv-SMC-A1", "lpv-CAC-A1", "lpv-A1", "lpv-FLT-A1", "lpv-MED-A1", "lpv-PAL-A1"]) {
+    if (imgs.length >= 8) break;
+    const p = await prisma.product.findFirst({ where: { brandId, externalId, status: "ACTIVE" }, select: { imageUrl: true } });
+    if (p?.imageUrl && p.imageUrl.includes(".r2.dev/") && !imgs.includes(p.imageUrl)) imgs.push(p.imageUrl);
+  }
+  if (imgs.length < 6) return "later";
+  const old = sec.config as Record<string, unknown>;
+  const config = {
+    ...old,
+    layout: "vitrina",
+    title: "Postales al por mayor",
+    text: "Para hoteles, hostales y tiendas. Elige tu surtido y llénalo de Colombia.",
+    buttonText: "Elegir mi surtido",
+    buttonLink: "/coleccion/mayoristas",
+    background: "#EFE5C8",
+    textColor: "#4D5A1F",
+    align: "center",
+    items: imgs.map((imageUrl) => ({ imageUrl, title: "", text: "", buttonText: "", link: "" })),
+  };
+  await prisma.storefrontSection.update({ where: { id: sec.id }, data: { config: config as Prisma.InputJsonValue } });
+  return "done";
+}
+
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
 /// pintado: van SIN texto ni botón encima. Con texto, el celular las dibuja como foto vertical y las corta.
 /// Se conserva el orden (series primero). No se repite.

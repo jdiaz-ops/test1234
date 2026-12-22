@@ -642,6 +642,7 @@ const ITEM_LABELS: Record<CustomBlockLayout, { item: string; title: string; text
   tiles: { item: "Bloque", title: "Nombre de la colección", text: "Palabra de arriba (ej. Colección)", image: true, button: true },
   values: { item: "Punto de confianza", title: "Título corto (ej. Envío gratis)", text: "Detalle", image: false, button: false },
   postcards: { item: "Recuadro", title: "Nombre (ej. Religiosas)", text: "Línea de apoyo", image: true, button: false },
+  vitrina: { item: "Postal de la repisa", title: "Nombre (no se muestra)", text: "No se usa", image: true, button: false },
   search: { item: "Idea para buscar", title: "Palabra (ej. Colibrí)", text: "No se usa", image: false, button: false },
 };
 
