@@ -19,12 +19,6 @@ import { getStoreBasePath } from "@/lib/store-base-path";
 import { stripHtml } from "@/lib/sanitize-html";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
-import { prisma } from "@/lib/prisma";
-import { WholesaleOrderBar } from "@/components/storefront/wholesale-order-bar";
-import { ArmaTuPedido, type SurtidoItem } from "@/components/storefront/arma-tu-pedido";
-import { getWholesalePaquetes } from "@/server/services/storefront-discovery-service";
-import { WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
-import { WholesaleIntro, WholesaleOutro } from "@/components/storefront/wholesale-landing";
 
 export async function generateMetadata({
   params,
@@ -70,6 +64,9 @@ export default async function StorefrontCollectionPage({
     notFound();
   }
 
+  // «Mayoristas» ya no es una colección más de la tienda: tiene su propia zona (/mayoristas).
+  if (collection.slug === "mayoristas") permanentRedirect(`${await getStoreBasePath(slug)}/mayoristas`);
+
   const [menuItems, basePath, recommendations] = await Promise.all([
     listStorefrontMenuForShoppers(brand.id),
     getStoreBasePath(slug),
@@ -78,32 +75,10 @@ export default async function StorefrontCollectionPage({
 
   // En las colecciones de postales (todas menos «Series de 6 postales» y «Mayoristas») van solo las postales
   // sueltas: las series y los surtidos viven en sus propias colecciones. Pedido del 2026-12-22.
-  const keepsBundles = ["series-de-6", "kits-de-6", "mayoristas"].includes(collection.slug);
+  const keepsBundles = ["series-de-6", "kits-de-6"].includes(collection.slug);
   const isBundle = (attributes: unknown) => ["Serie", "Kit", "Surtido", "Pack"].includes(String((attributes as Record<string, unknown> | null)?.Tipo ?? ""));
   const products = collection.products.map((p) => p.product).filter((p) => keepsBundles || !isBundle(p.attributes));
   const trail = collectionTrail(menuItems, collection.slug);
-  // «Mayoristas» se arma como la portada: franja de postales, atajos, niveles de precio, surtidos y cierre.
-  const isWholesale = collection.slug === "mayoristas";
-  let wholesaleTiles: { imageUrl: string | null; title: string; text: string; link: string; cta: string; external?: boolean }[] = [];
-  let bandImages: string[] = [];
-  let surtidos: SurtidoItem[] = [];
-  const paquetes = isWholesale ? await getWholesalePaquetes(brand.id, WHOLESALE_PACK_SIZE, { showSoldOut: theme.productListing.showSoldOut }) : [];
-  if (isWholesale) {
-    const montaje = (await prisma.storefrontSection.findMany({ where: { brandId: brand.id, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Montaje de postales");
-    bandImages = ((montaje?.config as { items?: { imageUrl?: string }[] } | null)?.items ?? []).map((i) => i.imageUrl ?? "").filter(Boolean);
-    const surtidoProducts = products.filter((p) => (p.attributes as Record<string, unknown> | null)?.Tipo === "Mayoristas");
-    const photos = await prisma.productImage.findMany({ where: { productId: { in: surtidoProducts.map((p) => p.id) } }, orderBy: { position: "asc" }, select: { productId: true, url: true } });
-    const byProduct = new Map<string, string[]>();
-    for (const ph of photos) byProduct.set(ph.productId, [...(byProduct.get(ph.productId) ?? []), ph.url].slice(0, 8));
-    surtidos = surtidoProducts.map((p) => ({ ...toCardProduct(p), images: byProduct.get(p.id) ?? [] })).filter((p) => (p.variants?.length ?? 0) > 0);
-    const surtido = products.find((p) => (p.attributes as Record<string, unknown> | null)?.Tipo === "Mayoristas");
-    const handle = brand.instagramHandle?.replace(/^@/, "");
-    wholesaleTiles = [
-      { imageUrl: surtido?.imageUrl ?? null, title: "Colecciones enteras", text: "Surtidos de 36: 6 de cada diseño, listos para exhibir", link: "#pedido-surtidos", cta: "Ver colecciones →" },
-      ...(paquetes.length > 0 ? [{ imageUrl: bandImages[1] ?? null, title: "Postales sueltas", text: "Escoge tus diseños, en paquetes de 6 del mismo diseño", link: "#pedido-paquetes", cta: "Armar mi surtido →" }] : []),
-      ...(handle ? [{ imageUrl: bandImages[3] ?? null, title: "Escríbeme", text: "Por Instagram, para pedidos grandes", link: `https://instagram.com/${handle}`, cta: `@${handle} →`, external: true }] : []),
-    ];
-  }
   // Cuenta regresiva de la marca (ej. hasta cuándo van unos precios
   // especiales): solo mientras no haya terminado.
   const countdownEndsAt = collection.countdownEndsAt && collection.countdownEndsAt > new Date() ? collection.countdownEndsAt : null;
@@ -119,20 +94,19 @@ export default async function StorefrontCollectionPage({
       />
       {/* Banner de borde a borde, con versión para celular si la marca la
           subió. Ver conversación del 2026-10-02. */}
-      {isWholesale && <WholesaleIntro basePath={basePath} images={bandImages} tiles={wholesaleTiles} />}
-      {!isWholesale && collection.bannerUrl && (
+      {collection.bannerUrl && (
         <picture className="block w-full bg-brand-accent-soft">
           {collection.bannerMobileUrl && <source media="(max-width: 639px)" srcSet={collection.bannerMobileUrl} />}
           <img src={collection.bannerUrl} alt={collection.name} className="block w-full h-auto" />
         </picture>
       )}
-      {!isWholesale && !collection.bannerUrl && collection.bannerMobileUrl && (
+      {!collection.bannerUrl && collection.bannerMobileUrl && (
         // Solo subió el de celular: se usa en todos los tamaños.
         // eslint-disable-next-line @next/next/no-img-element -- banner subido por la marca
         <img src={collection.bannerMobileUrl} alt={collection.name} className="block w-full h-auto sm:max-h-[60vh] sm:object-cover" />
       )}
-      <div className={`max-w-[1600px] mx-auto px-4 sm:px-8 ${isWholesale ? "py-6" : "py-10"}`}>
-        {!isWholesale && (
+      <div className={`max-w-[1600px] mx-auto px-4 sm:px-8 py-10`}>
+        {(
           <>
         {!collection.bannerUrl && !collection.bannerMobileUrl && (
           <p className="font-mono text-xs text-brand-accent tracking-widest mb-2">
@@ -160,14 +134,11 @@ export default async function StorefrontCollectionPage({
           </p>
         ) : (
           <>
-            {!isWholesale && <SurtidoNiveles products={products.map((p) => toCardProduct(p))} />}
-            {!isWholesale && <CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />}
+            {<SurtidoNiveles products={products.map((p) => toCardProduct(p))} />}
+            {<CollectionBrowser basePath={basePath} products={products.map((p) => toCardProduct(p))} />}
           </>
         )}
       </div>
-      {isWholesale && (paquetes.length > 0 || surtidos.length > 0) && <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} />}
-      {isWholesale && <WholesaleOutro instagramHandle={brand.instagramHandle} />}
-      {isWholesale && <WholesaleOrderBar />}
       <CollectionSimilar products={recommendations.similar} basePath={basePath} />
       <ExploreThemes collections={recommendations.explore} basePath={basePath} />
     </div>

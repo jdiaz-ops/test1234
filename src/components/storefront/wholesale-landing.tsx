@@ -43,7 +43,7 @@ export function WholesaleIntro({ basePath, images, tiles }: { basePath: string; 
           </div>
         </div>
       </section>
-      <section className="bg-[#EFE5C8] text-[#4D5A1F]">
+      <section id="precios" className="scroll-mt-28 bg-[#EFE5C8] text-[#4D5A1F]">
         <div className="mx-auto max-w-3xl px-4 py-10 text-center sm:px-8 sm:py-14">
           <h2 className="font-display text-2xl font-semibold sm:text-3xl">Tu pedido crece, tu precio baja</h2>
           <p className="mt-1 text-sm opacity-80 sm:text-base">Mezcla surtidos y postales sueltas: todo suma.</p>
@@ -77,7 +77,7 @@ export function WholesaleOutro({ instagramHandle }: { instagramHandle: string | 
   const handle = instagramHandle?.replace(/^@/, "");
   return (
     <>
-      <section className="mt-12 bg-brand-accent-soft">
+      <section id="como-comprar" className="mt-12 scroll-mt-28 bg-brand-accent-soft">
         <div className="mx-auto max-w-4xl px-4 py-10 text-center sm:px-8 sm:py-14">
           <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">Así de fácil</h2>
           <p className="mt-1 text-sm text-brand-ink-soft sm:text-base">Compras directo aquí, sin cotizaciones.</p>

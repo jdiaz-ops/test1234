@@ -58,7 +58,7 @@ export function ExploreSurtidos({ products, basePath }: { products: Parameters<t
           </h2>
           <p className="text-sm text-brand-ink-soft">Surtidos de otros motivos para tu tienda u hotel.</p>
         </div>
-        <Link href={`${basePath}/coleccion/mayoristas`} className="text-sm font-medium text-brand-accent hover:underline">
+        <Link href={`${basePath}/mayoristas`} className="text-sm font-medium text-brand-accent hover:underline">
           Ver todos los surtidos →
         </Link>
       </div>

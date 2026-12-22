@@ -92,7 +92,7 @@ export function StoreFooter({
                 { label: "Todas las postales", href: "/coleccion/todas-las-postales" },
                 { label: "Series de 6 postales", href: "/coleccion/series-de-6" },
               ])}
-              {col("Tienda", [{ label: "Mayoristas", href: "/coleccion/mayoristas" }])}
+              {col("Tienda", [{ label: "Mayoristas", href: "/mayoristas" }])}
               <div>
                 <p className="mb-2 font-display text-base font-semibold">Ayuda</p>
                 <ul className="space-y-1.5">

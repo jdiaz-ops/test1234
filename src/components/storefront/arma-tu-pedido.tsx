@@ -135,6 +135,7 @@ export function ArmaTuPedido({ paquetes, surtidos }: { paquetes: PaqueteDe6[]; s
 
   return (
     <section className="bg-brand-bg">
+      <span id="pedido" className="block scroll-mt-24" />
       <span id="pedido-surtidos" className="block scroll-mt-24" />
       <span id="pedido-paquetes" className="block scroll-mt-24" />
       <div className="mx-auto max-w-[1600px] px-4 py-10 sm:px-8 sm:py-14">

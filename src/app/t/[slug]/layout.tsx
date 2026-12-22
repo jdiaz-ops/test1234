@@ -2,6 +2,8 @@ import { PoweredByBadge } from "@/components/storefront/powered-by-badge";
 import { AdPixels } from "@/components/storefront/ad-pixels";
 import { AnnouncementBar } from "@/components/storefront/announcement-bar";
 import { StoreFooter } from "@/components/storefront/store-footer";
+import { HideInWholesale, ShowInWholesale } from "@/components/storefront/wholesale-zone";
+import { WholesaleFooter } from "@/components/storefront/wholesale-footer";
 import { HideInCheckout } from "@/components/storefront/hide-in-checkout";
 import { PromoPopup } from "@/components/storefront/promo-popup";
 import { InterestTracker } from "@/components/storefront/interest-tracker";
@@ -146,8 +148,14 @@ export default async function StorefrontLayout({
             style={cssVars as React.CSSProperties}
             className={`min-h-screen overflow-x-clip bg-brand-bg ${theme.mobileNav.enabled ? "pb-16 sm:pb-0" : ""}`}
           >
-            <AnnouncementBar config={theme.announcementBar} colors={theme.colors} />
+            <HideInWholesale>
+              <AnnouncementBar config={theme.announcementBar} colors={theme.colors} />
+            </HideInWholesale>
             {children}
+            <ShowInWholesale>
+              <WholesaleFooter basePath={basePath} brandName={brand.companyName} phone={brand.phone} instagramHandle={brand.instagramHandle} />
+            </ShowInWholesale>
+            <HideInWholesale>
             <HideInCheckout>
               <StoreFooter
                 config={theme.footer}
@@ -164,12 +172,17 @@ export default async function StorefrontLayout({
                 logoUrl={brand.logoUrl}
               />
             </HideInCheckout>
-            <PromoPopup config={theme.popup} brandSlug={slug} />
+            </HideInWholesale>
+            <HideInWholesale>
+              <PromoPopup config={theme.popup} brandSlug={slug} />
+            </HideInWholesale>
             <InterestTracker brandSlug={slug} />
             <HideInCheckout>
               <WhatsAppFloat config={theme.whatsapp} aboveBottomNav={theme.mobileNav.enabled} />
             </HideInCheckout>
-            <MobileBottomNav config={theme.mobileNav} basePath={basePath} />
+            <HideInWholesale>
+              <MobileBottomNav config={theme.mobileNav} basePath={basePath} />
+            </HideInWholesale>
             <PoweredByBadge />
             <CartDrawer brandSlug={slug} basePath={basePath} />
           </div>
