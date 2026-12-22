@@ -192,7 +192,7 @@ export function priceBuckets(prices: number[]): PriceBucket[] {
 
 /// Facetas con al menos dos valores distintos (con uno solo no hay nada
 /// que filtrar), valores ordenados por frecuencia y nombre.
-export function buildFacets(products: FilterableProduct[], options: { categoryOrder?: string[]; subcategoryOrder?: string[]; subcategoryParents?: Record<string, string> } = {}): { facets: Facet[]; priceBuckets: PriceBucket[] } {
+export function buildFacets(products: FilterableProduct[], options: { categoryOrder?: string[]; subcategoryOrder?: string[]; subcategoryParents?: Record<string, string>; /** Facetas que no se muestran (clave), por ejemplo «lugar». */ hide?: string[] } = {}): { facets: Facet[]; priceBuckets: PriceBucket[] } {
   const byKey = new Map<string, { label: string; counts: Map<string, number> }>();
   for (const product of products) {
     for (const [key, entry] of productFacetValues(product)) {
@@ -227,6 +227,7 @@ export function buildFacets(products: FilterableProduct[], options: { categoryOr
   // En una colección que junta varias (Toda la naturaleza, Todas las postales) lo primero es elegir cuál:
   // «Colección» (hasta 30 opciones), después «Tema» y el estilo.
   const contextRank = (f: Facet) => (f.key === facetKey(CATEGORY_LABEL) ? -2 : f.key === facetKey(SUBCATEGORY_LABEL) ? -1 : f.key === "coleccion" && f.values.length <= 30 ? 0 : f.key === "tema" ? 1 : f.key === "estilo" ? 2 : 9);
+  if (options.hide) for (const key of options.hide) { const h = facets.findIndex((f) => f.key === key); if (h >= 0) facets.splice(h, 1); }
   // Con «Categoría» (las del menú), «Colección» sobra: sus nombres internos solo confunden.
   const categoria = facets.find((f) => f.key === facetKey(CATEGORY_LABEL));
   if (categoria) {

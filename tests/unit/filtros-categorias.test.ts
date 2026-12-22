@@ -96,4 +96,13 @@ describe("filtros con números en vivo", () => {
     expect(pruneSubcategories({ categoria: ["Religiosas"], subcategoria: ["Flores", "Vírgenes"] }, facets)).toEqual({ categoria: ["Religiosas"], subcategoria: ["Vírgenes"] });
     expect(pruneSubcategories({ categoria: [], subcategoria: ["Flores"] }, facets)).toEqual({ categoria: [], subcategoria: [] });
   });
+
+  it("una faceta se puede esconder (por ejemplo «Lugar»)", () => {
+    const items: FilterableProduct[] = [
+      { id: "1", name: "A", price: 6000, stock: 5, attributes: { Destino: "Cartagena", Estilo: "Óleo" } },
+      { id: "2", name: "B", price: 6000, stock: 5, attributes: { Destino: "Medellín", Estilo: "Serigrafía" } },
+    ];
+    expect(buildFacets(items).facets.map((f) => f.key)).toContain("lugar");
+    expect(buildFacets(items, { hide: ["lugar"] }).facets.map((f) => f.key)).not.toContain("lugar");
+  });
 });

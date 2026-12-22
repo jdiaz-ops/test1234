@@ -5,6 +5,8 @@ import { ProductCard, type CardProduct } from "@/components/storefront/product-c
 import { COLOR_FAMILY_FACET, colorFamilySwatch } from "@/lib/color-families";
 import {
   EMPTY_FILTERS,
+  PLACE_LABEL,
+  facetKey,
   activeFilterCount,
   applyFilters,
   buildFacets,
@@ -26,6 +28,8 @@ const SORTS: { value: SortKey; label: string }[] = [
 ];
 
 const SHOW_LIMIT = 8;
+/// «Lugar» no se muestra: ya se navega por el menú (Categoría → Subcategoría, con Destinos adentro). Pedido del 2026-12-22.
+const HIDDEN_FACETS = [facetKey(PLACE_LABEL)];
 
 function toggle(list: string[], value: string) {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
@@ -188,7 +192,7 @@ function FilterPanel({
 export function CollectionBrowser({ products, basePath, categoryOrder, subcategoryOrder, subcategoryParents, renderItem, countLabel = ["producto", "productos"] }: { products: CardProduct[]; basePath: string; /** Otra tarjeta en vez de la del producto (la tienda de mayoristas pide paquetes y colecciones). */ renderItem?: (product: CardProduct) => ReactNode; /** Cómo se llama lo que se cuenta («1 producto», «2 productos»). */ countLabel?: [string, string]; /** Orden de las categorías del menú (primer filtro). */ categoryOrder?: string[]; /** Subcategorías: su orden y de qué categoría es cada una. */ subcategoryOrder?: string[]; subcategoryParents?: Record<string, string> }) {
   const [state, setState] = useState<FilterState>(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
-  const built = useMemo(() => buildFacets(products, { categoryOrder, subcategoryOrder, subcategoryParents }), [products, categoryOrder, subcategoryOrder, subcategoryParents]);
+  const built = useMemo(() => buildFacets(products, { categoryOrder, subcategoryOrder, subcategoryParents, hide: HIDDEN_FACETS }), [products, categoryOrder, subcategoryOrder, subcategoryParents]);
   const { priceBuckets } = built;
   // «Subcategoría» aparece cuando hay una categoría elegida, con las opciones de esa categoría.
   const facets = useMemo(() => visibleFacets(built.facets, state), [built.facets, state]);
