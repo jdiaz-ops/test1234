@@ -285,7 +285,9 @@ async function main() {
     // (sin guardar nada) y dibuja la parte de arriba antes y después, para revisarlo sin ver la foto.
     const res0 = await fetchWithWww(url);
     const html = await res0.text();
-    const urls = Array.from(new Set((html.match(/https:\/\/[a-z0-9.-]+\/[^"'\s)\\]*?marcas\/[^"'\s)\\]+\.(?:webp|png|jpe?g)/gi) ?? [])));
+    // Con PATRON (una expresión con un grupo que captura la dirección) solo se miran esas fotos.
+    const only = process.env.PATRON ? Array.from(html.matchAll(new RegExp(process.env.PATRON, "gi")), (m) => m[1]).filter(Boolean) : null;
+    const urls = only ? Array.from(new Set(only)) : Array.from(new Set((html.match(/https:\/\/[a-z0-9.-]+\/[^"'\s)\\]*?marcas\/[^"'\s)\\]+\.(?:webp|png|jpe?g)/gi) ?? [])));
     console.log(`Fotos en la página: ${urls.length} (estado ${res0.status}, ${html.length} caracteres)`);
     for (const u of urls) {
       const res = await fetch(u);

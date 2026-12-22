@@ -91,12 +91,15 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
       const label = (s.optionNames ?? []).map((n, idx) => { const val = [v.option1Value, v.option2Value, v.option3Value][idx]; return val ? `${n}: ${val}` : null; }).filter(Boolean).join(" · ");
       const qty = cart.find((i) => i.productId === s.id && i.variantId === v.id)?.quantity ?? 0;
       const attrs = s.attributes ?? {};
+      // El estilo va aparte, en rosado: no se repite en el nombre.
+      const style = attrs.Estilo?.trim() || null;
+      const title = style && s.name.endsWith(` · ${style}`) ? s.name.slice(0, -(` · ${style}`).length) : s.name;
       return [{
         key: s.id,
         imageUrl: v.imageUrl ?? s.imageUrl,
         images: s.images,
-        title: s.name,
-        style: attrs.Estilo ?? null,
+        title,
+        style,
         units: SURTIDO_UNITS,
         note: `${WHOLESALE_PACK_SIZE} de cada uno de los ${SURTIDO_UNITS / WHOLESALE_PACK_SIZE} diseños`,
         qty,

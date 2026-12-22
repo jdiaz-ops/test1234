@@ -44,12 +44,10 @@ export default async function WholesaleCollectionPage({ params }: { params: Prom
   const menuSlug = ["todas", "colecciones-enteras"].includes(collectionSlug) ? "todas-las-postales" : collectionSlug;
   const baseCategories = await getCollectionCategories(brand.id, menu, menuSlug);
   let heading = titleOf(collectionSlug);
-  let intro: string | undefined;
   let paquetes = catalog.paquetes;
   let surtidos = catalog.surtidos;
   if (collectionSlug === "colecciones-enteras") {
     paquetes = [];
-    intro = "Surtidos de 36 postales: 6 de cada uno de los 6 diseños de la colección, listos para exhibir.";
   } else if (collectionSlug === "todas") {
     surtidos = [];
   } else {
@@ -66,7 +64,7 @@ export default async function WholesaleCollectionPage({ params }: { params: Prom
   return (
     <div className="min-h-screen bg-brand-bg">
       <StoreHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} menuItems={wholesaleMenu(menu)} wholesale />
-      <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} categories={categories} basePath={basePath} trail={collectionSlug === "colecciones-enteras" ? null : wholesaleTrail(collectionTrail(menu, menuSlug))} heading={heading ?? "Colección"} intro={intro} />
+      <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} categories={categories} basePath={basePath} trail={collectionSlug === "colecciones-enteras" ? null : wholesaleTrail(collectionTrail(menu, menuSlug))} heading={heading ?? "Colección"} />
       <EndSearchBand brandId={brand.id} basePath={basePath} searchPath={`${basePath}/mayoristas/buscar`} />
       <WholesaleOrderBar />
     </div>
