@@ -1,27 +1,30 @@
 import Link from "@/components/storefront/store-link";
-import { copFormat } from "@/lib/pack-pricing";
-import { WHOLESALE_FREE_SHIPPING_FROM, WHOLESALE_MIN_POSTALES, WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
 import { WHOLESALE_NAV } from "@/lib/wholesale-nav";
+import { storefrontLogoSrc } from "@/lib/logo-src";
+import { splitBrandName } from "@/lib/brand-wordmark";
 
-/// Pie de página de la zona de mayoristas: contacto comercial y condiciones, sin lo de la tienda pública.
-export function WholesaleFooter({ basePath, brandName, phone, instagramHandle }: { basePath: string; brandName: string; phone: string | null; instagramHandle: string | null }) {
+/// Pie de página de la zona de mayoristas: el logo, la frase de la marca y el contacto comercial. Sin condiciones ni
+/// precios: eso ya está en la portada. Pedido del 2026-12-22.
+export function WholesaleFooter({ basePath, brandSlug, brandName, logoUrl, phone, instagramHandle }: { basePath: string; brandSlug: string; brandName: string; logoUrl: string | null; phone: string | null; instagramHandle: string | null }) {
   const handle = instagramHandle?.replace(/^@/, "");
   const whatsapp = phone?.replace(/\D/g, "");
+  const name = splitBrandName(brandName);
   return (
     <footer id="contacto" className="scroll-mt-28 bg-brand-ink text-brand-bg">
-      <div className="mx-auto grid max-w-[1600px] gap-10 px-4 py-12 sm:px-8 md:grid-cols-3">
+      <div className="mx-auto grid max-w-[1600px] gap-8 px-4 py-10 sm:px-8 md:grid-cols-2 md:gap-12">
         <div>
-          <p className="font-display text-xl font-semibold">{brandName} · Mayoristas</p>
-          <p className="mt-2 max-w-xs text-sm opacity-80">Postales para llenar la vitrina de tu hotel, hostal o tienda.</p>
-        </div>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-70">Condiciones</p>
-          <ul className="mt-3 space-y-1.5 text-sm">
-            <li>Pedido mínimo: {WHOLESALE_MIN_POSTALES} postales</li>
-            <li>Postales sueltas en paquetes de {WHOLESALE_PACK_SIZE}</li>
-            <li>Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)}</li>
-            <li>Mientras más postales, menor el precio de cada una</li>
-          </ul>
+          <div className="flex items-center gap-3">
+            {logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- logo subido por la marca
+              <img src={storefrontLogoSrc(brandSlug, logoUrl) ?? logoUrl} alt="" className="h-14 w-14 shrink-0 rounded-full object-cover shadow-sm ring-1 ring-white/25" />
+            )}
+            <span className="flex flex-col leading-none">
+              <span className="font-display text-xl font-semibold tracking-wide sm:text-2xl">{name.top}</span>
+              {name.bottom && <span className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.34em] opacity-80 sm:text-xs">{name.bottom}</span>}
+            </span>
+            <span className="ml-1 rounded-full border border-white/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em]">Mayoristas</span>
+          </div>
+          <p className="mt-3 max-w-xs text-sm opacity-80">Postales para llenar la vitrina de tu hotel, hostal o tienda.</p>
         </div>
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-70">Habla conmigo</p>

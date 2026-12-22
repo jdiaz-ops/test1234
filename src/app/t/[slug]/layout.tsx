@@ -153,7 +153,7 @@ export default async function StorefrontLayout({
             </HideInWholesale>
             {children}
             <ShowInWholesale>
-              <WholesaleFooter basePath={basePath} brandName={brand.companyName} phone={brand.phone} instagramHandle={brand.instagramHandle} />
+              <WholesaleFooter basePath={basePath} brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} phone={brand.phone} instagramHandle={brand.instagramHandle} />
             </ShowInWholesale>
             <HideInWholesale>
             <HideInCheckout>
