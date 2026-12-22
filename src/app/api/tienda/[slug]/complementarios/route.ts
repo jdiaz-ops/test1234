@@ -35,9 +35,13 @@ export async function GET(
   // Primero lo del mismo motivo que ya lleva (La Palmera Viajera); si no aplica, lo de siempre.
   const themed = await getCartSuggestions(brand.id, ids, wholesale, 4, options);
   if (!themed && wholesale) return NextResponse.json({ products: [], alsoBought: false });
+  // El precio de antes (tachado) de lo que ya está en el carrito: los carritos guardados antes no lo traían.
+  const inCart = await prisma.product.findMany({ where: { brandId: brand.id, id: { in: ids }, compareAtPrice: { not: null } }, select: { id: true, price: true, compareAtPrice: true } });
+  const compare = Object.fromEntries(inCart.filter((p) => Number(p.compareAtPrice) > Number(p.price)).map((p) => [p.id, Number(p.compareAtPrice)]));
   const { products, alsoBought } = themed ? { products: themed, alsoBought: false } : await getComplementaryProducts(brand.id, ids, 4, options);
   return NextResponse.json({
     alsoBought,
+    compare,
     products: products.map((p) => ({
       id: p.id,
       name: p.name,

@@ -21,6 +21,17 @@ type Suggestion = {
   hasVariants: boolean;
 };
 
+/// Precio con el de antes tachado cuando hay oferta (igual que en las tarjetas).
+function CartPrice({ price, compareAtPrice }: { price: number; compareAtPrice?: number | null }) {
+  const onSale = compareAtPrice != null && compareAtPrice > price;
+  return (
+    <>
+      {onSale && <span className="mr-1.5 line-through opacity-80">{formatCOP(compareAtPrice)}</span>}
+      <span className={onSale ? "font-bold text-brand-accent" : ""}>{formatCOP(price)}</span>
+    </>
+  );
+}
+
 function formatCOP(amount: number) {
   return new Intl.NumberFormat("es-CO", {
     style: "currency",
@@ -47,6 +58,7 @@ export function CartList({
   const cartProductIds = Array.from(new Set(items.map((i) => i.productId))).sort().join(",");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [alsoBought, setAlsoBought] = useState(false);
+  const [compare, setCompare] = useState<Record<string, number>>({});
   useEffect(() => {
     if (!cart.suggestComplementary || !cartProductIds) return;
     let cancelled = false;
@@ -56,6 +68,7 @@ export function CartList({
         if (cancelled) return;
         setSuggestions(body.products ?? []);
         setAlsoBought(body.alsoBought === true);
+        setCompare(body.compare ?? {});
       })
       .catch(() => {});
     return () => {
@@ -102,7 +115,7 @@ export function CartList({
             <div className="w-16 h-16 rounded-lg bg-brand-accent-soft shrink-0" />
           )}
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-brand-ink truncate">
+            <p className="text-sm font-medium text-brand-ink leading-snug break-words">
               {item.name}
             </p>
             {item.variantLabel && (
@@ -113,7 +126,7 @@ export function CartList({
                 ? (item.units ?? 1) > 1
                   ? `${formatCOP(priceOf(item))} · ${item.units} postales c/u`
                   : `${formatCOP(priceOf(item))} c/u · ${item.quantity} postales`
-                : formatCOP(item.price)}
+                : <CartPrice price={item.price} compareAtPrice={item.compareAtPrice ?? compare[item.productId]} />}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -172,10 +185,10 @@ export function CartList({
                   )}
                 </Link>
                 <div className="flex-1 min-w-0">
-                  <Link href={href} onClick={closeDrawer} className="text-sm font-medium text-brand-ink line-clamp-2 leading-snug">
+                  <Link href={href} onClick={closeDrawer} className="text-sm font-medium text-brand-ink leading-snug break-words">
                     {s.name}
                   </Link>
-                  <p className="text-xs font-mono text-brand-ink-soft">{formatCOP(s.price)}</p>
+                  <p className="text-xs font-mono text-brand-ink-soft"><CartPrice price={s.price} compareAtPrice={s.compareAtPrice} /></p>
                 </div>
                 {canAdd ? (
                   <button
@@ -188,6 +201,7 @@ export function CartList({
                         slug: s.slug ?? "",
                         name: s.name,
                         price: s.price,
+                        compareAtPrice: s.compareAtPrice,
                         imageUrl: s.imageUrl,
                         stock: s.stock,
                         type: s.type,

@@ -6,7 +6,7 @@ import { useCart } from "@/components/storefront/cart-context";
 import { formatCOP } from "@/components/storefront/catalog-templates/types";
 import type { SetItem } from "@/server/services/storefront-discovery-service";
 
-type Self = { id: string; slug: string; name: string; shortName: string; imageUrl: string | null; price: number; stock: number | null };
+type Self = { id: string; slug: string; name: string; shortName: string; imageUrl: string | null; price: number; compareAtPrice?: number | null; stock: number | null };
 
 /// «Completa tu serie»: este producto + otros 2 juntos, con un solo botón, como
 /// «Comprados juntos frecuentemente» de Amazon. Cada uno al precio de siempre.
@@ -21,7 +21,7 @@ export function CompleteSet({ kind, self, items, basePath }: { kind: "postal" | 
 
   function addAll() {
     for (const item of picked) {
-      const result = addItem({ productId: item.id, variantId: null, variantLabel: null, slug: item.slug, name: item.name, price: item.price, imageUrl: item.imageUrl, stock: item.stock, type: "PHYSICAL" });
+      const result = addItem({ productId: item.id, variantId: null, variantLabel: null, slug: item.slug, name: item.name, price: item.price, compareAtPrice: item.compareAtPrice, imageUrl: item.imageUrl, stock: item.stock, type: "PHYSICAL" });
       if (!result.ok) {
         setError(result.error);
         return;

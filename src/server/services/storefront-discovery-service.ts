@@ -76,7 +76,7 @@ export async function getExploreSurtidos(brandId: string, productId: string, lim
   return pickExploreSurtidos({ id: productId, externalId: me.externalId }, rows, limit);
 }
 
-export type SetItem = { id: string; slug: string; name: string; shortName: string; imageUrl: string | null; price: number; stock: number | null };
+export type SetItem = { id: string; slug: string; name: string; shortName: string; imageUrl: string | null; price: number; compareAtPrice?: number | null; stock: number | null };
 
 /// «Completa tu serie» (postal: otras 2 del mismo estilo y colección) y «Combínala
 /// con otra serie» (serie: 2 series de colecciones parecidas): se agregan juntas

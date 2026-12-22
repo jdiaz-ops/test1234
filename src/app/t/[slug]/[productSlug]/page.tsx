@@ -180,7 +180,7 @@ export default async function StorefrontProductPage({
               }
               alt={product.name}
               productId={product.id}
-              cart={isService || isDigital || outOfStock ? undefined : { id: product.id, slug: product.slug ?? "", name: product.name, price: Number(product.price), imageUrl: product.imageUrl, stock: product.stock, type: product.type, hasVariants: product.hasVariants, priceFrom: product.hasVariants }}
+              cart={isService || isDigital || outOfStock ? undefined : { id: product.id, slug: product.slug ?? "", name: product.name, price: Number(product.price), compareAtPrice: product.compareAtPrice != null ? Number(product.compareAtPrice) : null, imageUrl: product.imageUrl, stock: product.stock, type: product.type, hasVariants: product.hasVariants, priceFrom: product.hasVariants }}
             />
           </div>
           <div className="flex flex-col gap-4">
@@ -366,7 +366,7 @@ export default async function StorefrontProductPage({
             {completeSet && (
               <CompleteSet
             kind={completeSet.kind}
-            self={{ id: product.id, slug: product.slug ?? "", name: product.name, shortName: product.name.replace(/^Postal\s+/i, "").replace(/^Serie de 6 postales · /, "").split(" · ")[0], imageUrl: product.imageUrl, price: Number(product.price), stock: product.stock }}
+            self={{ id: product.id, slug: product.slug ?? "", name: product.name, shortName: product.name.replace(/^Postal\s+/i, "").replace(/^Serie de 6 postales · /, "").split(" · ")[0], imageUrl: product.imageUrl, price: Number(product.price), compareAtPrice: product.compareAtPrice != null ? Number(product.compareAtPrice) : null, stock: product.stock }}
             items={completeSet.items}
             basePath={basePath}
           />

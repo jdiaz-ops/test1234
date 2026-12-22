@@ -10,6 +10,7 @@ export type ViewerProduct = {
   slug: string;
   name: string;
   price: number;
+  compareAtPrice?: number | null;
   imageUrl: string | null;
   stock: number | null;
   type: "PHYSICAL" | "SERVICE" | "DIGITAL";
@@ -90,7 +91,7 @@ export function ViewerAddButton({ product, href, onClose, onChooseOption }: { pr
               type="button"
               disabled={out}
               onClick={() => {
-                const result = addItem({ productId: product.id, variantId: v.id, variantLabel: label, slug: product.slug, name: product.name, price, imageUrl: v.imageUrl ?? product.imageUrl, stock: v.stock, type: product.type }, qty);
+                const result = addItem({ productId: product.id, variantId: v.id, variantLabel: label, slug: product.slug, name: product.name, price, compareAtPrice: product.compareAtPrice, imageUrl: v.imageUrl ?? product.imageUrl, stock: v.stock, type: product.type }, qty);
                 if (!result.ok) {
                   setError(result.error);
                   return;
@@ -137,7 +138,7 @@ export function ViewerAddButton({ product, href, onClose, onChooseOption }: { pr
       <button
         type="button"
         onClick={() => {
-          const result = addItem({ productId: product.id, variantId: null, variantLabel: null, slug: product.slug, name: product.name, price: product.price, imageUrl: product.imageUrl, stock: product.stock, type: product.type }, qty);
+          const result = addItem({ productId: product.id, variantId: null, variantLabel: null, slug: product.slug, name: product.name, price: product.price, compareAtPrice: product.compareAtPrice, imageUrl: product.imageUrl, stock: product.stock, type: product.type }, qty);
           if (!result.ok) {
             setError(result.error);
             return;

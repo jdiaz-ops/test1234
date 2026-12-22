@@ -18,6 +18,8 @@ export type CartItem = {
   price: number; // COP, solo para mostrar — el cobro real lo recalcula el servidor
   imageUrl: string | null;
   stock: number | null;
+  /// Precio de antes (tachado), solo para mostrarlo en el carrito; el cobro lo recalcula el servidor.
+  compareAtPrice?: number | null;
   quantity: number;
   /// Un carrito nunca mezcla tipos (ver addItem en cart-context.tsx) — se
   /// guarda por ítem porque el carrito es la única fuente de verdad del

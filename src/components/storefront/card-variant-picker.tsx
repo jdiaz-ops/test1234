@@ -59,6 +59,7 @@ export function CardVariantPicker({
       slug: product.slug ?? "",
       name: product.name,
       price,
+      compareAtPrice: product.compareAtPrice,
       imageUrl: matched.imageUrl ?? product.imageUrl,
       stock: matched.stock,
       type: product.type,

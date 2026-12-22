@@ -199,7 +199,7 @@ export function ProductCard({
   const buttonClass = `${CARD_BUTTON_CLASS} ${CARD_PRIMARY_BUTTON_CLASS}`;
   return (
     <div className={`flex flex-col ${className}`}>
-      <CardMedia shape={product.shape} productId={product.id} href={href} src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw" cart={product.type === "PHYSICAL" && product.slug ? { id: product.id, slug: product.slug, name: product.name, price: product.price, imageUrl: product.imageUrl, stock: product.stock, type: product.type, hasVariants: withVariants, priceFrom: product.priceFrom, ...(withVariants ? { optionNames: product.optionNames, variants: product.variants } : {}) } : undefined}>
+      <CardMedia shape={product.shape} productId={product.id} href={href} src={product.imageUrl} alt={product.name} sizes="(min-width: 1024px) 400px, (min-width: 640px) 25vw, 50vw" cart={product.type === "PHYSICAL" && product.slug ? { id: product.id, slug: product.slug, name: product.name, price: product.price, compareAtPrice: product.compareAtPrice, imageUrl: product.imageUrl, stock: product.stock, type: product.type, hasVariants: withVariants, priceFrom: product.priceFrom, ...(withVariants ? { optionNames: product.optionNames, variants: product.variants } : {}) } : undefined}>
         {/* Sin la burbuja «17% OFF» sobre la foto (pedido del 2026-12-20): el precio tachado ya muestra el ahorro. */}
         {!withVariants && product.stock != null && product.stock <= 0 && (
           // Agotado: el producto se sigue viendo (no se esconde), con la
@@ -236,6 +236,7 @@ export function ProductCard({
                   slug: product.slug ?? "",
                   name: product.name,
                   price: product.price,
+                  compareAtPrice: product.compareAtPrice,
                   imageUrl: product.imageUrl,
                   stock: product.stock,
                   type: product.type,

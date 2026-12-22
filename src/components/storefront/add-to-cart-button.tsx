@@ -8,6 +8,7 @@ type Product = {
   slug: string;
   name: string;
   price: number;
+  compareAtPrice?: number | null;
   imageUrl: string | null;
   stock: number | null;
   type?: "PHYSICAL" | "SERVICE" | "DIGITAL";
@@ -57,6 +58,7 @@ export function AddToCartButton({
       slug: product.slug,
       name: product.name,
       price: product.price,
+      compareAtPrice: product.compareAtPrice,
       imageUrl: product.imageUrl,
       stock: product.stock,
       type: product.type ?? "PHYSICAL",
