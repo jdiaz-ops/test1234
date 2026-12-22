@@ -2,7 +2,7 @@
 /// donde, si no hay resultados, se puede dejar la idea.
 export function WholesaleSearchBand({ basePath }: { basePath: string }) {
   return (
-    <section className="mx-auto mt-12 max-w-[1600px] px-4 sm:px-8">
+    <section className="mx-auto mt-4 max-w-[1600px] px-4 sm:px-8">
       <div className="rounded-2xl bg-[#EBC9CE] px-4 py-8 text-center text-[#4D5A1F] sm:py-10">
         <h2 className="font-display text-xl font-semibold sm:text-2xl">¿No encontraste lo que buscabas?</h2>
         <p className="mt-1 text-sm">Escribe qué postal necesitas para tu vitrina. Si no la tengo, me cuentas y la busco.</p>
