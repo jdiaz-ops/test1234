@@ -1,6 +1,8 @@
 import { toCardProduct } from "@/components/storefront/product-card";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { CollectionTrail } from "@/components/storefront/collection-trail";
+import { collectionTrail } from "@/lib/collection-trail";
 import { fallbackCollectionTarget } from "@/server/services/storefront-redirect-service";
 import { getStorefrontBrand } from "@/server/services/store-order-service";
 import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
@@ -69,6 +71,7 @@ export default async function StorefrontCollectionPage({
   ]);
 
   const products = collection.products.map((p) => p.product);
+  const trail = collectionTrail(menuItems, collection.slug);
   // Cuenta regresiva de la marca (ej. hasta cuándo van unos precios
   // especiales): solo mientras no haya terminado.
   const countdownEndsAt = collection.countdownEndsAt && collection.countdownEndsAt > new Date() ? collection.countdownEndsAt : null;
@@ -109,6 +112,7 @@ export default async function StorefrontCollectionPage({
         ) : (
           <div className="mb-6" />
         )}
+        {trail && <CollectionTrail trail={trail} basePath={basePath} />}
         {countdownEndsAt && (
           <StoreCountdown endsAt={countdownEndsAt.toISOString()} text={collection.countdownText?.trim() || DEFAULT_COUNTDOWN_TEXT} />
         )}
