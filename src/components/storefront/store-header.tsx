@@ -329,19 +329,26 @@ export function StoreHeader({
             >
               <div className={`bg-brand-bg border border-brand-line rounded-xl shadow-lg p-4 ${columns ? "max-h-[70vh] overflow-y-auto" : ""}`}>
                 {columns ? (
-                  <div className="flex flex-wrap gap-x-8 gap-y-5">
-                    {children.map((child) => (
-                      <div key={child.id} className="min-w-[9rem] max-w-[14rem]">
+                  // Los ítems sin submenú van juntos en una sola columna (en vez de uno por columna) y cada
+                  // ítem con submenú abre su propia columna: queda parejo y sin filas sueltas.
+                  <div className="flex flex-wrap items-start gap-x-10 gap-y-5">
+                    {children.some((c) => !hasChildren(c)) && (
+                      <ul className="min-w-[10rem] space-y-1.5">
+                        {children.filter((c) => !hasChildren(c)).map((child) => (
+                          <li key={child.id}>{renderMenuEntry(child, basePath, "text-sm font-medium text-brand-ink hover:text-brand-accent block")}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {children.filter(hasChildren).map((child) => (
+                      <div key={child.id} className="min-w-[9rem] max-w-[14rem] border-l border-brand-line pl-6">
                         {renderMenuEntry(child, basePath, "text-sm font-medium text-brand-ink hover:text-brand-accent block mb-1.5")}
-                        {hasChildren(child) && (
-                          <ul className="space-y-1">
-                            {(child.children ?? []).map((grandchild) => (
-                              <li key={grandchild.id}>
-                                {renderMenuEntry(grandchild, basePath, "text-xs text-brand-ink-soft hover:text-brand-ink block")}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
+                        <ul className="space-y-1">
+                          {(child.children ?? []).map((grandchild) => (
+                            <li key={grandchild.id}>
+                              {renderMenuEntry(grandchild, basePath, "text-xs text-brand-ink-soft hover:text-brand-ink block")}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     ))}
                   </div>
