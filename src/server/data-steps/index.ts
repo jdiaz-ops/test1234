@@ -1,6 +1,6 @@
 import { retireFromCatalog, RETIRED_COLLECTION_PREFIXES } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { prisma } from "@/lib/prisma";
-import { applyPalmeraPostalesSueltas } from "@/server/services/store-presets/lapalmeraviajera-postales";
+import { applyPalmeraMenuColeccionesEnteras, applyPalmeraPostalesSueltas } from "@/server/services/store-presets/lapalmeraviajera-postales";
 import { applyPalmeraRetoqueSurtidos, RETOQUE_PILOTO_SLUGS } from "@/server/services/store-presets/lapalmeraviajera-retoque";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
 import { applyPalmeraTodoSoloPostales, groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5, organizeMenuV6, applyPalmeraAvesSinSubmenu } from "@/server/services/store-presets/lapalmeraviajera-unir";
@@ -1169,6 +1169,16 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       return applyPalmeraPostalesSueltas(brandId);
+    },
+  },
+  {
+    // Menú de la tienda: «Series de 6 postales» pasa a llamarse «Colecciones enteras».
+    id: "lapalmeraviajera:090-menu-colecciones-enteras",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      return applyPalmeraMenuColeccionesEnteras(brandId);
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

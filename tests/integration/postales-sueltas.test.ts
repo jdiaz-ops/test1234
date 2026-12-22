@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { createBrandManually } from "@/server/services/admin-brand-service";
 import { createManualProduct } from "@/server/services/brand-store-product-service";
-import { applyPalmeraPostalesSueltas } from "@/server/services/store-presets/lapalmeraviajera-postales";
+import { applyPalmeraMenuColeccionesEnteras, applyPalmeraPostalesSueltas } from "@/server/services/store-presets/lapalmeraviajera-postales";
 import { hasDb } from "./helpers";
 
 describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
@@ -36,5 +36,16 @@ describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
     expect(items[0].text).toBe("");
     expect((items[0] as { buttonText?: string }).buttonText).toBe("Estilo: Óleo");
     expect(items.some((i) => /\$/.test(i.text))).toBe(false);
+  });
+
+  it("el menú «Series de 6 postales» pasa a «Colecciones enteras» y no se repite", async () => {
+    await prisma.brandProfile.deleteMany({ where: { storefrontSlug: "menu-enteras-test" } });
+    const user = await createBrandManually({ companyName: "Menu Enteras Test", storefrontSlug: "menu-enteras-test" });
+    const brandId = user.brandProfile!.id;
+    expect(await applyPalmeraMenuColeccionesEnteras(brandId)).toBe("later");
+    const item = await prisma.storefrontMenuItem.create({ data: { brandId, label: "Series de 6 postales", url: "/coleccion/series-de-6", position: 0 } });
+    expect(await applyPalmeraMenuColeccionesEnteras(brandId)).toBe("done");
+    expect(await applyPalmeraMenuColeccionesEnteras(brandId)).toBe("done");
+    expect(await prisma.storefrontMenuItem.findUniqueOrThrow({ where: { id: item.id } })).toMatchObject({ label: "Colecciones enteras", url: "/coleccion/series-de-6" });
   });
 });

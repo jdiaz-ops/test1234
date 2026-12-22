@@ -71,3 +71,12 @@ export async function applyPalmeraPostalesSueltas(brandId: string): Promise<"don
   for (const [position, sec] of rest.entries()) if (sec.position !== position) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { position } });
   return "done";
 }
+
+/// 2026-12-22: en el menú de la tienda, «Series de 6 postales» pasa a llamarse «Colecciones enteras» (el enlace sigue
+/// llevando a la misma colección). Cambia solo el ítem del menú. Se puede repetir. "later" si el menú todavía no existe.
+export async function applyPalmeraMenuColeccionesEnteras(brandId: string): Promise<"done" | "later"> {
+  const items = await prisma.storefrontMenuItem.findMany({ where: { brandId, url: "/coleccion/series-de-6" }, select: { id: true, label: true } });
+  if (items.length === 0) return "later";
+  for (const item of items) if (item.label !== "Colecciones enteras") await prisma.storefrontMenuItem.update({ where: { id: item.id }, data: { label: "Colecciones enteras" } });
+  return "done";
+}
