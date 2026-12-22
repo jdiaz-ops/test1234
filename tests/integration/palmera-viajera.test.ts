@@ -42,7 +42,7 @@ describe.skipIf(!hasDb)("tienda de La Palmera Viajera", () => {
     const theme = parseThemeConfig((await prisma.brandTheme.findUniqueOrThrow({ where: { brandId } })).publishedConfig);
     expect(theme.colors.fondo).toBe("#F6EEDC");
     expect(theme.typography.headingFont).toBe("Playfair Display");
-    expect((await prisma.storefrontMenuItem.findMany({ where: { brandId } })).map((m) => m.label)).toEqual(["Postales", "Mayoristas"]);
+    expect((await prisma.storefrontMenuItem.findMany({ where: { brandId }, orderBy: [{ position: "asc" }, { createdAt: "asc" }] })).map((m) => m.label)).toEqual(["Postales", "Mayoristas"]);
     expect(await prisma.storefrontSection.count({ where: { brandId } })).toBe(3);
     expect(await prisma.storePage.count({ where: { brandId, slug: "mayoristas" } })).toBe(1);
 
