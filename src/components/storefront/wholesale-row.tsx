@@ -1,7 +1,7 @@
 import Link from "@/components/storefront/store-link";
 import { ScrollRow } from "@/components/storefront/scroll-row";
 
-export type WholesaleRowCard = { key: string; imageUrl: string | null; title: string; price: string };
+export type WholesaleRowCard = { key: string; imageUrl: string | null; title: string; style?: string | null; price: string };
 
 /// Una fila como «Una colección, una pared» de la tienda: título y frase centrados, recuadros rosados con la imagen
 /// al centro, nombre y precio debajo, y una fila que se desliza de lado con línea fina y flechas. Al final, un
@@ -32,6 +32,7 @@ export function WholesaleRow({ title, text, cards, href, endLabel, contain = fal
                 </div>
                 <div>
                   <p className="font-display text-lg font-semibold leading-tight text-brand-ink sm:text-xl">{c.title}</p>
+                  {c.style && <p className="mt-1 text-xs font-semibold text-brand-accent sm:text-sm">Estilo: {c.style}</p>}
                   <p className="mt-0.5 text-xs text-brand-ink-soft sm:text-sm">{c.price}</p>
                 </div>
               </div>

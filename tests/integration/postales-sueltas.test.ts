@@ -22,11 +22,12 @@ describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
     expect(await applyPalmeraPostalesSueltas(brandId)).toBe("done");
     const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
     expect(sections.map((s) => (s.config as { name: string }).name)).toEqual(["¿Qué postal buscas hoy?", "Postales sueltas", "Colecciones para enamorarse"]);
-    const items = (sections[1].config as { items: { imageUrl: string; link: string; text: string }[] }).items;
+    const items = (sections[1].config as { items: { imageUrl: string; link: string; text: string; title: string }[] }).items;
     expect(items).toHaveLength(6);
     expect(items.every((i) => i.imageUrl.includes("/o-"))).toBe(true);
     expect(items[0].link).toMatch(/^\/products\/oleo-/);
-    expect(items[0].text).toBe("Estilo: Óleo");
+    expect(items[0].text).toBe("");
+    expect((items[0] as { buttonText?: string }).buttonText).toBe("Estilo: Óleo");
     expect(items.some((i) => /\$/.test(i.text))).toBe(false);
   });
 });

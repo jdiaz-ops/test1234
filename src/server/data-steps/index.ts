@@ -1151,6 +1151,16 @@ export const DATA_STEPS: DataStep[] = [
       return applyPalmeraPostalesSueltas(brandId);
     },
   },
+  {
+    // «Postales sueltas» de la portada: el estilo en rosado, en su propia línea debajo del nombre.
+    id: "lapalmeraviajera:088-postales-sueltas-estilo-rosado",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      return applyPalmeraPostalesSueltas(brandId);
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.filter((spec) => !RETIRED_COLLECTION_PREFIXES.includes(spec.prefix)).flatMap((spec): DataStep[] => [

@@ -36,7 +36,7 @@ export async function applyPalmeraPostalesSueltas(brandId: string): Promise<"don
 
   const items = picked.map((p) => {
     const { title, style } = splitStyleFromName(p.name, attrs(p));
-    return { imageUrl: p.imageUrl!, title, text: style ? `Estilo: ${style}` : "", buttonText: "", link: `/products/${p.slug}` };
+    return { imageUrl: p.imageUrl!, title, text: "", buttonText: style ? `Estilo: ${style}` : "", link: `/products/${p.slug}` };
   });
   const config = {
     name: POSTALES_SUELTAS_NOMBRE,
