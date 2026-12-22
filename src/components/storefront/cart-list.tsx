@@ -102,7 +102,7 @@ export function CartList({
       {items.map((item) => (
         <div
           key={cartLineKey(item)}
-          className="flex items-center gap-4 rounded-2xl border border-brand-line bg-brand-surface p-4"
+          className="flex items-start gap-3 rounded-2xl border border-brand-line bg-brand-surface p-3 sm:gap-4 sm:p-4"
         >
           {item.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- foto del producto
@@ -128,8 +128,7 @@ export function CartList({
                   : `${formatCOP(priceOf(item))} c/u · ${item.quantity} postales`
                 : <CartPrice price={item.price} compareAtPrice={item.compareAtPrice ?? compare[item.productId]} />}
             </p>
-          </div>
-          <div className="flex items-center gap-2">
+          <div className="mt-2 flex items-center gap-2">
             <button
               type="button"
               onClick={() =>
@@ -152,14 +151,15 @@ export function CartList({
             >
               +
             </button>
-          </div>
           <button
             type="button"
             onClick={() => removeItem(item.productId, item.variantId)}
-            className="text-xs text-brand-ink-soft hover:text-red-600"
+            className="ml-auto text-xs text-brand-ink-soft hover:text-red-600"
           >
             Quitar
           </button>
+          </div>
+          </div>
         </div>
       ))}
 
