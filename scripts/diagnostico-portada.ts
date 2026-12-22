@@ -293,7 +293,13 @@ async function main() {
     const fileOf = (u: string) => u.split("/").pop()?.split("?")[0] ?? u;
     const enteras = await page("/mayoristas/coleccion/colecciones-enteras");
     const todas = await page("/mayoristas/coleccion/todas");
-    const surtidos = Array.from(enteras.matchAll(/"id":"(cm[a-z0-9]+)","name":"([^"]+)","slug":"[^"]*"[^{}]*?"attributes":\{([^{}]*)\}/g), (m) => ({ id: m[1], name: m[2], attrs: attrsOf(m[3]) }));
+    // Cada colección ocupa un pedazo de la página (hasta la siguiente): ahí está su «attributes».
+    const heads = Array.from(enteras.matchAll(/"id":"(cm[a-z0-9]+)","name":"([^"]+)","slug":/g), (m) => ({ id: m[1], name: m[2], at: m.index ?? 0 }));
+    const surtidos = heads.map((h, k) => {
+      const chunk = enteras.slice(h.at, heads[k + 1]?.at ?? h.at + 6000);
+      const a = /"attributes":\{([^{}]*)\}/.exec(chunk);
+      return { id: h.id, name: h.name, attrs: attrsOf(a?.[1] ?? "") };
+    });
     const unicos = new Map(surtidos.map((x) => [x.id, x]));
     const postales = Array.from(todas.matchAll(/"id":"(cm[a-z0-9]+)","slug":"[^"]*","name":"([^"]+)","imageUrl":"([^"]*)","images":\[[^\]]*\],"stock":[^,]*,"attributes":\{([^{}]*)\}/g), (m) => ({ id: m[1], name: m[2], img: m[3], attrs: attrsOf(m[4]) }));
     console.log(`Colecciones enteras: ${unicos.size} · postales sueltas leídas: ${postales.length}`);
