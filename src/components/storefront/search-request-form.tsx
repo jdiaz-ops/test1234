@@ -4,7 +4,7 @@ import { useState } from "react";
 
 /// «No hay» en el buscador: la persona deja su idea y, si quiere, su correo para que le avisen
 /// cuando exista. Se guarda en el panel de la tienda (admin → Búsquedas).
-export function SearchRequestForm({ brandSlug, term }: { brandSlug: string; term: string }) {
+export function SearchRequestForm({ brandSlug, term, wholesale = false }: { brandSlug: string; term: string; wholesale?: boolean }) {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
@@ -17,7 +17,7 @@ export function SearchRequestForm({ brandSlug, term }: { brandSlug: string; term
     const res = await fetch(`/api/tienda/${brandSlug}/busquedas`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ term, email, consent }),
+      body: JSON.stringify({ term, email, consent, ...(wholesale ? { idea: "[Mayorista]" } : {}) }),
     }).catch(() => null);
     if (res?.ok) {
       setState("done");

@@ -36,7 +36,7 @@ type Entry = {
 /// «Arma tu pedido» (2026-12-22): una sola sección para el mayorista, con dos pestañas —colecciones enteras (surtido de
 /// 36: 6 de cada diseño) y paquetes de 6 (una postal)— con las mismas tarjetas, filtros y botón. El precio por postal
 /// lo pone el total del pedido.
-export function ArmaTuPedido({ paquetes, surtidos }: { paquetes: PaqueteDe6[]; surtidos: SurtidoItem[] }) {
+export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", intro }: { paquetes: PaqueteDe6[]; surtidos: SurtidoItem[]; heading?: string; intro?: string }) {
   const { items: cart, addItem, updateQuantity, wholesale } = useCart();
   const [tab, setTab] = useState<"surtidos" | "paquetes">(surtidos.length > 0 ? "surtidos" : "paquetes");
   const [state, setState] = useState<FilterState>(EMPTY_FILTERS);
@@ -140,8 +140,8 @@ export function ArmaTuPedido({ paquetes, surtidos }: { paquetes: PaqueteDe6[]; s
       <span id="pedido-paquetes" className="block scroll-mt-24" />
       <div className="mx-auto max-w-[1600px] px-4 py-10 sm:px-8 sm:py-14">
         <div className="text-center">
-          <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">Arma tu pedido</h2>
-          <p className="mx-auto mt-1 max-w-xl text-sm text-brand-ink-soft sm:text-base">Colecciones enteras o paquetes de {WHOLESALE_PACK_SIZE} del mismo diseño. Mezcla los que quieras: a más postales, menos pagas por cada una.</p>
+          <h2 className="font-display text-2xl font-semibold text-brand-ink sm:text-3xl">{heading}</h2>
+          <p className="mx-auto mt-1 max-w-xl text-sm text-brand-ink-soft sm:text-base">{intro ?? `Colecciones enteras o paquetes de ${WHOLESALE_PACK_SIZE} del mismo diseño. Mezcla los que quieras: a más postales, menos pagas por cada una.`}</p>
         </div>
         <ul className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-x-5 gap-y-1 rounded-xl bg-[#EFE5C8] px-4 py-2 text-xs text-[#4D5A1F] sm:text-sm">
           <li><strong>Mínimo {WHOLESALE_MIN_POSTALES} postales</strong></li>

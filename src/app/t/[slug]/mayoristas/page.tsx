@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { toCardProduct } from "@/components/storefront/product-card";
 import { getStorefrontBrand } from "@/server/services/store-order-service";
-import { getPublicBrandCollection } from "@/server/services/brand-collection-service";
 import { getStorefrontTheme } from "@/server/services/brand-theme-service";
 import { getStoreBasePath } from "@/lib/store-base-path";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
 import { prisma } from "@/lib/prisma";
 import { WholesaleOrderBar } from "@/components/storefront/wholesale-order-bar";
-import { ArmaTuPedido, type SurtidoItem } from "@/components/storefront/arma-tu-pedido";
-import { getWholesalePaquetes } from "@/server/services/storefront-discovery-service";
-import { WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
 import { WholesaleIntro, WholesaleOutro } from "@/components/storefront/wholesale-landing";
-import { WholesaleHeader } from "@/components/storefront/wholesale-header";
+import { StoreHeader } from "@/components/storefront/store-header";
+import { listStorefrontMenuForShoppers } from "@/server/services/storefront-menu-service";
+import { wholesaleMenu } from "@/lib/wholesale-menu";
+import { getWholesaleCatalog, getWholesaleThemeTiles } from "@/server/services/wholesale-catalog-service";
+import { WholesaleRow } from "@/components/storefront/wholesale-row";
+import { WholesaleSearchBand } from "@/components/storefront/wholesale-search-band";
+import { copFormat } from "@/lib/pack-pricing";
+import { WHOLESALE_TIERS } from "@/lib/wholesale-pricing";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -24,39 +26,46 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title, description, openGraph: storeShare(brand, { title, description }), alternates: storeCanonical(brand, "/mayoristas") };
 }
 
-/// Zona de mayoristas (B2B): su propio encabezado y pie de página (ver wholesale-zone.tsx y el layout de la
-/// vitrina), con los precios a la vista. Pedido del 2026-12-22. Los productos son los mismos de la tienda; lo que
-/// cambia es cómo se muestran y se venden.
+/// Portada de la tienda de mayoristas (B2B), armada como la de la tienda pública: franja de postales, cuadros por
+/// tema, una fila de colecciones enteras y otra de paquetes de 6, buscador y cierre. Pedido del 2026-12-22.
+/// Los productos son los mismos de la tienda; cambia cómo se muestran y se venden.
 export default async function WholesalePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const brand = await getStorefrontBrand(slug);
   if (!brand) notFound();
   const theme = await getStorefrontTheme(brand.id);
-  const showSoldOut = theme.productListing.showSoldOut;
-  const collection = await getPublicBrandCollection(brand.id, "mayoristas", { showSoldOut });
-  if (!collection) notFound();
-  const basePath = await getStoreBasePath(slug);
-  const paquetes = await getWholesalePaquetes(brand.id, WHOLESALE_PACK_SIZE, { showSoldOut });
-
+  const [basePath, menu, catalog, themeTiles] = await Promise.all([
+    getStoreBasePath(slug),
+    listStorefrontMenuForShoppers(brand.id),
+    getWholesaleCatalog(brand.id, theme.productListing.showSoldOut),
+    getWholesaleThemeTiles(brand.id),
+  ]);
+  const { paquetes, surtidos } = catalog;
   const montaje = (await prisma.storefrontSection.findMany({ where: { brandId: brand.id, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Montaje de postales");
   const bandImages = ((montaje?.config as { items?: { imageUrl?: string }[] } | null)?.items ?? []).map((i) => i.imageUrl ?? "").filter(Boolean);
-  const surtidoProducts = collection.products.map((p) => p.product).filter((p) => (p.attributes as Record<string, unknown> | null)?.Tipo === "Mayoristas");
-  const photos = await prisma.productImage.findMany({ where: { productId: { in: surtidoProducts.map((p) => p.id) } }, orderBy: { position: "asc" }, select: { productId: true, url: true } });
-  const byProduct = new Map<string, string[]>();
-  for (const ph of photos) byProduct.set(ph.productId, [...(byProduct.get(ph.productId) ?? []), ph.url].slice(0, 8));
-  const surtidos: SurtidoItem[] = surtidoProducts.map((p) => ({ ...toCardProduct(p), images: byProduct.get(p.id) ?? [] })).filter((p) => (p.variants?.length ?? 0) > 0);
-  const handle = brand.instagramHandle?.replace(/^@/, "");
-  const tiles = [
-    { imageUrl: surtidoProducts[0]?.imageUrl ?? null, title: "Colecciones enteras", text: "Surtidos de 36: 6 de cada diseño, listos para exhibir", link: "#pedido-surtidos", cta: "Ver colecciones →" },
-    ...(paquetes.length > 0 ? [{ imageUrl: bandImages[1] ?? null, title: "Postales sueltas", text: "Escoge tus diseños, en paquetes de 6 del mismo diseño", link: "#pedido-paquetes", cta: "Armar mi surtido →" }] : []),
-    ...(handle ? [{ imageUrl: bandImages[3] ?? null, title: "Escríbeme", text: "Por Instagram, para pedidos grandes", link: `https://instagram.com/${handle}`, cta: `@${handle} →`, external: true }] : []),
-  ];
+  const first = WHOLESALE_TIERS[0].unit;
+  const tiles = themeTiles.length > 0 ? themeTiles : [{ imageUrl: surtidos[0]?.imageUrl ?? null, title: "Colecciones enteras", text: "Surtidos de 36", link: "/mayoristas/coleccion/colecciones-enteras", cta: "Ver colecciones →" }];
 
   return (
     <div className="min-h-screen bg-brand-bg">
-      <WholesaleHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} />
+      <StoreHeader brandSlug={slug} brandName={brand.companyName} logoUrl={brand.logoUrl} basePath={basePath} menuItems={wholesaleMenu(menu)} wholesale />
       <WholesaleIntro basePath={basePath} images={bandImages} tiles={tiles} />
-      {(paquetes.length > 0 || surtidos.length > 0) && <ArmaTuPedido paquetes={paquetes} surtidos={surtidos} />}
+      <WholesaleRow
+        title="Colecciones enteras"
+        text="Surtidos de 36: 6 de cada uno de los 6 diseños, listos para exhibir"
+        cards={surtidos.slice(0, 12).map((s) => ({ key: s.id, imageUrl: s.imageUrl, title: s.name, price: `36 postales · ${copFormat(first * 36)}` }))}
+        href={`${basePath}/mayoristas/coleccion/colecciones-enteras`}
+        endLabel="Ver todas las colecciones →"
+        contain
+      />
+      <WholesaleRow
+        title="Postales sueltas"
+        text="Escoge tus diseños, en paquetes de 6 del mismo diseño"
+        cards={paquetes.slice(0, 12).map((p) => ({ key: p.id, imageUrl: p.imageUrl, title: p.name, price: `Paquete de 6 · ${copFormat(first * 6)}` }))}
+        href={`${basePath}/mayoristas/coleccion/todas`}
+        endLabel="Ver todas las postales →"
+      />
+      <WholesaleSearchBand basePath={basePath} />
       <WholesaleOutro instagramHandle={brand.instagramHandle} />
       <WholesaleOrderBar />
     </div>

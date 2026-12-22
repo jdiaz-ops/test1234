@@ -20,7 +20,7 @@ export function WholesaleIntro({ basePath, images, tiles }: { basePath: string; 
           <p className="mx-auto mt-3 inline-block rounded-full border border-brand-accent/50 bg-brand-accent-soft px-4 py-1.5 text-sm font-semibold text-brand-ink">
             Pedido mínimo: {WHOLESALE_MIN_POSTALES} postales · Envío gratis desde {copFormat(WHOLESALE_FREE_SHIPPING_FROM)}
           </p>
-          <div className="mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          <div className="mx-auto mt-6 grid max-w-5xl grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {tiles.map((t) => {
               const body = (
                 <div className="flex flex-col items-center gap-2 text-center">

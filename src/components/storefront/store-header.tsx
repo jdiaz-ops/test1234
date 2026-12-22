@@ -123,6 +123,7 @@ export function StoreHeader({
   logoUrl,
   basePath = `/t/${brandSlug}`,
   menuItems = [],
+  wholesale = false,
 }: {
   brandSlug: string;
   brandName: string;
@@ -135,7 +136,10 @@ export function StoreHeader({
   /// portal) — opcional, una tienda sin ítems configurados simplemente no
   /// muestra la barra. Ver conversación del 2026-09-14.
   menuItems?: StoreHeaderMenuItem[];
+  /// Zona de mayoristas (/mayoristas): mismo encabezado, con la etiqueta «Mayoristas», su buscador y un enlace a la tienda.
+  wholesale?: boolean;
 }) {
+  const searchPath = wholesale ? `${basePath}/mayoristas/buscar` : `${basePath}/buscar`;
   const { count, openDrawer } = useCart();
   const theme = useStorefrontTheme();
   const { header } = theme;
@@ -234,7 +238,7 @@ export function StoreHeader({
   // texto de ahí. El logo sin recuadro o círculo." Ver conversación del
   // 2026-09-30.
   const logoLink = (
-    <Link href={basePath || "/"} className="flex items-center gap-3 shrink-0">
+    <Link href={wholesale ? `${basePath}/mayoristas` : basePath || "/"} className="flex items-center gap-3 shrink-0">
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- logo subido por la marca
         <img
@@ -267,6 +271,7 @@ export function StoreHeader({
           )}
         </span>
       )}
+      {wholesale && <span className="rounded-full bg-brand-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-bg">Mayoristas</span>}
     </Link>
   );
 
@@ -417,7 +422,7 @@ export function StoreHeader({
   // logo se queda con la fila entera. Ver conversación del 2026-10-18
   // ("Más grande y centrado").
   const searchBar = showSearch && (
-    <form action={`${basePath}/buscar`} method="GET" role="search" className="w-full">
+    <form action={searchPath} method="GET" role="search" className="w-full">
       <div className="relative">
         <svg
           viewBox="0 0 24 24"
@@ -450,7 +455,7 @@ export function StoreHeader({
   const searchLink = (forMobile: boolean) =>
     showSearch && (
     <Link
-      href={`${basePath}/buscar`}
+      href={searchPath}
       aria-label="Buscar"
       className={`${forMobile ? "flex sm:hidden" : "hidden sm:flex"} shrink-0 items-center justify-center rounded-full text-brand-ink hover:bg-brand-accent-soft ${
         !forMobile && cartLarge ? "w-12 h-12" : "w-10 h-10"
@@ -522,6 +527,11 @@ export function StoreHeader({
             {desktopCentered && <div className="hidden sm:flex justify-center">{desktopNav}</div>}
             <div className={`flex items-center gap-4 ${desktopCentered ? "justify-end" : ""}`}>
               {!desktopCentered && desktopNav}
+              {wholesale && (
+                <Link href={basePath || "/"} className="whitespace-nowrap rounded-full border border-brand-line px-3 py-1.5 text-sm font-semibold text-brand-ink hover:bg-brand-accent-soft">
+                  Ir a la tienda →
+                </Link>
+              )}
               {searchLink(false)}
               {cartButton}
             </div>
@@ -560,6 +570,11 @@ export function StoreHeader({
             </div>
             {searchBar && <div className="px-4 pt-4">{searchBar}</div>}
             <nav className="flex-1 overflow-y-auto p-4 flex flex-col gap-1">
+              {wholesale && (
+                <Link href={basePath || "/"} onClick={() => setMenuOpen(false)} className="mb-2 rounded-full border border-brand-line px-4 py-2 text-center text-sm font-semibold text-brand-ink">
+                  Ir a la tienda →
+                </Link>
+              )}
               {renderMobileItems(menuItems, 0)}
             </nav>
           </div>
