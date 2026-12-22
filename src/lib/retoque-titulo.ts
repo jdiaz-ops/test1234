@@ -107,6 +107,9 @@ export function analizarTitulo(data: Buffer, width: number, height: number, chan
   }
   const pintado = bandas.reduce((s, b) => s + (b.y1 - b.y0 + 1), 0);
   if (pintado > height * 0.25) return { motivo: "la zona de letras es demasiado grande" };
+  // Solo el título (la primera franja) puede ser grande; una franja ancha más abajo se parece más a una postal
+  // que a un renglón de letras, y ahí es mejor no tocar nada.
+  if (bandas.slice(1).some((b) => b.y1 - b.y0 > height * 0.05)) return { motivo: "hay una franja ancha que no parece texto" };
   if (bandas.some((b) => b.y1 <= b.y0)) return { motivo: "las letras quedan pegadas a las postales" };
   return { bandas, artStart, fondo };
 }

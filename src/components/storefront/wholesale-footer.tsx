@@ -1,7 +1,7 @@
 import Link from "@/components/storefront/store-link";
 import { copFormat } from "@/lib/pack-pricing";
 import { WHOLESALE_FREE_SHIPPING_FROM, WHOLESALE_MIN_POSTALES, WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
-import { WHOLESALE_NAV } from "@/components/storefront/wholesale-header";
+import { WHOLESALE_NAV } from "@/lib/wholesale-nav";
 
 /// Pie de página de la zona de mayoristas: contacto comercial y condiciones, sin lo de la tienda pública.
 export function WholesaleFooter({ basePath, brandName, phone, instagramHandle }: { basePath: string; brandName: string; phone: string | null; instagramHandle: string | null }) {

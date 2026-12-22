@@ -527,5 +527,13 @@ describe("ver todo y orden alfabético (2026-12-21)", () => {
     expect(nat6.children[1].children.map((n) => n.label)).toEqual(["Ver todas las aves y animales", "Aves", "Mamíferos"]);
     const todo = await prisma.brandCollection.findFirstOrThrow({ where: { brandId, name: "Todas las aves y animales" } });
     expect(todo.showInCategories).toBe(false);
+    // «Aves y animales» queda como un solo enlace, sin submenú.
+    const { applyPalmeraAvesSinSubmenu } = await import("@/server/services/store-presets/lapalmeraviajera-unir");
+    expect(await applyPalmeraAvesSinSubmenu(brandId)).toBe("done");
+    expect(await applyPalmeraAvesSinSubmenu(brandId)).toBe("done");
+    const nat7 = (await listStorefrontMenuTree(brandId)).find((n) => n.label === "Naturaleza")!;
+    const aves7 = nat7.children.find((n) => n.label === "Aves y animales")!;
+    expect(aves7.children).toEqual([]);
+    expect(aves7.url).toMatch(/^\/coleccion\//);
   }, 120_000);
 });

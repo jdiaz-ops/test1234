@@ -2,7 +2,7 @@ import { retireFromCatalog, RETIRED_COLLECTION_PREFIXES } from "@/server/service
 import { prisma } from "@/lib/prisma";
 import { applyPalmeraRetoqueSurtidos, RETOQUE_PILOTO_SLUGS } from "@/server/services/store-presets/lapalmeraviajera-retoque";
 import { syncMetaSets } from "@/server/services/meta-sets-service";
-import { applyPalmeraTodoSoloPostales, groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5, organizeMenuV6 } from "@/server/services/store-presets/lapalmeraviajera-unir";
+import { applyPalmeraTodoSoloPostales, groupStoreCollections, MERGE_PLANS_IGLESIAS, mergeStoreCollections, organizeMenuIglesias, organizeMenuV3, organizeMenuV4, organizeMenuV5, organizeMenuV6, applyPalmeraAvesSinSubmenu } from "@/server/services/store-presets/lapalmeraviajera-unir";
 import { syncMetaAudiences } from "@/server/services/meta-audiences-service";
 import { createPausedTestCampaign } from "@/server/services/meta-campaigns-service";
 import { moveDestinosIntoTemas, organizeMenuV2, organizeTemasMenu } from "@/server/services/menu-destinos";
@@ -1106,6 +1106,27 @@ export const DATA_STEPS: DataStep[] = [
       const brandId = await palmeraBrandId();
       if (!brandId) return "skip";
       const nota = await applyPalmeraRetoqueSurtidos(brandId, RETOQUE_PILOTO_SLUGS);
+      return nota === null ? "later" : "done";
+    },
+  },
+  {
+    // «Aves y animales» queda como un solo enlace en el menú (sin submenú).
+    id: "lapalmeraviajera:084-aves-sin-submenu",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      return applyPalmeraAvesSinSubmenu(brandId);
+    },
+  },
+  {
+    // Borra el título «Surtido Starter» de las fotos de TODOS los surtidos (las originales se conservan).
+    id: "lapalmeraviajera:085-retoque-surtidos-todos",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      const nota = await applyPalmeraRetoqueSurtidos(brandId, "todos");
       return nota === null ? "later" : "done";
     },
   },

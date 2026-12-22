@@ -179,13 +179,13 @@ export function ZoomViewer({
     <>
       <span ref={probe} hidden />
       {createPortal(
-    <div className="fixed inset-0 z-[100] flex flex-col bg-black/95 lg:flex-row" style={brandVars} role="dialog" aria-modal="true" aria-label={alt}>
-      <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center justify-between px-4 py-3 text-white">
+    <div className="fixed inset-0 z-[100] flex flex-col bg-[#efe6cf] text-[#3f4c22] lg:flex-row lg:items-center lg:justify-center" style={brandVars} role="dialog" aria-modal="true" aria-label={alt}>
+      <div className="flex min-h-0 flex-1 flex-col lg:h-full lg:w-[calc((100vh-7rem)*0.8)] lg:flex-none">
+      <div className="flex items-center justify-between px-4 py-3 text-[#3f4c22]">
         <span className="text-sm tabular-nums">
           {index + 1} / {images.length}
         </span>
-        <button type="button" onClick={onClose} className="rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium hover:bg-white/25" aria-label="Cerrar">
+        <button type="button" onClick={onClose} className="rounded-full bg-[#3f4c22]/12 px-4 py-1.5 text-sm font-medium hover:bg-[#3f4c22]/20" aria-label="Cerrar">
           Cerrar ✕
         </button>
       </div>
@@ -206,26 +206,26 @@ export function ZoomViewer({
           src={images[index]}
           alt={alt}
           draggable={false}
-          className="max-h-full max-w-full object-contain"
+          className="max-h-full max-w-full object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.25)]"
           style={{ transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.scale})`, transition: touching ? "none" : "transform 160ms ease-out" }}
         />
         {images.length > 1 && !zoomed && (
           <>
-            <button type="button" onClick={() => go(-1)} aria-label="Foto anterior" className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/20 px-3 py-2 text-xl text-white hover:bg-white/30 sm:block">
+            <button type="button" onClick={() => go(-1)} aria-label="Foto anterior" className="absolute left-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-[#3f4c22]/15 px-3 py-2 text-xl text-[#3f4c22] hover:bg-[#3f4c22]/25 sm:block">
               ‹
             </button>
-            <button type="button" onClick={() => go(1)} aria-label="Foto siguiente" className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-white/20 px-3 py-2 text-xl text-white hover:bg-white/30 sm:block">
+            <button type="button" onClick={() => go(1)} aria-label="Foto siguiente" className="absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-full bg-[#3f4c22]/15 px-3 py-2 text-xl text-[#3f4c22] hover:bg-[#3f4c22]/25 sm:block">
               ›
             </button>
           </>
         )}
       </div>
-      <p className="hidden px-4 pb-3 pt-2 text-center text-[11px] text-white/60 lg:block">{zoomed ? "Arrastra para mover · clic dos veces o rueda para alejar" : "Rueda del mouse o clic dos veces para acercar · flechas del teclado para cambiar de foto"}</p>
+      <p className="hidden px-4 pb-3 pt-2 text-center text-[11px] text-[#3f4c22]/60 lg:block">{zoomed ? "Arrastra para mover · clic dos veces o rueda para alejar" : "Rueda del mouse o clic dos veces para acercar · flechas del teclado para cambiar de foto"}</p>
       </div>
       {/* Computador: la compra a la derecha, junto a la foto grande. Celular: abajo, como siempre. */}
-      <div className="flex flex-col lg:w-[400px] lg:shrink-0 lg:justify-center lg:gap-4 lg:overflow-y-auto lg:p-4 lg:pl-0">
+      <div className="flex flex-col lg:w-[400px] lg:shrink-0 lg:h-full lg:justify-start lg:gap-4 lg:overflow-y-auto lg:p-4 lg:pl-2 lg:pt-16">
       {footer && <div className="px-4 pt-2 lg:rounded-xl lg:p-0 lg:[&>*]:rounded-xl lg:[&>*]:p-5">{footer}</div>}
-      <p className="px-4 pb-1 pt-2 text-center text-[11px] text-white/60 lg:hidden">{zoomed ? "Arrastra para mover · toca dos veces para alejar" : "Pellizca o toca dos veces para acercar · desliza para ver más"}</p>
+      <p className="px-4 pb-1 pt-2 text-center text-[11px] text-[#3f4c22]/60 lg:hidden">{zoomed ? "Arrastra para mover · toca dos veces para alejar" : "Pellizca o toca dos veces para acercar · desliza para ver más"}</p>
       {images.length > 1 && (
         <div className="flex gap-2 overflow-x-auto px-3 pb-4 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
           {images.map((url, i) => (
@@ -237,7 +237,7 @@ export function ZoomViewer({
                 onIndexChange(i);
               }}
               aria-label={`Ver la foto ${i + 1}`}
-              className={`h-12 w-12 shrink-0 overflow-hidden lg:h-16 lg:w-16 rounded-md border-2 ${i === index ? "border-white" : "border-white/20 opacity-70"}`}
+              className={`h-12 w-12 shrink-0 overflow-hidden lg:h-16 lg:w-16 rounded-md border-2 ${i === index ? "border-[#3f4c22]" : "border-[#3f4c22]/20 opacity-70"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del visor */}
               <img src={url} alt="" className="h-full w-full object-cover" draggable={false} />

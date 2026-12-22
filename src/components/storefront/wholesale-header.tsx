@@ -5,16 +5,9 @@ import { useCart } from "@/components/storefront/cart-context";
 import { CartIcon } from "@/components/storefront/mobile-nav-icons";
 import { storefrontLogoSrc } from "@/lib/logo-src";
 import { splitBrandName } from "@/lib/brand-wordmark";
+import { WHOLESALE_NAV } from "@/lib/wholesale-nav";
 
 /// Encabezado de la zona de mayoristas: otro menú que el de la tienda pública, hecho para quien compra para revender.
-export const WHOLESALE_NAV = [
-  { label: "Inicio", href: "/mayoristas" },
-  { label: "Precios por volumen", href: "/mayoristas#precios" },
-  { label: "Arma tu pedido", href: "/mayoristas#pedido" },
-  { label: "Cómo comprar", href: "/mayoristas#como-comprar" },
-  { label: "Contacto", href: "/mayoristas#contacto" },
-];
-
 export function WholesaleHeader({ brandSlug, brandName, logoUrl, basePath }: { brandSlug: string; brandName: string; logoUrl: string | null; basePath: string }) {
   const { count, openDrawer } = useCart();
   const name = splitBrandName(brandName);

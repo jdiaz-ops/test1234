@@ -309,3 +309,20 @@ export async function organizeMenuV6(brandId: string): Promise<void> {
   const topRest = top.filter((k) => !topHead.includes(k)).sort(byLabel);
   for (const [position, k] of [...topHead, ...topRest].entries()) await db.update({ where: { id: k.id }, data: { position } });
 }
+
+/// 2026-12-22: «Aves y animales» deja de ser un submenú dentro de «Naturaleza»: queda como un solo enlace a
+/// «Ver todas las aves y animales» (las aves, mamíferos, etc. se escogen con los filtros de esa colección).
+/// No se repite. Devuelve "later" si el menú todavía no está armado.
+export async function applyPalmeraAvesSinSubmenu(brandId: string): Promise<"done" | "later"> {
+  const db = prisma.storefrontMenuItem;
+  const naturaleza = await db.findFirst({ where: { brandId, label: "Naturaleza", url: "#", parentId: null } });
+  if (!naturaleza) return "later";
+  const group = await db.findFirst({ where: { brandId, label: "Aves y animales", parentId: naturaleza.id } });
+  if (!group) return "done";
+  const kids = await db.findMany({ where: { brandId, parentId: group.id } });
+  const head = kids.find((k) => /^Ver todas?\b/i.test(k.label) && k.url !== "#");
+  if (kids.length > 0 && !head) return "later";
+  if (head) await db.update({ where: { id: group.id }, data: { url: head.url } });
+  await db.deleteMany({ where: { brandId, parentId: group.id } });
+  return "done";
+}
