@@ -20,8 +20,6 @@ import { wholesaleMenu } from "@/lib/wholesale-menu";
 import { getWholesaleCatalog, getWholesaleThemeTiles } from "@/server/services/wholesale-catalog-service";
 import { WholesaleRow } from "@/components/storefront/wholesale-row";
 import { WholesaleSearchBand } from "@/components/storefront/wholesale-search-band";
-import { copFormat } from "@/lib/pack-pricing";
-import { WHOLESALE_TIERS } from "@/lib/wholesale-pricing";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -50,7 +48,6 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
   const { paquetes, surtidos } = catalog;
   const montaje = (await prisma.storefrontSection.findMany({ where: { brandId: brand.id, type: "CUSTOM_BLOCK" } })).find((x) => (x.config as { name?: string } | null)?.name === "Montaje de postales");
   const bandImages = ((montaje?.config as { items?: { imageUrl?: string }[] } | null)?.items ?? []).map((i) => i.imageUrl ?? "").filter(Boolean);
-  const first = WHOLESALE_TIERS[0].unit;
   const tiles = themeTiles.length > 0 ? themeTiles : [{ imageUrl: surtidos[0]?.imageUrl ?? null, title: "Colecciones enteras", text: "Surtidos de 36", link: "/mayoristas/coleccion/colecciones-enteras", cta: "Ver colecciones →" }];
 
   return (
@@ -70,8 +67,8 @@ export default async function WholesalePage({ params }: { params: Promise<{ slug
       />
       <WholesaleRow
         title="Postales sueltas"
-        text="Escoge tus diseños, en paquetes de 6 del mismo diseño"
-        cards={shuffled(paquetes).slice(0, 12).map((p) => ({ key: p.id, imageUrl: p.imageUrl, ...splitStyleFromName(p.name, p.attributes), price: `Paquete de 6 · ${copFormat(first * 6)}` }))}
+        text="Una postal a la vez, para armar tu vitrina a tu manera."
+        cards={shuffled(paquetes).slice(0, 12).map((p) => ({ key: p.id, imageUrl: p.imageUrl, ...splitStyleFromName(p.name, p.attributes), price: null }))}
         href={`${basePath}/mayoristas/coleccion/todas`}
         endLabel="Ver todas las postales →"
       />
