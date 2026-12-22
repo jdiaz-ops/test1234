@@ -810,7 +810,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
     const cards = items.filter((i) => i.imageUrl);
     const btn = config.textColor ? { backgroundColor: config.textColor, color: config.background || contrastTextFor(config.textColor) } : undefined;
     return (
-      <section className="overflow-hidden px-4 pt-10 sm:px-8 sm:pt-14" style={{ backgroundColor: config.background || undefined, color: config.textColor || undefined }}>
+      <section className="overflow-hidden px-4 pb-10 pt-10 sm:px-8 sm:pb-16 sm:pt-14" style={{ backgroundColor: config.background || undefined, color: config.textColor || undefined }}>
         <div className="mx-auto max-w-2xl text-center">
           {config.title && <h2 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">{config.title}</h2>}
           {config.text && <p className="mt-2 text-sm opacity-85 sm:text-base">{config.text}</p>}
@@ -819,7 +819,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
         {cards.length > 0 && (
           <div className="mx-auto mt-8 max-w-4xl px-[4%] sm:mt-10">
             <div className="flex items-end justify-center gap-[2.2%]">
-              {cards.slice(0, 8).map((card, i) => (
+              {cards.slice(0, 7).map((card, i) => (
                 <div key={i} className={`relative aspect-[2/3] w-[15%] shrink-0 overflow-hidden rounded-[3px] shadow-lg sm:w-[11.5%] ${i >= 6 ? "hidden sm:block" : ""} ${i % 3 === 0 ? "-rotate-2" : i % 3 === 2 ? "rotate-2" : ""}`}>
                   <StoreImage src={card.imageUrl} alt="" className="object-cover" sizes="(min-width: 640px) 120px, 20vw" />
                 </div>
