@@ -14,7 +14,7 @@ const MAX_POSTALES = 12;
 export async function applyPalmeraPostalesSueltas(brandId: string): Promise<"done" | "later"> {
   const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
   const nameOf = (x: { config: unknown }) => (x.config as { name?: string } | null)?.name;
-  const colecciones = sections.find((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Colecciones para enamorarse");
+  const colecciones = sections.find((x) => x.type === "CUSTOM_BLOCK" && ["Una colección, una pared", "Colecciones para enamorarse"].includes(nameOf(x) ?? ""));
   if (!colecciones) return "later";
 
   const rows = await prisma.product.findMany({

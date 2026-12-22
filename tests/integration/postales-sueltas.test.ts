@@ -12,7 +12,7 @@ describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
     const brandId = user.brandProfile!.id;
     expect(await applyPalmeraPostalesSueltas(brandId)).toBe("later");
     await prisma.storefrontSection.create({ data: { brandId, position: 0, enabled: true, type: "CUSTOM_BLOCK", config: { name: "¿Qué postal buscas hoy?", layout: "postcards", items: [] } } });
-    await prisma.storefrontSection.create({ data: { brandId, position: 1, enabled: true, type: "CUSTOM_BLOCK", config: { name: "Colecciones para enamorarse", layout: "postcards", items: [] } } });
+    await prisma.storefrontSection.create({ data: { brandId, position: 1, enabled: true, type: "CUSTOM_BLOCK", config: { name: "Una colección, una pared", layout: "postcards", items: [] } } });
     expect(await applyPalmeraPostalesSueltas(brandId)).toBe("later"); // sin postales
     for (const prefix of ["VIR", "AVE", "FLO", "CTG", "MAR", "PBA"]) {
       await createManualProduct(brandId, { name: `Postal ${prefix} · Serigrafía`, slug: `serigrafia-${prefix}`, price: 6000, stock: 10, status: "ACTIVE", images: [`https://pub-x.r2.dev/s-${prefix}.webp`], externalId: `lpv-${prefix}-A1`, attributes: { Estilo: "Serigrafía", Colección: prefix } });
@@ -21,7 +21,7 @@ describe.skipIf(!hasDb)("postales sueltas en la portada", () => {
     expect(await applyPalmeraPostalesSueltas(brandId)).toBe("done");
     expect(await applyPalmeraPostalesSueltas(brandId)).toBe("done");
     const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
-    expect(sections.map((s) => (s.config as { name: string }).name)).toEqual(["¿Qué postal buscas hoy?", "Postales sueltas", "Colecciones para enamorarse"]);
+    expect(sections.map((s) => (s.config as { name: string }).name)).toEqual(["¿Qué postal buscas hoy?", "Postales sueltas", "Una colección, una pared"]);
     const items = (sections[1].config as { items: { imageUrl: string; link: string; text: string; title: string }[] }).items;
     expect(items).toHaveLength(6);
     expect(items.every((i) => i.imageUrl.includes("/o-"))).toBe(true);
