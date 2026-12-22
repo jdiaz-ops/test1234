@@ -60,7 +60,7 @@ export function CartDrawer({
           </button>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
-          <CartList brandSlug={brandSlug} basePath={basePath} />
+          <CartList brandSlug={brandSlug} basePath={basePath} stickyFooter />
         </div>
       </div>
     </>

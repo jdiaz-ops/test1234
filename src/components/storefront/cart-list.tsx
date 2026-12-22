@@ -44,9 +44,12 @@ function formatCOP(amount: number) {
 export function CartList({
   brandSlug,
   basePath = `/t/${brandSlug}`,
+  stickyFooter = false,
 }: {
   brandSlug: string;
   basePath?: string;
+  /// En el panel lateral: el subtotal y «Ir al pago» quedan fijos abajo, para no tener que bajar hasta el final.
+  stickyFooter?: boolean;
 }) {
   const { items, subtotal, updateQuantity, removeItem, closeDrawer, addItem, wholesale, priceOf } = useCart();
   const { cart } = useStorefrontTheme();
@@ -231,10 +234,10 @@ export function CartList({
         </div>
       )}
 
-      <div className="pt-4 border-t border-brand-line space-y-3">
+      <div className={stickyFooter ? "sticky bottom-0 z-10 -mx-4 -mb-4 border-t border-brand-line bg-brand-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_16px_-8px_rgba(0,0,0,0.15)]" : "pt-4 border-t border-brand-line space-y-3"}>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-brand-ink-soft">Subtotal</p>
+            <p className="text-xs text-brand-ink-soft">Subtotal{wholesale ? ` · ${wholesale.totalPostales} postales` : ""}</p>
             <p className="font-mono font-semibold text-brand-ink">
               {formatCOP(subtotal)}
             </p>
