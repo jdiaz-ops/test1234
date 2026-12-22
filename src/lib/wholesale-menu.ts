@@ -15,7 +15,7 @@ export function toWholesaleUrl(url: string): string | null {
 }
 
 /// El mismo menú de la tienda pública, con enlaces de mayoristas; lo que no aplica se quita (y los grupos que
-/// quedan vacíos también). Al final se suman «Colecciones enteras» y «Precios».
+/// quedan vacíos también). Al final se suma «Colecciones enteras».
 export function wholesaleMenu(items: StoreHeaderMenuItem[]): StoreHeaderMenuItem[] {
   const walk = (nodes: StoreHeaderMenuItem[]): StoreHeaderMenuItem[] =>
     nodes.flatMap((node) => {
@@ -28,6 +28,5 @@ export function wholesaleMenu(items: StoreHeaderMenuItem[]): StoreHeaderMenuItem
   return [
     ...walk(items),
     { id: "w-enteras", label: "Colecciones enteras", url: "/mayoristas/coleccion/colecciones-enteras" },
-    { id: "w-precios", label: "Precios", url: "/mayoristas#precios" },
   ];
 }

@@ -12,12 +12,12 @@ describe("menú de mayoristas", () => {
     expect(toWholesaleUrl("/pagina/privacidad")).toBeNull();
   });
 
-  it("un grupo sin hijos válidos desaparece y se suman «Colecciones enteras» y «Precios»", () => {
+  it("un grupo sin hijos válidos desaparece y se suma «Colecciones enteras»", () => {
     const menu = wholesaleMenu([
       { id: "1", label: "Naturaleza", url: "#", children: [{ id: "2", label: "Aves", url: "/coleccion/aves" }, { id: "3", label: "Series", url: "/coleccion/series-de-6" }] },
       { id: "4", label: "Solo series", url: "#", children: [{ id: "5", label: "Series", url: "/coleccion/series-de-6" }] },
     ]);
-    expect(menu.map((m) => m.label)).toEqual(["Naturaleza", "Colecciones enteras", "Precios"]);
+    expect(menu.map((m) => m.label)).toEqual(["Naturaleza", "Colecciones enteras"]);
     expect(menu[0].children?.map((c) => c.url)).toEqual(["/mayoristas/coleccion/aves"]);
   });
 });
