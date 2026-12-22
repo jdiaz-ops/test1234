@@ -22,7 +22,7 @@ export async function getWholesaleCatalog(brandId: string, showSoldOut: boolean)
   const surtidoProducts = (collection?.products ?? []).map((p) => p.product).filter((p) => (p.attributes as Record<string, unknown> | null)?.Tipo === "Mayoristas");
   const photos = await prisma.productImage.findMany({ where: { productId: { in: surtidoProducts.map((p) => p.id) } }, orderBy: { position: "asc" }, select: { productId: true, url: true } });
   const byProduct = new Map<string, string[]>();
-  for (const ph of photos) byProduct.set(ph.productId, [...(byProduct.get(ph.productId) ?? []), ph.url].slice(0, 8));
+  for (const ph of photos) byProduct.set(ph.productId, [...(byProduct.get(ph.productId) ?? []), ph.url].slice(0, 14));
   const surtidos: SurtidoItem[] = surtidoProducts.map((p) => ({ ...toCardProduct(p), images: byProduct.get(p.id) ?? [] })).filter((p) => (p.variants?.length ?? 0) > 0);
   return { paquetes, surtidos };
 }
