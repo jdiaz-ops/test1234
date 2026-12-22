@@ -3,6 +3,7 @@ import Link from "@/components/storefront/store-link";
 import { PALMERA_LOGO_DATA_URI } from "@/lib/palmera-logo";
 import { HeroSlides } from "@/components/storefront/hero-slides";
 import { StoreImage } from "@/components/storefront/store-image";
+import { ScrollRow } from "@/components/storefront/scroll-row";
 import type {
   BannerConfig,
   BannerSlide,
@@ -701,6 +702,11 @@ const CARD_COLUMNS: Record<number, string> = {
   6: "sm:grid-cols-3 lg:grid-cols-6",
 };
 
+/// Fila deslizable (con línea fina y flechas) si hay muchos recuadros; si no, la cuadrícula de siempre.
+function RowWrap({ row, className, children }: { row: boolean; className: string; children: React.ReactNode }) {
+  return row ? <ScrollRow className={className}>{children}</ScrollRow> : <div className={className}>{children}</div>;
+}
+
 function CustomBlockButton({
   text,
   link,
@@ -876,7 +882,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
         {(() => {
           const row = cards.length >= 5;
           return (
-        <div className={row ? "-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:gap-5 sm:px-0" : `grid grid-cols-2 gap-3 sm:gap-5 ${cards.length >= 4 ? "lg:grid-cols-4" : cards.length === 3 ? "lg:grid-cols-3" : ""}`}>
+        <RowWrap row={row} className={row ? "-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:gap-5 sm:px-0" : `grid grid-cols-2 gap-3 sm:gap-5 ${cards.length >= 4 ? "lg:grid-cols-4" : cards.length === 3 ? "lg:grid-cols-3" : ""}`}>
           {cards.map((card, i) => {
             const href = resolveLink(card.link, basePath);
             const body = (
@@ -913,7 +919,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
               </div>
             </Link>
           )}
-        </div>
+        </RowWrap>
           );
         })()}
         {config.buttonText && config.buttonLink && resolveLink(config.buttonLink, basePath) && (
