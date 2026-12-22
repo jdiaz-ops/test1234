@@ -38,5 +38,20 @@ describe.skipIf(!hasDb)("categorías del filtro de una colección", () => {
     expect(result?.byProduct[coral.id]).toEqual(["Mar y aguas"]);
     expect(result?.byProduct[ciudad.id]).toEqual(["Cartagena"]);
     expect(await getCollectionCategories(brandId, menu, "flores")).toBeNull();
+
+    // En la colección de primer nivel: grupos y, dentro de cada uno, subcategorías.
+    const top = [
+      { id: "n", label: "Naturaleza", url: "#", children: [{ id: "n0", label: "Ver toda la naturaleza", url: "/coleccion/toda-la-naturaleza" }, { id: "n1", label: "Flores", url: "/coleccion/flores" }, { id: "n2", label: "Mar y aguas", url: "/coleccion/mar-y-aguas" }] },
+      { id: "d", label: "Destinos", url: "#", children: [{ id: "d1", label: "Cartagena", url: "/destinos/cartagena" }, { id: "d2", label: "Medellín", url: "/destinos/medellin" }] },
+      { id: "t", label: "Todas las postales", url: "/coleccion/todas-las-postales" },
+    ];
+    const topResult = await getCollectionCategories(brandId, top, "todas-las-postales");
+    expect(topResult?.order).toEqual(["Naturaleza", "Destinos"]);
+    expect(topResult?.subOrder).toEqual(["Flores", "Mar y aguas", "Cartagena", "Medellín"]);
+    expect(topResult?.subParent).toEqual({ Flores: "Naturaleza", "Mar y aguas": "Naturaleza", Cartagena: "Destinos", Medellín: "Destinos" });
+    expect(topResult?.byProduct[rosa.id]).toEqual(["Naturaleza"]);
+    expect(topResult?.subByProduct[rosa.id]).toEqual(["Flores"]);
+    expect(topResult?.byProduct[ciudad.id]).toEqual(["Naturaleza", "Destinos"]); // está en «Toda la naturaleza» y tiene lugar
+    expect(topResult?.subByProduct[ciudad.id]).toEqual(["Cartagena"]);
   });
 });

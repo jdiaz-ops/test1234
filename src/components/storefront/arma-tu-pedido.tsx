@@ -3,17 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/storefront/cart-context";
 import { ZoomViewer } from "@/components/storefront/zoom-viewer";
-import { buildFacets, liveCounts, matchesFilters, productFacetValues, EMPTY_FILTERS, type FilterState } from "@/lib/collection-filters";
+import { buildFacets, liveCounts, matchesFilters, productFacetValues, pruneSubcategories, visibleFacets, EMPTY_FILTERS, type FilterState } from "@/lib/collection-filters";
 import { copFormat } from "@/lib/pack-pricing";
 import { splitStyleFromName, type CardProduct } from "@/components/storefront/product-card";
 import { WHOLESALE_FREE_SHIPPING_FROM, WHOLESALE_MIN_POSTALES, WHOLESALE_PACK_SIZE, WHOLESALE_TIERS } from "@/lib/wholesale-pricing";
+import type { CollectionCategories } from "@/server/services/collection-categories-service";
 import type { PaqueteDe6 } from "@/server/services/storefront-discovery-service";
 
 export type SurtidoItem = CardProduct & { images: string[] };
 
 const PAGE = 48;
 /// Los filtros que se ofrecen, por clave de faceta (ver collection-filters.ts).
-const FILTERS = ["categoria", "tema", "coleccion", "estilo", "lugar"];
+const FILTERS = ["categoria", "subcategoria", "tema", "coleccion", "estilo", "lugar"];
 const SURTIDO_UNITS = WHOLESALE_MIN_POSTALES; // un surtido = 6 de cada uno de 6 diseños = 36 postales
 
 /// Una tarjeta de pedido: la misma para un paquete de 6 (una postal) y para un surtido de 36 (una colección).
@@ -29,6 +30,7 @@ type Entry = {
   stock: number | null; // postales disponibles
   attributes: Record<string, string>;
   categories?: string[];
+  subcategories?: string[];
   add: () => void;
   remove: () => void;
   addLabel: string;
@@ -37,7 +39,7 @@ type Entry = {
 /// «Arma tu pedido» (2026-12-22): una sola sección para el mayorista, con dos pestañas —colecciones enteras (surtido de
 /// 36: 6 de cada diseño) y paquetes de 6 (una postal)— con las mismas tarjetas, filtros y botón. El precio por postal
 /// lo pone el total del pedido.
-export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", intro, categories }: { paquetes: PaqueteDe6[]; surtidos: SurtidoItem[]; heading?: string; intro?: string; /** Categorías del menú (primer filtro): orden y a cuáles pertenece cada paquete. */ categories?: { order: string[]; byProduct: Record<string, string[]> } | null }) {
+export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", intro, categories }: { paquetes: PaqueteDe6[]; surtidos: SurtidoItem[]; heading?: string; intro?: string; /** Categorías del menú (primer filtro): orden y a cuáles pertenece cada paquete. */ categories?: CollectionCategories | null }) {
   const { items: cart, addItem, updateQuantity, wholesale } = useCart();
   const [tab, setTab] = useState<"surtidos" | "paquetes">(surtidos.length > 0 ? "surtidos" : "paquetes");
   const [state, setState] = useState<FilterState>(EMPTY_FILTERS);
@@ -79,6 +81,7 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
           stock: p.stock,
           attributes: p.attributes,
           categories: categories?.byProduct[p.id],
+          subcategories: categories?.subByProduct[p.id],
           addLabel: `Agregar paquete de ${WHOLESALE_PACK_SIZE}`,
           add: () => fail(addItem({ productId: p.id, variantId: null, variantLabel: null, slug: p.slug, name: p.name, price: unit, imageUrl: p.imageUrl, stock: p.stock, type: "PHYSICAL", wholesale: true, units: 1 }, WHOLESALE_PACK_SIZE)),
           remove: () => updateQuantity(p.id, null, qty - WHOLESALE_PACK_SIZE),
@@ -109,8 +112,10 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
     });
   }, [tab, paquetes, surtidos, cart, unit, addItem, updateQuantity, categories]);
 
-  const filterable = useMemo(() => entries.map((e) => ({ id: e.key, name: e.title, price: 0, stock: e.stock, attributes: e.attributes, categories: e.categories })), [entries]);
-  const facets = useMemo(() => buildFacets(filterable, { categoryOrder: categories?.order }).facets.filter((f) => FILTERS.includes(f.key)).sort((a, b) => FILTERS.indexOf(a.key) - FILTERS.indexOf(b.key)), [filterable, categories]);
+  const filterable = useMemo(() => entries.map((e) => ({ id: e.key, name: e.title, price: 0, stock: e.stock, attributes: e.attributes, categories: e.categories, subcategories: e.subcategories })), [entries]);
+  const allFacets = useMemo(() => buildFacets(filterable, { categoryOrder: categories?.order, subcategoryOrder: categories?.subOrder, subcategoryParents: categories?.subParent }).facets.filter((f) => FILTERS.includes(f.key)).sort((a, b) => FILTERS.indexOf(a.key) - FILTERS.indexOf(b.key)), [filterable, categories]);
+  // «Subcategoría» aparece cuando hay una categoría elegida.
+  const facets = useMemo(() => visibleFacets(allFacets, state), [allFacets, state]);
   const owns = useMemo(() => filterable.map((f) => productFacetValues(f)), [filterable]);
   const live = useMemo(() => liveCounts(filterable, owns, facets, [], state).facets, [filterable, owns, facets, state]);
   const visible = useMemo(() => {
@@ -126,7 +131,7 @@ export function ArmaTuPedido({ paquetes, surtidos, heading = "Arma tu pedido", i
   }
   function setFacet(key: string, value: string) {
     setShown(PAGE);
-    setState({ ...state, values: { ...state.values, [key]: value ? [value] : [] } });
+    setState({ ...state, values: pruneSubcategories({ ...state.values, [key]: value ? [value] : [] }, allFacets) });
   }
 
   const select = "min-w-0 flex-1 rounded-full border border-brand-line bg-brand-surface px-3 py-2 text-sm text-brand-ink sm:flex-none";

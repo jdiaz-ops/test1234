@@ -82,7 +82,7 @@ export default async function StorefrontCollectionPage({
   const products = collection.products.map((p) => p.product).filter((p) => keepsBundles || !isBundle(p.attributes));
   const trail = collectionTrail(menuItems, collection.slug);
   const categories = await getCollectionCategories(brand.id, menuItems, collection.slug);
-  const cardProducts = products.map((p) => ({ ...toCardProduct(p), categories: categories?.byProduct[p.id] }));
+  const cardProducts = products.map((p) => ({ ...toCardProduct(p), categories: categories?.byProduct[p.id], subcategories: categories?.subByProduct[p.id] }));
   // Cuenta regresiva de la marca (ej. hasta cuándo van unos precios
   // especiales): solo mientras no haya terminado.
   const countdownEndsAt = collection.countdownEndsAt && collection.countdownEndsAt > new Date() ? collection.countdownEndsAt : null;
@@ -139,7 +139,7 @@ export default async function StorefrontCollectionPage({
         ) : (
           <>
             {<SurtidoNiveles products={cardProducts} />}
-            {<CollectionBrowser basePath={basePath} products={cardProducts} categoryOrder={categories?.order} />}
+            {<CollectionBrowser basePath={basePath} products={cardProducts} categoryOrder={categories?.order} subcategoryOrder={categories?.subOrder} subcategoryParents={categories?.subParent} />}
           </>
         )}
       </div>

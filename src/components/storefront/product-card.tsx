@@ -40,6 +40,7 @@ export type CardProduct = {
   attributes?: Record<string, string>;
   /// Categorías del menú a las que pertenece (primer filtro de las colecciones que juntan varias).
   categories?: string[];
+  subcategories?: string[];
   /// La Palmera Viajera: «postal» (marco alargado 2:3). Series y surtidos conservan la tarjeta de siempre.
   shape?: "postal";
 };

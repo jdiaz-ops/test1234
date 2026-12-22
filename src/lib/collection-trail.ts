@@ -37,7 +37,7 @@ export function collectionTrail(menu: TrailNode[], slug: string): Trail | null {
 /// naturaleza» son sus hermanas (Árboles y palmas, Aves y animales, Flores…); en la colección de primer nivel
 /// (Todas las postales) son los grupos (Naturaleza, Religiosas). Cada opción trae las colecciones que la forman.
 /// null si no hay al menos dos.
-export type CategoryOption = { label: string; slugs: string[]; destinos: string[] };
+export type CategoryOption = { label: string; slugs: string[]; destinos: string[]; /** Los hijos de un grupo del menú: las subcategorías. */ children?: CategoryOption[] };
 const collectionSlugOf = (url: string) => /^\/coleccion\/([^/?#]+)/.exec(url)?.[1] ?? null;
 const destinoSlugOf = (url: string) => /^\/destinos\/([^/?#]+)/.exec(url)?.[1] ?? null;
 const isHead = (label: string) => /^Ver (toda|todo|todas|todos)\b/i.test(label);
@@ -58,9 +58,19 @@ export function collectionCategoryOptions(menu: TrailNode[], slug: string): Cate
   let candidates: TrailNode[] = [];
   if (parent && isGroup(parent) && isHead(node.label)) candidates = (parent.children ?? []).filter((c) => c.id !== node.id && !isHead(c.label));
   else if (!parent) candidates = menu.filter((n) => isGroup(n));
-  const options = candidates.flatMap((c) => {
+  const toOption = (c: TrailNode): CategoryOption[] => {
     const parts = partsOf(c);
     return parts.slugs.length + parts.destinos.length > 0 ? [{ label: c.label, ...parts }] : [];
+  };
+  const options = candidates.flatMap((c) => {
+    const [option] = toOption(c);
+    if (!option) return [];
+    // En la colección de primer nivel, cada grupo trae sus hijos como subcategorías.
+    if (!parent && (c.children ?? []).length > 0) {
+      const children = (c.children ?? []).filter((k) => !isHead(k.label)).flatMap(toOption);
+      if (children.length >= 2) option.children = children;
+    }
+    return [option];
   });
   return options.length >= 2 ? options : null;
 }

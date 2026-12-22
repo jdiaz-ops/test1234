@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { collectionCategoryOptions, type TrailNode } from "@/lib/collection-trail";
-import { buildFacets, EMPTY_FILTERS, liveCounts, productFacetValues, type FilterableProduct } from "@/lib/collection-filters";
+import { buildFacets, EMPTY_FILTERS, liveCounts, productFacetValues, pruneSubcategories, visibleFacets, type FilterableProduct } from "@/lib/collection-filters";
 
 const menu: TrailNode[] = [
   {
@@ -25,11 +25,14 @@ describe("categorías del filtro, según el menú", () => {
     ]);
   });
   it("en la colección de primer nivel son los grupos", () => {
-    expect(collectionCategoryOptions(menu, "todas-las-postales")).toEqual([
-      { label: "Naturaleza", slugs: ["toda-la-naturaleza", "arboles", "todas-las-aves-y-animales", "flores"], destinos: [] },
-      { label: "Religiosas", slugs: ["todo-lo-religioso", "virgenes", "objetos"], destinos: [] },
-      { label: "Destinos", slugs: ["pueblos"], destinos: ["cartagena", "medellin"] },
-    ]);
+    const options = collectionCategoryOptions(menu, "todas-las-postales");
+    expect(options?.map((o) => o.label)).toEqual(["Naturaleza", "Religiosas", "Destinos"]);
+    expect(options?.[0].slugs).toEqual(["toda-la-naturaleza", "arboles", "todas-las-aves-y-animales", "flores"]);
+    // Cada grupo trae sus hijos como subcategorías (sin la «Ver toda…»).
+    expect(options?.[0].children?.map((c) => c.label)).toEqual(["Árboles y palmas", "Aves y animales", "Flores"]);
+    expect(options?.[1].children?.map((c) => c.label)).toEqual(["Vírgenes", "Objetos"]);
+    expect(options?.[2]).toMatchObject({ slugs: ["pueblos"], destinos: ["cartagena", "medellin"] });
+    expect(options?.[2].children?.map((c) => [c.label, c.slugs, c.destinos])).toEqual([["Pueblos", ["pueblos"], []], ["Cartagena", [], ["cartagena"]], ["Medellín", [], ["medellin"]]]);
   });
   it("en una colección concreta (Flores) no hay categorías", () => {
     expect(collectionCategoryOptions(menu, "flores")).toBeNull();
@@ -72,5 +75,25 @@ describe("filtros con números en vivo", () => {
     expect(keys).not.toContain("tema");
     // Sin categorías, «Tema» se queda.
     expect(buildFacets(items.map((p) => ({ ...p, categories: undefined }))).facets.map((f) => f.key)).toContain("tema");
+  });
+
+  it("«Subcategoría» solo se ve con una categoría elegida, y con las opciones de esa categoría", () => {
+    const items: FilterableProduct[] = [
+      { id: "1", name: "A", price: 6000, stock: 5, categories: ["Naturaleza"], subcategories: ["Flores"] },
+      { id: "2", name: "B", price: 6000, stock: 5, categories: ["Naturaleza"], subcategories: ["Mar y aguas"] },
+      { id: "3", name: "C", price: 6000, stock: 5, categories: ["Religiosas"], subcategories: ["Vírgenes"] },
+      { id: "4", name: "D", price: 6000, stock: 5, categories: ["Religiosas"], subcategories: ["Objetos"] },
+    ];
+    const parents = { Flores: "Naturaleza", "Mar y aguas": "Naturaleza", Vírgenes: "Religiosas", Objetos: "Religiosas" };
+    const { facets } = buildFacets(items, { categoryOrder: ["Naturaleza", "Religiosas"], subcategoryOrder: ["Flores", "Mar y aguas", "Vírgenes", "Objetos"], subcategoryParents: parents });
+    expect(facets.map((f) => f.key).slice(0, 2)).toEqual(["categoria", "subcategoria"]);
+    // Sin categoría elegida: no hay subcategorías.
+    expect(visibleFacets(facets, EMPTY_FILTERS).map((f) => f.key)).not.toContain("subcategoria");
+    // Con Naturaleza: solo las suyas.
+    const nat = visibleFacets(facets, { ...EMPTY_FILTERS, values: { categoria: ["Naturaleza"] } }).find((f) => f.key === "subcategoria");
+    expect(nat?.values.map((v) => v.value)).toEqual(["Flores", "Mar y aguas"]);
+    // Al quitar la categoría se quitan sus subcategorías elegidas.
+    expect(pruneSubcategories({ categoria: ["Religiosas"], subcategoria: ["Flores", "Vírgenes"] }, facets)).toEqual({ categoria: ["Religiosas"], subcategoria: ["Vírgenes"] });
+    expect(pruneSubcategories({ categoria: [], subcategoria: ["Flores"] }, facets)).toEqual({ categoria: [], subcategoria: [] });
   });
 });

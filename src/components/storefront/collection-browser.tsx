@@ -10,6 +10,8 @@ import {
   buildFacets,
   liveCounts,
   productFacetValues,
+  pruneSubcategories,
+  visibleFacets,
   type Facet,
   type FilterState,
   type PriceBucket,
@@ -99,6 +101,7 @@ function FacetGroup({
 
 function FilterPanel({
   facets,
+  allFacets,
   buckets,
   counts,
   state,
@@ -106,6 +109,8 @@ function FilterPanel({
   showAvailability,
 }: {
   facets: Facet[];
+  /// Todas las facetas (también las que hoy no se ven): para limpiar subcategorías al quitar una categoría.
+  allFacets: Facet[];
   buckets: PriceBucket[];
   counts: ReturnType<typeof liveCounts>;
   state: FilterState;
@@ -140,7 +145,7 @@ function FilterPanel({
           chosen={state.values[facet.key] ?? []}
           live={counts.facets[facet.key] ?? new Map()}
           onToggle={(value) =>
-            setState({ ...state, values: { ...state.values, [facet.key]: toggle(state.values[facet.key] ?? [], value) } })
+            setState({ ...state, values: pruneSubcategories({ ...state.values, [facet.key]: toggle(state.values[facet.key] ?? [], value) }, allFacets) })
           }
         />
       ))}
@@ -180,10 +185,13 @@ function FilterPanel({
 /// recargar. En computadora van en una columna a la izquierda; en celular,
 /// en un panel que abre el botón "Filtrar". Ver collection-filters.ts y
 /// conversación del 2026-10-18.
-export function CollectionBrowser({ products, basePath, categoryOrder }: { products: CardProduct[]; basePath: string; /** Orden de las categorías del menú (primer filtro). */ categoryOrder?: string[] }) {
+export function CollectionBrowser({ products, basePath, categoryOrder, subcategoryOrder, subcategoryParents }: { products: CardProduct[]; basePath: string; /** Orden de las categorías del menú (primer filtro). */ categoryOrder?: string[]; /** Subcategorías: su orden y de qué categoría es cada una. */ subcategoryOrder?: string[]; subcategoryParents?: Record<string, string> }) {
   const [state, setState] = useState<FilterState>(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
-  const { facets, priceBuckets } = useMemo(() => buildFacets(products, { categoryOrder }), [products, categoryOrder]);
+  const built = useMemo(() => buildFacets(products, { categoryOrder, subcategoryOrder, subcategoryParents }), [products, categoryOrder, subcategoryOrder, subcategoryParents]);
+  const { priceBuckets } = built;
+  // «Subcategoría» aparece cuando hay una categoría elegida, con las opciones de esa categoría.
+  const facets = useMemo(() => visibleFacets(built.facets, state), [built.facets, state]);
   const owns = useMemo(() => products.map((p) => productFacetValues(p)), [products]);
   const counts = useMemo(() => liveCounts(products, owns, facets, priceBuckets, state), [products, owns, facets, priceBuckets, state]);
   const shown = useMemo(() => applyFilters(products, state, priceBuckets), [products, state, priceBuckets]);
@@ -198,7 +206,7 @@ export function CollectionBrowser({ products, basePath, categoryOrder }: { produ
     for (const value of state.values[facet.key] ?? []) {
       chips.push({
         label: `${facet.label}: ${value}`,
-        clear: () => setState((s) => ({ ...s, values: { ...s.values, [facet.key]: (s.values[facet.key] ?? []).filter((v) => v !== value) } })),
+        clear: () => setState((s) => ({ ...s, values: pruneSubcategories({ ...s.values, [facet.key]: (s.values[facet.key] ?? []).filter((v) => v !== value) }, built.facets) })),
       });
     }
   }
@@ -210,7 +218,7 @@ export function CollectionBrowser({ products, basePath, categoryOrder }: { produ
   if (state.text.trim()) chips.push({ label: `"${state.text.trim()}"`, clear: () => setState((s) => ({ ...s, text: "" })) });
 
   const panel = (
-    <FilterPanel facets={facets} buckets={priceBuckets} counts={counts} state={state} setState={setState} showAvailability={showAvailability} />
+    <FilterPanel facets={facets} allFacets={built.facets} buckets={priceBuckets} counts={counts} state={state} setState={setState} showAvailability={showAvailability} />
   );
 
   const grid = (

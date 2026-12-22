@@ -27,12 +27,21 @@ export type FilterableProduct = {
   /// Categorías del menú a las que pertenece (Naturaleza → «Flores», «Mar y aguas»…): el primer filtro de una
   /// colección que junta varias. Ver collection-categories-service.ts.
   categories?: string[];
+  /// Subcategorías (los hijos de cada categoría en el menú: Naturaleza → Flores, Mar y aguas…).
+  subcategories?: string[];
 };
 
 export const CATEGORY_LABEL = "Categoría";
+export const SUBCATEGORY_LABEL = "Subcategoría";
 
 export type FacetValue = { value: string; count: number };
-export type Facet = { key: string; label: string; values: FacetValue[] };
+export type Facet = {
+  key: string;
+  label: string;
+  values: FacetValue[];
+  /// Solo en «Subcategoría»: de qué categoría es cada opción (la opción se ve cuando su categoría está elegida).
+  parents?: Record<string, string>;
+};
 /// min excluido, max incluido (un producto de $30.000 es «Hasta $30.000»); max null = sin tope.
 export type PriceBucket = { key: string; label: string; min: number; max: number | null; count: number };
 
@@ -126,6 +135,7 @@ export function productFacetValues(product: FilterableProduct): Map<string, { la
     } else add(label, value);
   }
   for (const c of product.categories ?? []) add(CATEGORY_LABEL, c);
+  for (const c of product.subcategories ?? []) add(SUBCATEGORY_LABEL, c);
   if (product.hasVariants && product.variants && product.optionNames) {
     product.optionNames.forEach((name, idx) => {
       const label = GENERIC_AXES.has(facetKey(name)) ? "Opción" : name;
@@ -182,7 +192,7 @@ export function priceBuckets(prices: number[]): PriceBucket[] {
 
 /// Facetas con al menos dos valores distintos (con uno solo no hay nada
 /// que filtrar), valores ordenados por frecuencia y nombre.
-export function buildFacets(products: FilterableProduct[], options: { categoryOrder?: string[] } = {}): { facets: Facet[]; priceBuckets: PriceBucket[] } {
+export function buildFacets(products: FilterableProduct[], options: { categoryOrder?: string[]; subcategoryOrder?: string[]; subcategoryParents?: Record<string, string> } = {}): { facets: Facet[]; priceBuckets: PriceBucket[] } {
   const byKey = new Map<string, { label: string; counts: Map<string, number> }>();
   for (const product of products) {
     for (const [key, entry] of productFacetValues(product)) {
@@ -204,15 +214,19 @@ export function buildFacets(products: FilterableProduct[], options: { categoryOr
       const order = options.categoryOrder;
       values.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value));
     }
+    if (key === facetKey(SUBCATEGORY_LABEL) && options.subcategoryOrder) {
+      const order = options.subcategoryOrder;
+      values.sort((a, b) => order.indexOf(a.value) - order.indexOf(b.value));
+    }
     // «Toda Colombia» (las postales que no son de un lugar en particular) va al final de «Lugar».
     if (key === facetKey(PLACE_LABEL)) values.sort((a, b) => Number(a.value === "Toda Colombia") - Number(b.value === "Toda Colombia"));
-    facets.push({ key, label: facet.label, values });
+    facets.push({ key, label: facet.label, values, ...(key === facetKey(SUBCATEGORY_LABEL) && options.subcategoryParents ? { parents: options.subcategoryParents } : {}) });
   }
   // Las más útiles primero: la familia de color, después pocas opciones
   // claras antes que listas largas, y el tamaño al final.
   // En una colección que junta varias (Toda la naturaleza, Todas las postales) lo primero es elegir cuál:
   // «Colección» (hasta 30 opciones), después «Tema» y el estilo.
-  const contextRank = (f: Facet) => (f.key === facetKey(CATEGORY_LABEL) ? -1 : f.key === "coleccion" && f.values.length <= 30 ? 0 : f.key === "tema" ? 1 : f.key === "estilo" ? 2 : 9);
+  const contextRank = (f: Facet) => (f.key === facetKey(CATEGORY_LABEL) ? -2 : f.key === facetKey(SUBCATEGORY_LABEL) ? -1 : f.key === "coleccion" && f.values.length <= 30 ? 0 : f.key === "tema" ? 1 : f.key === "estilo" ? 2 : 9);
   // Con «Categoría» (las del menú), «Colección» sobra: sus nombres internos solo confunden.
   const categoria = facets.find((f) => f.key === facetKey(CATEGORY_LABEL));
   if (categoria) {
@@ -224,6 +238,9 @@ export function buildFacets(products: FilterableProduct[], options: { categoryOr
       const names = new Set(categoria.values.map((v) => facetKey(v.value)));
       if (facets[t].values.every((v) => names.has(facetKey(v.value)))) facets.splice(t, 1);
     }
+  } else {
+    const s = facets.findIndex((f) => f.key === facetKey(SUBCATEGORY_LABEL));
+    if (s >= 0) facets.splice(s, 1);
   }
   facets.sort((a, b) => {
     const ra = contextRank(a);
@@ -326,4 +343,26 @@ export function activeFilterCount(state: FilterState) {
     (state.onlyAvailable ? 1 : 0) +
     (state.text.trim() ? 1 : 0)
   );
+}
+
+/// «Subcategoría» solo se muestra cuando hay una categoría elegida, y con las opciones de esa categoría
+/// (Naturaleza → Árboles y palmas, Aves y animales, Flores…). Los demás filtros salen tal cual.
+export function visibleFacets(facets: Facet[], state: FilterState): Facet[] {
+  const chosen = new Set(state.values[facetKey(CATEGORY_LABEL)] ?? []);
+  return facets.flatMap((f) => {
+    if (f.key !== facetKey(SUBCATEGORY_LABEL)) return [f];
+    if (chosen.size === 0 || !f.parents) return [];
+    const values = f.values.filter((v) => chosen.has(f.parents![v.value]));
+    return values.length > 0 ? [{ ...f, values }] : [];
+  });
+}
+
+/// Al quitar una categoría se quitan también las subcategorías que eran de ella.
+export function pruneSubcategories(values: Record<string, string[]>, facets: Facet[]): Record<string, string[]> {
+  const subKey = facetKey(SUBCATEGORY_LABEL);
+  const sub = facets.find((f) => f.key === subKey);
+  const picked = values[subKey];
+  if (!sub?.parents || !picked || picked.length === 0) return values;
+  const chosen = new Set(values[facetKey(CATEGORY_LABEL)] ?? []);
+  return { ...values, [subKey]: picked.filter((v) => chosen.has(sub.parents![v])) };
 }
