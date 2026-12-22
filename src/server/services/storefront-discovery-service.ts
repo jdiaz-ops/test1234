@@ -254,7 +254,7 @@ export async function getCartSuggestions(brandId: string, cartProductIds: string
   return chosen.length > 0 ? chosen : null;
 }
 
-export type PaqueteDe6 = { id: string; slug: string; name: string; imageUrl: string | null; stock: number | null; attributes: Record<string, string> };
+export type PaqueteDe6 = { id: string; slug: string; name: string; imageUrl: string | null; images: string[]; stock: number | null; attributes: Record<string, string> };
 
 /// «Paquetes de 6» (pedido del 2026-12-22): cada postal suelta de la tienda vista como un paquete de 6 del mismo
 /// diseño para mayoristas. No son productos nuevos: es la misma postal (mismo código e inventario), que el carrito
@@ -270,7 +270,7 @@ export async function getWholesalePaquetes(brandId: string, packSize: number, op
       NOT: [{ externalId: { endsWith: "-KIT" } }, { externalId: { endsWith: "-PACK" } }, { brandCollections: { some: { collection: { slug: "mayoristas" } } } }],
       ...stockWhere(options),
     },
-    select: { id: true, slug: true, name: true, imageUrl: true, stock: true, externalId: true, attributes: true },
+    select: { id: true, slug: true, name: true, imageUrl: true, stock: true, externalId: true, attributes: true, images: { select: { url: true }, orderBy: { position: "asc" }, take: 4 } },
     orderBy: { createdAt: "asc" },
   });
   return rows
@@ -278,6 +278,6 @@ export async function getWholesalePaquetes(brandId: string, packSize: number, op
     .map((r) => {
       const attrs: Record<string, string> = {};
       for (const [k, v] of Object.entries((r.attributes as Record<string, unknown> | null) ?? {})) if (typeof v === "string") attrs[k] = v;
-      return { id: r.id, slug: r.slug!, name: r.name, imageUrl: r.imageUrl, stock: r.stock, attributes: attrs };
+      return { id: r.id, slug: r.slug!, name: r.name, imageUrl: r.imageUrl, images: r.images.map((i) => i.url), stock: r.stock, attributes: attrs };
     });
 }

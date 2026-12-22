@@ -20,6 +20,7 @@ import { stripHtml } from "@/lib/sanitize-html";
 import { storeCanonical } from "@/lib/store-url";
 import { storeShare } from "@/lib/store-share";
 import { prisma } from "@/lib/prisma";
+import { WholesaleOrderBar } from "@/components/storefront/wholesale-order-bar";
 import { PaquetesDe6 } from "@/components/storefront/paquetes-de-6";
 import { getWholesalePaquetes } from "@/server/services/storefront-discovery-service";
 import { WHOLESALE_PACK_SIZE } from "@/lib/wholesale-pricing";
@@ -160,6 +161,7 @@ export default async function StorefrontCollectionPage({
       </div>
       {isWholesale && paquetes.length > 0 && <PaquetesDe6 items={paquetes} />}
       {isWholesale && <WholesaleOutro instagramHandle={brand.instagramHandle} />}
+      {isWholesale && <WholesaleOrderBar />}
       <CollectionSimilar products={recommendations.similar} basePath={basePath} />
       <ExploreThemes collections={recommendations.explore} basePath={basePath} />
     </div>
