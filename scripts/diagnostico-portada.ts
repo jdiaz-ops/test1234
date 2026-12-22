@@ -286,7 +286,7 @@ async function main() {
     // «Todas las postales» de mayoristas), junta cada colección con sus postales (misma «Colección» y mismo «Estilo»),
     // pide la galería de la colección y mira cuáles de las 6 fotos de postal están. Imprime completas y faltantes.
     const base = new URL(url).origin;
-    const slug = process.env.PATRON || "lapalmeraviajera";
+    const [slug, dimsDe] = (process.env.PATRON || "lapalmeraviajera").split(";");
     const unesc = (t: string) => t.replace(/\\"/g, '"').replace(/\\u0026/g, "&");
     const page = async (path: string) => unesc(await (await fetchWithWww(`${base}${path}`)).text());
     const attrsOf = (raw: string) => Object.fromEntries(Array.from(raw.matchAll(/"([^"]+)":"([^"]*)"/g), (m) => [m[1], m[2]]));
@@ -315,6 +315,11 @@ async function main() {
         const suyas = postales.filter((p) => col && p.attrs["Colección"] === col && p.attrs["Estilo"] === est);
         const r = await fetch(`${base}/api/tienda/${slug}/fotos?id=${sx.id}`);
         const { images = [] } = (await r.json()) as { images?: string[] };
+        if (dimsDe && sx.name.includes(dimsDe)) {
+          const dims: string[] = [];
+          for (const u of images) { const b = Buffer.from(await (await fetch(u)).arrayBuffer()); const m = await (await import("sharp")).default(b).metadata(); dims.push(`${m.width}x${m.height}/${Math.round(b.length / 1024)}k`); }
+          out.push(`DIMS | ${sx.name} | ${dims.join(" ")}`);
+        }
         const archivos = new Set(images.map(fileOf));
         const faltan = suyas.filter((p) => !archivos.has(fileOf(p.img)));
         if (suyas.length === 0) { resumen.sinPostales++; out.push(`SIN POSTALES | ${images.length} fotos | ${sx.name} | (no encontré sus postales: Colección=${col ?? "?"})`); continue; }
