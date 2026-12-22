@@ -21,17 +21,22 @@ describe.skipIf(!hasDb)("categorías del filtro de una colección", () => {
     };
     const rosa = await p("Rosa", "rosa", [todo, flores]);
     const coral = await p("Coral", "coral", [todo, mar]);
+    // Una postal que solo tiene la etiqueta de lugar (sin colección del menú): cuenta por su destino.
+    const ciudad = await p("Ciudad", "ciudad", [todo]);
+    await prisma.productDestination.create({ data: { brandId, productId: ciudad.id, slug: "cartagena", name: "Cartagena", kind: "ciudad" } });
     const group = await prisma.storefrontMenuItem.create({ data: { brandId, label: "Naturaleza", url: "#", position: 0 } });
     const item = (label: string, url: string, position: number) => prisma.storefrontMenuItem.create({ data: { brandId, label, url, parentId: group.id, position } });
     await item("Ver toda la naturaleza", "/coleccion/toda-la-naturaleza", 0);
     await item("Flores", "/coleccion/flores", 1);
     await item("Mar y aguas", "/coleccion/mar-y-aguas", 2);
+    await item("Cartagena", "/destinos/cartagena", 3);
     const menu = [{ id: group.id, label: "Naturaleza", url: "#", children: (await prisma.storefrontMenuItem.findMany({ where: { brandId, parentId: group.id }, orderBy: { position: "asc" } })).map((m) => ({ id: m.id, label: m.label, url: m.url })) }];
 
     const result = await getCollectionCategories(brandId, menu, "toda-la-naturaleza");
-    expect(result?.order).toEqual(["Flores", "Mar y aguas"]);
+    expect(result?.order).toEqual(["Flores", "Mar y aguas", "Cartagena"]);
     expect(result?.byProduct[rosa.id]).toEqual(["Flores"]);
     expect(result?.byProduct[coral.id]).toEqual(["Mar y aguas"]);
+    expect(result?.byProduct[ciudad.id]).toEqual(["Cartagena"]);
     expect(await getCollectionCategories(brandId, menu, "flores")).toBeNull();
   });
 });

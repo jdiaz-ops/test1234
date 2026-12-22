@@ -12,21 +12,23 @@ const menu: TrailNode[] = [
     ],
   },
   { id: "g2", label: "Religiosas", url: "#", children: [{ id: "h2", label: "Ver todo lo religioso", url: "/coleccion/todo-lo-religioso" }, { id: "r1", label: "Vírgenes", url: "/coleccion/virgenes" }, { id: "r2", label: "Objetos", url: "/coleccion/objetos" }] },
+  { id: "g3", label: "Destinos", url: "#", children: [{ id: "d1", label: "Pueblos", url: "/coleccion/pueblos" }, { id: "d2", label: "Cartagena", url: "/destinos/cartagena" }, { id: "d3", label: "Medellín", url: "/destinos/medellin" }, { id: "d4", label: "Ver todos los destinos", url: "/destinos" }] },
   { id: "t", label: "Todas las postales", url: "/coleccion/todas-las-postales" },
 ];
 
 describe("categorías del filtro, según el menú", () => {
   it("en «Ver toda la naturaleza» son sus hermanas, sin la «Ver toda…»", () => {
     expect(collectionCategoryOptions(menu, "toda-la-naturaleza")).toEqual([
-      { label: "Árboles y palmas", slugs: ["arboles"] },
-      { label: "Aves y animales", slugs: ["todas-las-aves-y-animales"] },
-      { label: "Flores", slugs: ["flores"] },
+      { label: "Árboles y palmas", slugs: ["arboles"], destinos: [] },
+      { label: "Aves y animales", slugs: ["todas-las-aves-y-animales"], destinos: [] },
+      { label: "Flores", slugs: ["flores"], destinos: [] },
     ]);
   });
   it("en la colección de primer nivel son los grupos", () => {
     expect(collectionCategoryOptions(menu, "todas-las-postales")).toEqual([
-      { label: "Naturaleza", slugs: ["toda-la-naturaleza", "arboles", "todas-las-aves-y-animales", "flores"] },
-      { label: "Religiosas", slugs: ["todo-lo-religioso", "virgenes", "objetos"] },
+      { label: "Naturaleza", slugs: ["toda-la-naturaleza", "arboles", "todas-las-aves-y-animales", "flores"], destinos: [] },
+      { label: "Religiosas", slugs: ["todo-lo-religioso", "virgenes", "objetos"], destinos: [] },
+      { label: "Destinos", slugs: ["pueblos"], destinos: ["cartagena", "medellin"] },
     ]);
   });
   it("en una colección concreta (Flores) no hay categorías", () => {

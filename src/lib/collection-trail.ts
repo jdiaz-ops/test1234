@@ -37,30 +37,30 @@ export function collectionTrail(menu: TrailNode[], slug: string): Trail | null {
 /// naturaleza» son sus hermanas (Árboles y palmas, Aves y animales, Flores…); en la colección de primer nivel
 /// (Todas las postales) son los grupos (Naturaleza, Religiosas). Cada opción trae las colecciones que la forman.
 /// null si no hay al menos dos.
-export type CategoryOption = { label: string; slugs: string[] };
+export type CategoryOption = { label: string; slugs: string[]; destinos: string[] };
 const collectionSlugOf = (url: string) => /^\/coleccion\/([^/?#]+)/.exec(url)?.[1] ?? null;
+const destinoSlugOf = (url: string) => /^\/destinos\/([^/?#]+)/.exec(url)?.[1] ?? null;
 const isHead = (label: string) => /^Ver (toda|todo|todas|todos)\b/i.test(label);
+
+/// Las colecciones y los destinos que forman una opción del menú (la propia o, si es un grupo, las de sus hijos).
+function partsOf(node: TrailNode): { slugs: string[]; destinos: string[] } {
+  const nodes = collectionSlugOf(node.url) || destinoSlugOf(node.url) ? [node] : (node.children ?? []);
+  return {
+    slugs: nodes.map((k) => collectionSlugOf(k.url)).filter((s): s is string => Boolean(s)),
+    destinos: nodes.map((k) => destinoSlugOf(k.url)).filter((s): s is string => Boolean(s)),
+  };
+}
 
 export function collectionCategoryOptions(menu: TrailNode[], slug: string): CategoryOption[] | null {
   const found = find(menu, `/coleccion/${slug}`, null);
   if (!found) return null;
   const { node, parent } = found;
-  let options: CategoryOption[] = [];
-  if (parent && isGroup(parent) && isHead(node.label)) {
-    options = (parent.children ?? [])
-      .filter((c) => c.id !== node.id && !isHead(c.label))
-      .flatMap((c) => {
-        const own = collectionSlugOf(c.url);
-        const slugs = own ? [own] : (c.children ?? []).map((k) => collectionSlugOf(k.url)).filter((s): s is string => Boolean(s));
-        return slugs.length > 0 ? [{ label: c.label, slugs }] : [];
-      });
-  } else if (!parent) {
-    options = menu
-      .filter((n) => isGroup(n))
-      .flatMap((g) => {
-        const slugs = (g.children ?? []).map((k) => collectionSlugOf(k.url)).filter((s): s is string => Boolean(s));
-        return slugs.length > 0 ? [{ label: g.label, slugs }] : [];
-      });
-  }
+  let candidates: TrailNode[] = [];
+  if (parent && isGroup(parent) && isHead(node.label)) candidates = (parent.children ?? []).filter((c) => c.id !== node.id && !isHead(c.label));
+  else if (!parent) candidates = menu.filter((n) => isGroup(n));
+  const options = candidates.flatMap((c) => {
+    const parts = partsOf(c);
+    return parts.slugs.length + parts.destinos.length > 0 ? [{ label: c.label, ...parts }] : [];
+  });
   return options.length >= 2 ? options : null;
 }
