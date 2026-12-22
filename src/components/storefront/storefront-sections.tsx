@@ -821,7 +821,7 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
     const mask = "linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent)";
     return (
       <section className="relative overflow-hidden py-4 sm:py-6" style={{ backgroundColor: config.background || undefined }}>
-        <style>{`@keyframes lpv-slide{to{transform:translateX(-50%)}}.lpv-track{animation:lpv-slide var(--t,60s) linear infinite}.lpv-track:hover{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.lpv-track{animation:none}}`}</style>
+        <style>{`@keyframes lpv-slide{to{transform:translateX(-50%)}}.lpv-track{animation:lpv-slide var(--t,60s) linear infinite}@media (hover:hover){.lpv-track:hover{animation-play-state:paused}}@media (prefers-reduced-motion:reduce){.lpv-track{animation-duration:calc(var(--t,60s) * 3)}}`}</style>
         <div className="flex flex-col gap-2 sm:gap-3">
           {rows.map((row, ri) => (
             <div key={ri} className="overflow-hidden" style={{ WebkitMaskImage: mask, maskImage: mask }} aria-hidden="true">
