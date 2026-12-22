@@ -168,7 +168,7 @@ export function ArmaTuPedido({ paquetes, surtidos }: { paquetes: PaqueteDe6[]; s
         {visible.length === 0 ? (
           <p className="py-12 text-center text-sm text-brand-ink-soft">Nada coincide. Prueba con otra palabra o quita un filtro.</p>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {visible.slice(0, shown).map((e) => {
               const maxUnits = e.stock == null ? Infinity : Math.floor(e.stock / e.units);
               return (
@@ -176,7 +176,7 @@ export function ArmaTuPedido({ paquetes, surtidos }: { paquetes: PaqueteDe6[]; s
                   <button type="button" onClick={() => setDetail({ key: e.key, index: 0 })} aria-label={`Ver ${e.title}`} className="relative block aspect-[2/3] w-full overflow-hidden rounded-md border border-brand-line bg-brand-accent-soft">
                     {e.imageUrl && (
                       // eslint-disable-next-line @next/next/no-img-element -- foto de la postal o del surtido
-                      <img src={e.imageUrl} alt={e.title} loading="lazy" className="h-full w-full object-cover" />
+                      <img src={e.imageUrl} alt={e.title} loading="lazy" className={`h-full w-full ${tab === "surtidos" ? "object-contain" : "object-cover"}`} />
                     )}
                   </button>
                   <button type="button" onClick={() => setDetail({ key: e.key, index: 0 })} className="line-clamp-2 text-left text-sm font-semibold leading-snug text-brand-ink hover:underline">{e.title}</button>
