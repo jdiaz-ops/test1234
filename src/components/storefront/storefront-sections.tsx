@@ -804,6 +804,48 @@ function CustomBlockSection({ config, basePath }: { config: CustomBlockConfig; b
       </section>
     );
   }
+  // Montaje (2026-12-22): dos cintas de postales que se deslizan solas en sentidos contrarios, con tamaños e
+  // inclinaciones distintos y un rótulo fijo en el centro. Es para dar contexto y mostrar variedad: no lleva enlaces.
+  if (layout === "montaje") {
+    const pics = items.filter((i) => i.imageUrl);
+    if (pics.length < 4) return null;
+    const half = Math.ceil(pics.length / 2);
+    const rows = [pics.slice(0, half), pics.slice(half)];
+    const looks = [
+      { h: "h-[84px] sm:h-[126px]", r: -3, y: 0 },
+      { h: "h-[64px] sm:h-[96px]", r: 2, y: 6 },
+      { h: "h-[96px] sm:h-[142px]", r: -1.5, y: 0 },
+      { h: "h-[70px] sm:h-[104px]", r: 4, y: 0 },
+      { h: "h-[78px] sm:h-[118px]", r: -4, y: 4 },
+    ];
+    const mask = "linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent)";
+    return (
+      <section className="relative overflow-hidden py-4 sm:py-6" style={{ backgroundColor: config.background || undefined }}>
+        <style>{`@keyframes lpv-slide{to{transform:translateX(-50%)}}.lpv-track{animation:lpv-slide var(--t,60s) linear infinite}.lpv-track:hover{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.lpv-track{animation:none}}`}</style>
+        <div className="flex flex-col gap-2 sm:gap-3">
+          {rows.map((row, ri) => (
+            <div key={ri} className="overflow-hidden" style={{ WebkitMaskImage: mask, maskImage: mask }} aria-hidden="true">
+              <div className="lpv-track flex w-max items-center gap-3 pr-3 sm:gap-5 sm:pr-5" style={{ ["--t" as string]: ri === 0 ? "58s" : "70s", animationDirection: ri === 1 ? "reverse" : "normal" }}>
+                {[...row, ...row].map((pic, i) => {
+                  const look = looks[(i + ri * 2) % looks.length];
+                  return (
+                    // eslint-disable-next-line @next/next/no-img-element -- cinta decorativa de fotos de postales
+                    <img key={i} src={pic.imageUrl} alt="" loading="lazy" draggable={false} className={`${look.h} aspect-[2/3] w-auto shrink-0 rounded-[3px] object-cover shadow-lg`} style={{ transform: `rotate(${look.r}deg) translateY(${look.y}px)` }} />
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+        {config.title && (
+          <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-brand-line bg-brand-bg px-4 py-1.5 font-display text-sm text-brand-ink shadow-xl sm:px-6 sm:py-2 sm:text-lg">
+            <span className="hidden sm:inline">{config.title}</span>
+            <span className="sm:hidden">{config.text || config.title}</span>
+          </div>
+        )}
+      </section>
+    );
+  }
   // Vitrina (franja de Mayoristas, pedido del 2026-12-22): título, frase y botón arriba, y debajo las postales
   // paradas sobre una repisa de madera. Las postales no llevan enlace: el botón lleva al surtido.
   if (layout === "vitrina") {

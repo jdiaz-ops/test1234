@@ -1,3 +1,4 @@
+import { isRetiredProduct } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { COLECCION_NOMBRES_CORTOS } from "@/lib/palmera-colecciones";
 import { prisma } from "@/lib/prisma";
 import { serieYSurtido, slugSerieYSurtido } from "@/lib/palmera-vocabulario";
@@ -966,6 +967,41 @@ export async function applyPalmeraMayoristasEnlaces(brandId: string): Promise<nu
     }
   }
   return changed;
+}
+
+/// 2026-12-22: franja «montaje» (dos cintas de postales que se deslizan solas) justo encima de
+/// «¿Qué postal buscas hoy?», con postales de todas las colecciones. Si ya existe, no la duplica. No se repite.
+export async function applyPalmeraMontaje(brandId: string): Promise<"done" | "later"> {
+  const sections = await prisma.storefrontSection.findMany({ where: { brandId }, orderBy: { position: "asc" } });
+  const nameOf = (x: { config: unknown }) => (x.config as { name?: string } | null)?.name;
+  const que = sections.find((x) => x.type === "CUSTOM_BLOCK" && ["¿Qué postal buscas hoy?", "Encuentra tu postal"].includes(nameOf(x) ?? ""));
+  if (!que) return "later";
+  if (sections.some((x) => x.type === "CUSTOM_BLOCK" && nameOf(x) === "Montaje de postales")) return "done";
+  // Una o dos postales de cada familia, mezcladas: nunca dos seguidas de la misma colección.
+  const prefixes = ["VIR", "AVE", "FLO", "CTG", "MAR", "PBA", "CAC", "FLT", "MED", "PAL", "BOG", "EJE", "ARB", "MAP", "FAN", "AGU", "SAT", "FRU", "PTA", "CLA"];
+  const ids = prefixes.flatMap((p) => [`lpv-${p}-A1`, `lpv-${p}-B4`, `lpv-${p}-C3`]);
+  const found = await prisma.product.findMany({ where: { brandId, status: "ACTIVE", externalId: { in: [...ids, "lpv-A1", "lpv-B3"] } }, select: { externalId: true, imageUrl: true, attributes: true } });
+  const usable = found.filter((p) => p.imageUrl && p.imageUrl.includes(".r2.dev/") && !isRetiredProduct(p.externalId, p.attributes));
+  const byPrefix = new Map<string, string[]>();
+  for (const p of usable) {
+    const key = /^lpv-([A-Z]{2,4})-/.exec(p.externalId ?? "")?.[1] ?? "SMC";
+    byPrefix.set(key, [...(byPrefix.get(key) ?? []), p.imageUrl!]);
+  }
+  const lists = [...byPrefix.values()];
+  const mixed: string[] = [];
+  for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length && !mixed.includes(l[i])) mixed.push(l[i]);
+  const images = mixed.slice(0, 20);
+  if (images.length < 8) return "later";
+  const config = {
+    name: "Montaje de postales", title: "Más de mil postales de Colombia", text: "Más de mil postales", layout: "montaje",
+    buttonText: "", buttonLink: "", imageUrl: "", imagePosition: "left", columns: 3, align: "center", background: "#EFE5C8", textColor: "",
+    items: images.map((imageUrl) => ({ imageUrl, title: "", text: "", buttonText: "", link: "" })),
+  };
+  const row = await prisma.storefrontSection.create({ data: { brandId, position: que.position, enabled: true, type: "CUSTOM_BLOCK", config: config as Prisma.InputJsonValue } });
+  const rest = sections.filter((x) => x.id !== row.id);
+  rest.splice(rest.findIndex((x) => x.id === que.id), 0, row);
+  for (const [position, sec] of rest.entries()) if (sec.position !== position) await prisma.storefrontSection.update({ where: { id: sec.id }, data: { position } });
+  return "done";
 }
 
 /// 2026-12-21: arregla el paso 060. Los banners del carrusel son imágenes horizontales (16:9) con el texto
