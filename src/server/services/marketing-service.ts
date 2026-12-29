@@ -4,6 +4,7 @@ import { sendMarketingEmail } from "@/lib/email";
 import { publicStoreUrl } from "@/lib/store-url";
 import { unsubscribeToken } from "@/lib/marketing-identity";
 import { applyOverride, copyFor, marketingHtml, PALMERA_PALETTE, FLOW_LABEL, type EmailProduct, type FlowKey } from "@/lib/marketing-email";
+import { marketingFrameFor } from "@/server/services/marketing-frame-service";
 import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
 
 /// Marketing automático de la tienda (2026-12-20): qué mira cada persona que
@@ -135,7 +136,7 @@ export async function deliver(
   const override = await prisma.marketingTemplate.findUnique({ where: { brandId_flowKey: { brandId: brand.id, flowKey: flow } } });
   const copy = applyOverride(copyFor(flow, { brandName: brand.companyName, palmera, firstName, code, freeShippingFrom, topic: built.topic ?? null }), override, { firstName, code, topic: built.topic ?? null, freeShippingFrom });
   const unsubscribeUrl = `${storeUrl}/api/tienda/${brand.storefrontSlug}/baja?e=${encodeURIComponent(email)}&t=${unsubscribeToken(brand.id, email)}`;
-  const html = marketingHtml({ brandName: brand.companyName, logoUrl: brand.logoUrl, copy, products: built.products, ctaUrl: built.ctaUrl, unsubscribeUrl, palette: palmera ? PALMERA_PALETTE : undefined });
+  const html = marketingHtml({ brandName: brand.companyName, logoUrl: brand.logoUrl, copy, products: built.products, ctaUrl: built.ctaUrl, unsubscribeUrl, palette: palmera ? PALMERA_PALETTE : undefined, frame: await marketingFrameFor(brand, storeUrl) });
   const result = await sendMarketingEmail(email, copy.subject, html, brand.companyName, unsubscribeUrl);
   const status = result.ok ? "SENT" : "FAILED";
   const error = result.ok ? null : result.error.slice(0, 300);

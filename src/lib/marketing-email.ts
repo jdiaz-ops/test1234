@@ -150,7 +150,43 @@ export type MarketingEmail = {
   palette?: EmailPalette;
   /// Foto grande opcional arriba del título (difusiones).
   imageUrl?: string | null;
+  /// Encabezado con menú y pie con recuadros de la tienda (La Palmera Viajera).
+  frame?: EmailFrame | null;
 };
+
+export type EmailFrame = {
+  announcement: string;
+  nav: { label: string; url: string }[];
+  footerTitle: string;
+  footerText: string;
+  cards: { imageUrl: string; title: string; text: string; url: string; cta: string }[];
+};
+
+function frameHeader(e: MarketingEmail, f: EmailFrame, c: EmailPalette): string {
+  const logo = e.logoUrl
+    ? `<img src="${escapeHtml(e.logoUrl)}" alt="${escapeHtml(e.brandName)}" style="display:block;margin:0 auto;max-height:64px;max-width:240px;border:0">`
+    : `<div style="font-family:${c.heading};font-size:26px;font-weight:700;color:${c.ink}">${escapeHtml(e.brandName)}</div>`;
+  const links = f.nav
+    .map((n) => `<a href="${escapeHtml(n.url)}" style="display:inline-block;padding:6px 10px;color:${c.ink};text-decoration:none;font-family:${c.body};font-size:14px;font-weight:600;white-space:nowrap">${escapeHtml(n.label)}</a>`)
+    .join("");
+  return `<tr><td align="center" style="background:${c.bar};padding:10px 16px;font-family:${c.body};font-size:13px;font-weight:600;color:${c.barText}">${escapeHtml(f.announcement)}</td></tr>
+<tr><td align="center" class="px" style="padding:22px 20px 6px">${logo}</td></tr>
+<tr><td align="center" class="px" style="padding:6px 16px 18px;line-height:1.4">${links}</td></tr>
+<tr><td style="padding:0;border-top:1px solid ${c.line};font-size:0;line-height:0">&nbsp;</td></tr>`;
+}
+
+function frameFooter(f: EmailFrame, c: EmailPalette): string {
+  if (f.cards.length === 0) return "";
+  const cell = (x: EmailFrame["cards"][number]) =>
+    `<td width="50%" valign="top" style="padding:6px;width:50%"><a href="${escapeHtml(x.url)}" style="display:block;text-decoration:none;color:${c.ink};background:#F5E6EE;border-radius:16px;padding:14px 8px;text-align:center"><img src="${escapeHtml(x.imageUrl)}" alt="${escapeHtml(x.title)}" width="100" style="display:block;margin:0 auto 10px;width:100px;height:auto;border-radius:6px;border:0"><span style="display:block;font-family:${c.heading};font-size:18px;font-weight:700;color:${c.ink}">${escapeHtml(x.title)}</span><span style="display:block;margin-top:4px;font-family:${c.body};font-size:13px;line-height:1.4;color:${c.soft}">${escapeHtml(x.text)}</span><span style="display:block;margin-top:8px;font-family:${c.body};font-size:13px;font-weight:700;color:${c.accent}">${escapeHtml(x.cta)}</span></a></td>`;
+  const rows: string[] = [];
+  for (let i = 0; i < f.cards.length; i += 2) rows.push(`<tr>${f.cards.slice(i, i + 2).map(cell).join("")}</tr>`);
+  return `<tr><td class="px" align="center" style="padding:26px 28px 8px;border-top:1px solid ${c.line}">
+<div style="font-family:${c.heading};font-size:24px;font-weight:700;color:${c.ink}">${escapeHtml(f.footerTitle)}</div>
+<div style="margin-top:4px;font-family:${c.body};font-size:14px;color:${c.soft}">${escapeHtml(f.footerText)}</div>
+</td></tr>
+<tr><td style="padding:8px 14px 14px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows.join("")}</table></td></tr>`;
+}
 
 /// El correo, armado como los de Nail Fest y MEU Pulso: tablas y estilos en línea (para que lo lea cualquier
 /// aplicación de correo), una franja de color con la marca arriba, la tarjeta con foto, título y texto, el
@@ -177,7 +213,7 @@ ${c.fontsHref ? `<link href="${c.fontsHref}" rel="stylesheet">` : ""}
 <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${c.page}">${escapeHtml(e.copy.preheader)}${fill}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${c.page};border-collapse:separate"><tr><td align="center" style="padding:20px 10px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:${c.card};border-radius:20px;overflow:hidden;border-collapse:separate">
-<tr><td align="center" style="background:${c.bar};padding:22px 24px">${mark}</td></tr>
+${e.frame ? frameHeader(e, e.frame, c) : `<tr><td align="center" style="background:${c.bar};padding:22px 24px">${mark}</td></tr>`}
 ${e.imageUrl ? `<tr><td style="padding:0"><img src="${escapeHtml(e.imageUrl)}" alt="" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>` : ""}
 <tr><td class="px" style="padding:30px 36px 8px;font-family:${c.body};font-size:16px;line-height:1.6;color:${c.ink}">
 <h1 style="margin:0 0 14px;font-family:${c.heading};font-size:28px;line-height:1.2;font-weight:700;color:${c.ink}">${escapeHtml(e.copy.title)}</h1>
@@ -185,6 +221,7 @@ ${paragraphs}
 </td></tr>
 ${rows.length ? `<tr><td class="px" style="padding:0 28px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows.join("")}</table></td></tr>` : ""}
 <tr><td align="center" class="px" style="padding:18px 36px 34px"><a href="${escapeHtml(e.ctaUrl)}" style="display:inline-block;background:${c.button};color:${c.buttonText};text-decoration:none;padding:15px 30px;border-radius:14px;font-family:${c.body};font-size:16px;font-weight:700">${escapeHtml(e.copy.cta)}</a></td></tr>
+${e.frame ? frameFooter(e.frame, c) : ""}
 <tr><td class="px" align="center" style="padding:18px 32px 26px;border-top:1px solid ${c.line};font-family:${c.body};font-size:12px;line-height:1.6;color:${c.soft}">Recibes este correo porque dejaste tu correo en ${escapeHtml(e.brandName)}.<br><a href="${escapeHtml(e.unsubscribeUrl)}" style="color:${c.soft}">Darme de baja</a></td></tr>
 </table>
 </td></tr></table>

@@ -3,6 +3,7 @@ import { sendMarketingEmail } from "@/lib/email";
 import { publicStoreUrl } from "@/lib/store-url";
 import { applyOverride, copyFor, marketingHtml, PALMERA_PALETTE, COPY_FIELDS, FLOW_LABEL, type CopyOverride, type EmailProduct, type FlowKey, type MarketingCopy } from "@/lib/marketing-email";
 import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
+import { marketingFrameFor } from "@/server/services/marketing-frame-service";
 import { productSelect, toEmailProduct } from "@/server/services/marketing-service";
 
 /// Texto propio de cada correo automático (2026-12-29): ver cómo queda, cambiarlo, volver al de fábrica y
@@ -94,7 +95,7 @@ export async function renderFlowSample(brandId: string, flowKey: string, draft?:
   const override: CopyOverride | null = draft ? clean(draft) : saved;
   const copy: MarketingCopy = applyOverride(copyFor(flow, { brandName: brand.companyName, palmera, ...sample }), override, sample);
   const unsubscribeUrl = `${storeUrl}/baja-de-ejemplo`;
-  const html = marketingHtml({ brandName: brand.companyName, logoUrl: brand.logoUrl, copy, products, ctaUrl: products[0]?.url ?? storeUrl, unsubscribeUrl, palette: palmera ? PALMERA_PALETTE : undefined });
+  const html = marketingHtml({ brandName: brand.companyName, logoUrl: brand.logoUrl, copy, products, ctaUrl: products[0]?.url ?? storeUrl, unsubscribeUrl, palette: palmera ? PALMERA_PALETTE : undefined, frame: await marketingFrameFor(brand, storeUrl) });
   return { subject: copy.subject, html, brand, unsubscribeUrl };
 }
 

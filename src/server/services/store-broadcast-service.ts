@@ -2,7 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { sendMarketingEmail, isPlaceholderEmail } from "@/lib/email";
 import { publicStoreUrl } from "@/lib/store-url";
 import { unsubscribeToken } from "@/lib/marketing-identity";
-import { marketingHtml, PALMERA_PALETTE } from "@/lib/marketing-email";
+import { marketingFrameFor } from "@/server/services/marketing-frame-service";
+import { marketingHtml, PALMERA_PALETTE, type EmailFrame } from "@/lib/marketing-email";
 
 /// Correo masivo de la tienda (2026-12-29): la marca escribe una difusión y la manda a todos sus suscritos.
 /// Cada envío queda en MarketingSend (flowKey «difusion», dedupeKey «difusion:{id}»): nadie recibe la misma
@@ -80,7 +81,7 @@ async function brandInfo(brandId: string): Promise<BrandInfo> {
   return brand;
 }
 
-function renderFor(brand: BrandInfo, b: { subject: string; preheader: string | null; title: string; body: string; imageUrl: string | null; ctaLabel: string; ctaUrl: string }, email: string) {
+function renderFor(brand: BrandInfo, frame: EmailFrame | null, b: { subject: string; preheader: string | null; title: string; body: string; imageUrl: string | null; ctaLabel: string; ctaUrl: string }, email: string) {
   const storeUrl = publicStoreUrl(brand);
   if (!storeUrl) throw new StoreBroadcastError("La tienda todavía no tiene dirección pública.");
   const unsubscribeUrl = `${storeUrl}/api/tienda/${brand.storefrontSlug}/baja?e=${encodeURIComponent(email)}&t=${unsubscribeToken(brand.id, email)}`;
@@ -93,6 +94,7 @@ function renderFor(brand: BrandInfo, b: { subject: string; preheader: string | n
     unsubscribeUrl,
     imageUrl: b.imageUrl,
     palette: brand.storefrontSlug === "lapalmeraviajera" ? PALMERA_PALETTE : undefined,
+    frame,
   });
   return { html, unsubscribeUrl };
 }
@@ -128,7 +130,8 @@ export async function countSubscribers(brandId: string): Promise<number> {
 export async function sendBroadcastTest(brandId: string, id: string, to: string) {
   const row = await ownDraft(brandId, id);
   const brand = await brandInfo(brandId);
-  const { html, unsubscribeUrl } = renderFor(brand, row, to.trim().toLowerCase());
+  const frame = await marketingFrameFor(brand, publicStoreUrl(brand) ?? "");
+  const { html, unsubscribeUrl } = renderFor(brand, frame, row, to.trim().toLowerCase());
   const result = await sendMarketingEmail(to, `[Prueba] ${row.subject}`, html, brand.companyName, unsubscribeUrl);
   if (!result.ok) throw new StoreBroadcastError(`No salió el correo de prueba: ${result.error}`);
 }
@@ -163,6 +166,7 @@ export async function processBroadcast(id: string, options: { budgetMs?: number;
   const row = await prisma.marketingBroadcast.findUnique({ where: { id } });
   if (!row || row.status !== "SENDING") return { sent: 0, failed: 0, finished: row?.status === "SENT" };
   const brand = await brandInfo(row.brandId);
+  const frame = await marketingFrameFor(brand, publicStoreUrl(brand) ?? "");
   let sent = 0;
   let failed = 0;
   let finished = false;
@@ -180,7 +184,7 @@ export async function processBroadcast(id: string, options: { budgetMs?: number;
           let status: "SENT" | "FAILED" = "FAILED";
           let error: string | null = null;
           try {
-            const { html, unsubscribeUrl } = renderFor(brand, row, email);
+            const { html, unsubscribeUrl } = renderFor(brand, frame, row, email);
             const result = await sendMarketingEmail(email, row.subject, html, brand.companyName, unsubscribeUrl);
             if (result.ok) status = "SENT";
             else error = result.error.slice(0, 300);
