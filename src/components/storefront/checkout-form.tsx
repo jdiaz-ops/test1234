@@ -204,6 +204,8 @@ export function CheckoutForm({
   const [billingRegion, setBillingRegion] = useState("");
   // Autorización de datos personales (Ley 1581) — obligatoria para pagar.
   const [dataConsent, setDataConsent] = useState(false);
+  // Novedades por correo: opcional y sin marcar de entrada (hay que aceptarlas a propósito).
+  const [acceptsMarketing, setAcceptsMarketing] = useState(false);
   const [servicePreferredAt, setServicePreferredAt] = useState("");
   const [summaryOpen, setSummaryOpen] = useState(false);
 
@@ -439,6 +441,7 @@ export function CheckoutForm({
           servicePreferredAt: isServiceOrder && servicePreferredAt ? `${servicePreferredAt}:00-05:00` : "",
           discountCode: applied && !wholesale ? code : "",
           dataConsent,
+          acceptsMarketing,
           ...(hasId
             ? { billingIdType: idType, billingIdNumber: idNumber, billingName: idType === "NIT" ? companyName : "" }
             : {}),
@@ -867,6 +870,11 @@ export function CheckoutForm({
                 </a>{" "}
                 de la tienda.
               </span>
+            </label>
+
+            <label className="flex items-start gap-2.5 text-xs text-brand-ink leading-relaxed cursor-pointer">
+              <input type="checkbox" checked={acceptsMarketing} onChange={(e) => setAcceptsMarketing(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-brand-ink" />
+              <span>Quiero recibir novedades y series nuevas por correo. Puedo darme de baja cuando quiera.</span>
             </label>
 
             {/* En el celular el resumen va plegado arriba: el total, con el

@@ -156,7 +156,8 @@ export type MarketingEmail = {
 
 export type EmailFrame = {
   announcement: string;
-  nav: { label: string; url: string }[];
+  /// Dirección de la tienda (se muestra como «lapalmeraviajera.com» bajo el logo).
+  siteUrl: string;
   /// Montaje de postales bajo el menú: dos filas de postales y una frase en medio.
   montage?: { title: string; images: string[] } | null;
   footerTitle: string;
@@ -168,12 +169,13 @@ function frameHeader(e: MarketingEmail, f: EmailFrame, c: EmailPalette): string 
   const logo = e.logoUrl
     ? `<img src="${escapeHtml(e.logoUrl)}" alt="${escapeHtml(e.brandName)}" style="display:block;margin:0 auto;max-height:64px;max-width:240px;border:0">`
     : `<div style="font-family:${c.heading};font-size:26px;font-weight:700;color:${c.ink}">${escapeHtml(e.brandName)}</div>`;
-  const links = f.nav
-    .map((n) => `<a href="${escapeHtml(n.url)}" style="display:inline-block;padding:6px 10px;color:${c.ink};text-decoration:none;font-family:${c.body};font-size:14px;font-weight:600;white-space:nowrap">${escapeHtml(n.label)}</a>`)
-    .join("");
+  const host = f.siteUrl.replace(/^https?:\/\//i, "").split("/")[0];
+  const site = host
+    ? `<a href="${escapeHtml(`https://${host}`)}" style="display:inline-block;padding:4px 2px;border-bottom:1px solid ${c.accent};color:${c.accent};text-decoration:none;font-family:${c.body};font-size:13px;font-weight:600;letter-spacing:0.22em;text-transform:lowercase">${escapeHtml(host)}</a>`
+    : "";
   return `<tr><td align="center" style="background:${c.bar};padding:10px 16px;font-family:${c.body};font-size:13px;font-weight:600;color:${c.barText}">${escapeHtml(f.announcement)}</td></tr>
 <tr><td align="center" class="px" style="padding:22px 20px 6px">${logo}</td></tr>
-<tr><td align="center" class="px" style="padding:6px 16px 18px;line-height:1.4">${links}</td></tr>
+<tr><td align="center" class="px" style="padding:4px 16px 22px;line-height:1.4">${site}</td></tr>
 ${f.montage && f.montage.images.length >= 4 ? montageRows(f.montage, c) : `<tr><td style="padding:0;border-top:1px solid ${c.line};font-size:0;line-height:0">&nbsp;</td></tr>`}`;
 }
 

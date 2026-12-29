@@ -2,18 +2,9 @@ import { prisma } from "@/lib/prisma";
 import { shuffled } from "@/lib/shuffle";
 import type { EmailFrame } from "@/lib/marketing-email";
 
-/// El encabezado (franja de envíos, logo y menú) y el pie (los recuadros de «¿Qué postal buscas hoy?») de los
+/// El encabezado (franja de envíos, logo y la dirección de la web) y el pie (los recuadros de «¿Qué postal buscas hoy?») de los
 /// correos de La Palmera Viajera (pedido del 2026-12-29). Los recuadros se leen de la portada de la tienda, así
 /// que si cambian allá, cambian en los correos. Otras marcas: sin marco.
-
-const NAV: { label: string; path: string }[] = [
-  { label: "Todas las postales", path: "/coleccion/todas-las-postales" },
-  { label: "Destinos", path: "/destinos" },
-  { label: "Naturaleza", path: "/coleccion/toda-la-naturaleza" },
-  { label: "Religiosas", path: "/coleccion/todo-lo-religioso" },
-  { label: "Colecciones enteras", path: "/coleccion/series-de-6" },
-  { label: "Mayoristas", path: "/mayoristas" },
-];
 
 type Item = { imageUrl?: string; title?: string; text?: string; link?: string; buttonText?: string };
 
@@ -31,7 +22,7 @@ export async function marketingFrameFor(brand: { id: string; storefrontSlug: str
   return {
     announcement: "Envíos a todo el país",
     montage: picked.length >= 4 ? { title: montageCfg?.title || "Más de mil postales de Colombia", images: picked.length % 2 ? picked.slice(0, -1) : picked } : null,
-    nav: NAV.map((n) => ({ label: n.label, url: abs(n.path) })),
+    siteUrl: storeUrl,
     footerTitle: sec?.title || "¿Qué postal buscas hoy?",
     footerText: sec?.text || "Para ti, para enmarcar o para regalar",
     cards,
