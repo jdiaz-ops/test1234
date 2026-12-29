@@ -60,7 +60,11 @@ export async function generateMetadata({
     // Verificación de dueño en Google Search Console y Pinterest (se activa al poner la clave en Vercel).
     verification: {
       ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
-      ...(process.env.PINTEREST_SITE_VERIFICATION ? { other: { "p:domain_verify": process.env.PINTEREST_SITE_VERIFICATION } } : {}),
+      other: {
+        ...(process.env.PINTEREST_SITE_VERIFICATION ? { "p:domain_verify": process.env.PINTEREST_SITE_VERIFICATION } : {}),
+        // Verificación del dominio en Meta (código público, no es un secreto). Solo la marca dueña del dominio.
+        ...(slug === "lapalmeraviajera" ? { "facebook-domain-verification": "h3hau1zkwo0nssvr42f7mwf7vdqbwo" } : {}),
+      },
     },
     ...(icon ? { icons: { icon, apple: icon } } : {}),
   };
