@@ -103,5 +103,5 @@ export async function renderFlowSample(brandId: string, flowKey: string, draft?:
 export async function sendFlowTest(brandId: string, flowKey: string, to: string, draft?: TemplateInput) {
   const { subject, html, brand, unsubscribeUrl } = await renderFlowSample(brandId, flowKey, draft);
   const result = await sendMarketingEmail(to, `[Prueba] ${subject}`, html, brand.companyName, unsubscribeUrl);
-  if (!result.ok) throw new MarketingTemplateError("No se pudo mandar la prueba. Revisa que el correo de envío esté configurado.");
+  if (!result.ok) throw new MarketingTemplateError(`No se pudo mandar la prueba: ${result.error}`);
 }

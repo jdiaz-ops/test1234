@@ -71,7 +71,14 @@ async function send(
     // verificar, remitente de prueba, límite…): lo devuelve en `error`.
     // Antes no se leía y esos rechazos pasaban en silencio (2026-10-01).
     const from = options.fromName ? fromWithName(options.fromName, senderFor(options.fromName)) : FROM;
-    const { data, error } = await resend.emails.send({ from, to, subject, html, ...(options.headers ? { headers: options.headers } : {}) });
+    const headers = options.headers ? { headers: options.headers } : {};
+    let { data, error } = await resend.emails.send({ from, to, subject, html, ...headers });
+    // Si Resend rechaza el remitente propio de la marca (dominio sin verificar o clave limitada a otro dominio),
+    // el correo sale por el remitente de la plataforma en vez de perderse.
+    if (error && from !== FROM) {
+      console.error(`[email] Resend rechazó el remitente "${from}" (${error.name} — ${error.message}); se reintenta con el de la plataforma.`);
+      ({ data, error } = await resend.emails.send({ from: options.fromName ? fromWithName(options.fromName, FROM) : FROM, to, subject, html, ...headers }));
+    }
     if (error) {
       console.error(`[email] Resend rechazó el correo a ${to} ("${subject}"): ${error.name} — ${error.message}`);
       return { ok: false, error: `${error.message} (${error.name})` };

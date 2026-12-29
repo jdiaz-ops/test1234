@@ -5,13 +5,14 @@ const env = vi.hoisted(() => {
   const before = { key: process.env.RESEND_API_KEY, from: process.env.EMAIL_FROM };
   process.env.RESEND_API_KEY = "re_prueba";
   process.env.EMAIL_FROM = "Marcolini <no-reply@marcolini.lat>";
-  return { before, sent: [] as { from: string; to: string; subject: string }[] };
+  return { before, rejectBrandDomain: false, sent: [] as { from: string; to: string; subject: string }[] };
 });
 vi.mock("resend", () => ({
   Resend: class {
     emails = {
       send: async (message: { from: string; to: string; subject: string }) => {
         env.sent.push(message);
+        if (env.rejectBrandDomain && message.from.includes("lapalmeraviajera.com")) return { data: null, error: { name: "validation_error", message: "dominio no permitido" } };
         return { data: { id: "id-prueba" }, error: null };
       },
     };
@@ -61,5 +62,13 @@ describe("remitente de los correos", () => {
       ["ana@ejemplo.com", '"H la Cosedora" <no-reply@marcolini.lat>'],
       ["marca@ejemplo.com", "Marcolini <no-reply@marcolini.lat>"],
     ]);
+  });
+
+  it("si Resend rechaza el remitente propio de La Palmera, el correo sale por el de la plataforma", async () => {
+    env.sent.length = 0;
+    env.rejectBrandDomain = true;
+    await sendOrderShippedEmail({ ...ORDER, brandName: "La Palmera Viajera" }, { carrier: "Envia", trackingNumber: "1", trackingUrl: null }, null);
+    env.rejectBrandDomain = false;
+    expect(env.sent.map((m) => m.from)).toEqual(['"La Palmera Viajera" <hola@lapalmeraviajera.com>', '"La Palmera Viajera" <no-reply@marcolini.lat>']);
   });
 });

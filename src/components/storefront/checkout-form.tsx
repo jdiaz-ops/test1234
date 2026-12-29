@@ -204,8 +204,8 @@ export function CheckoutForm({
   const [billingRegion, setBillingRegion] = useState("");
   // Autorización de datos personales (Ley 1581) — obligatoria para pagar.
   const [dataConsent, setDataConsent] = useState(false);
-  // Novedades por correo: opcional y sin marcar de entrada (hay que aceptarlas a propósito).
-  const [acceptsMarketing, setAcceptsMarketing] = useState(false);
+  // Novedades por correo: viene marcada y la persona la desmarca si no las quiere (pedido del 2026-12-29).
+  const [acceptsMarketing, setAcceptsMarketing] = useState(true);
   const [servicePreferredAt, setServicePreferredAt] = useState("");
   const [summaryOpen, setSummaryOpen] = useState(false);
 
