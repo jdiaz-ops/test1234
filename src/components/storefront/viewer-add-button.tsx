@@ -24,13 +24,13 @@ export type ViewerProduct = {
 
 
 function Stepper({ qty, setQty, max }: { qty: number; setQty: (n: number) => void; max: number }) {
-  const btn = "flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-xl font-bold text-white ring-1 ring-white/40 disabled:opacity-40";
+  const btn = "flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl font-bold text-[#3f4c22] ring-1 ring-[#3f4c22]/40 disabled:opacity-40";
   return (
     <div className="mb-2 flex items-center justify-center gap-4" aria-label="Cantidad">
       <button type="button" aria-label="Una menos" disabled={qty <= 1} onClick={() => setQty(Math.max(1, qty - 1))} className={btn}>
         −
       </button>
-      <span className="min-w-8 text-center text-lg font-bold text-white">{qty}</span>
+      <span className="min-w-8 text-center text-lg font-bold text-[#3f4c22]">{qty}</span>
       <button type="button" aria-label="Una más" disabled={qty >= max} onClick={() => setQty(Math.min(max, qty + 1))} className={btn}>
         +
       </button>
@@ -42,7 +42,7 @@ function AddedNote({ n, onClose }: { n: number; onClose: () => void }) {
   const { openDrawer } = useCart();
   if (n <= 0) return null;
   return (
-    <p className="mt-2 text-center text-xs text-white">
+    <p className="mt-2 text-center text-xs text-[#3f4c22]">
       ✓ {n === 1 ? "1 agregada" : `${n} agregadas`} al carrito ·{" "}
       <button
         type="button"
@@ -70,7 +70,7 @@ export function ViewerAddButton({ product, href, onClose, onChooseOption }: { pr
   const maxQty = product.stock != null ? Math.max(1, product.stock) : 99;
   const base = "block w-full rounded-lg px-4 py-4 text-center text-sm font-bold uppercase tracking-wide shadow-lg ring-2 ring-white/40";
 
-  if (soldOut) return <p className={`${base} bg-white/15 text-white/70`}>Agotado</p>;
+  if (soldOut) return <p className={`${base} bg-[#3f4c22]/10 text-[#3f4c22]/70`}>Agotado</p>;
 
   if (product.hasVariants && !onChooseOption && product.variants && product.variants.length > 0) {
     const names = product.optionNames ?? [];
@@ -83,7 +83,7 @@ export function ViewerAddButton({ product, href, onClose, onChooseOption }: { pr
     return (
       <div>
         <Stepper qty={qty} setQty={setQty} max={maxQty} />
-        <p className="mb-1 text-center text-[11px] font-semibold uppercase tracking-wide text-white/80">Toca una opción para agregarla</p>
+        <p className="mb-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[#3f4c22]/80">Toca una opción para agregarla</p>
         <div className="flex max-h-44 flex-col gap-1.5 overflow-y-auto">
           {rows.map(({ v, text, label, price, out }) => (
             <button
@@ -106,7 +106,7 @@ export function ViewerAddButton({ product, href, onClose, onChooseOption }: { pr
             </button>
           ))}
         </div>
-        {error && <p className="mt-1 text-center text-[11px] text-red-300">{error}</p>}
+        {error && <p className="mt-1 text-center text-[11px] text-red-700">{error}</p>}
         <AddedNote n={added} onClose={onClose} />
       </div>
     );
@@ -150,7 +150,7 @@ export function ViewerAddButton({ product, href, onClose, onChooseOption }: { pr
       >
         Agregar al carrito · {formatCOP(product.price * qty)}
       </button>
-      {error && <p className="mt-1 text-center text-[11px] text-red-300">{error}</p>}
+      {error && <p className="mt-1 text-center text-[11px] text-red-700">{error}</p>}
       <AddedNote n={added} onClose={onClose} />
     </div>
   );
