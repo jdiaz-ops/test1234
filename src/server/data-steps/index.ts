@@ -1241,6 +1241,17 @@ export const DATA_STEPS: DataStep[] = [
     },
   },
   {
+    // El nombre de la tienda con mayúsculas (pedido del 2026-12-29): sale así en el remitente y el pie de los correos. Solo si hoy está en minúsculas.
+    id: "lapalmeraviajera:097-nombre-con-mayusculas",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await prisma.brandProfile.updateMany({ where: { id: brandId, companyName: { in: ["la palmera viajera", "La palmera viajera", "La Palmera viajera"] } }, data: { companyName: "La Palmera Viajera" } });
+      return "done";
+    },
+  },
+  {
     // Sets del catálogo de Meta iguales al menú (pedido del 2026-12-29): quita «Pueblos y puertas» como tema y suma Boyacá, Pueblos de Colombia y Puertas y ventanas de Colombia. Espera las variables de Meta.
     id: "lapalmeraviajera:096-sets-de-meta-como-el-menu",
     independent: true,
