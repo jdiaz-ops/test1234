@@ -1408,3 +1408,21 @@ export async function applyPalmeraTodasSoloSueltas(brandId: string) {
   });
   return removed.count;
 }
+
+/// 2026-12-29: la foto de la ventana de bienvenida (10 %) seguía enlazada a Vercel Blob, que está pausado, y salía
+/// rota. Se vuelve a enlazar a su origen (la foto de GitHub) y el copiado normal la sube a Cloudflare R2.
+/// Devuelve cuántas configuraciones del tema se corrigieron.
+export async function applyPalmeraPopupFoto(brandId: string): Promise<number> {
+  const theme = await prisma.brandTheme.findUnique({ where: { brandId } });
+  if (!theme) return 0;
+  let fixed = 0;
+  for (const key of ["draftConfig", "publishedConfig"] as const) {
+    if (!theme[key]) continue;
+    const parsed = parseThemeConfig(theme[key]);
+    if (!/\.blob\.vercel-storage\.com/i.test(parsed.popup.imageUrl ?? "")) continue;
+    const config = { ...parsed, popup: { ...parsed.popup, imageUrl: `${HOME_RAW}/bienvenida.jpg` } } as unknown as Prisma.InputJsonValue;
+    await prisma.brandTheme.update({ where: { brandId }, data: { [key]: config } });
+    fixed++;
+  }
+  return fixed;
+}

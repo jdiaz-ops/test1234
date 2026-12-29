@@ -11,11 +11,12 @@ import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from 
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraColeccionesBanner, applyPalmeraVerPostales, applyPalmeraSinCarrusel, applyPalmeraQueBuscasPrimero, applyPalmeraColeccionesTextosB, applyPalmeraColeccionesMas, applyPalmeraBuscador, applyPalmeraNombresCortos, applyPalmeraMayoristasVitrina, applyPalmeraFranjas, applyPalmeraPieDePagina, applyPalmeraMayoristasEnlaces, applyPalmeraMontaje, applyPalmeraSurtidoUnico, applyPalmeraHeroSoloImagen, applyPalmeraPortadaSinFilas, applyPalmeraTodasImagen } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraColeccionesBanner, applyPalmeraVerPostales, applyPalmeraSinCarrusel, applyPalmeraQueBuscasPrimero, applyPalmeraColeccionesTextosB, applyPalmeraColeccionesMas, applyPalmeraBuscador, applyPalmeraNombresCortos, applyPalmeraMayoristasVitrina, applyPalmeraFranjas, applyPalmeraPieDePagina, applyPalmeraMayoristasEnlaces, applyPalmeraMontaje, applyPalmeraSurtidoUnico, applyPalmeraHeroSoloImagen, applyPalmeraPortadaSinFilas, applyPalmeraTodasImagen, applyPalmeraPopupFoto } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
 import { DESTINATION_SERIES, publishDestinationSeries } from "@/server/services/store-presets/lapalmeraviajera-destino-series";
+import { rehostImages } from "@/server/services/image-rehost-service";
 import { countBlobPhotos, recoverBlobPhotos } from "@/server/services/store-presets/lapalmeraviajera-recuperar";
 import { r2Config } from "@/lib/r2";
 import { NEW_COLLECTIONS } from "@/server/services/store-presets/lapalmeraviajera-colecciones";
@@ -1202,6 +1203,18 @@ export const DATA_STEPS: DataStep[] = [
       if (!brandId) return "skip";
       const nota = await applyPalmeraRetoqueSurtidos(brandId, "todos");
       return nota === null ? "later" : "done";
+    },
+  },
+  {
+    // La foto de la ventana de bienvenida salía rota (seguía en Vercel Blob, pausado): se enlaza a su origen y se copia a R2.
+    id: "lapalmeraviajera:093-foto-ventana-bienvenida",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraPopupFoto(brandId);
+      const result = await rehostImages(brandId, { limit: 8 });
+      return result.storageDown ? "later" : "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
