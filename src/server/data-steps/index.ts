@@ -11,7 +11,7 @@ import { ensureDestinationMenu, pruneDestinationMenu, tagAllDestinations } from 
 import type { DataStep } from "@/server/data-steps/runner";
 import { applyLaPalmeraViajeraPreset, defineLaPalmeraBundles, LA_PALMERA_VIAJERA_SLUG } from "@/server/services/store-presets/lapalmeraviajera";
 import { importLaPalmeraPhotos, publishLaPalmeraProducts } from "@/server/services/store-presets/lapalmeraviajera-photos";
-import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraColeccionesBanner, applyPalmeraVerPostales, applyPalmeraSinCarrusel, applyPalmeraQueBuscasPrimero, applyPalmeraColeccionesTextosB, applyPalmeraColeccionesMas, applyPalmeraBuscador, applyPalmeraNombresCortos, applyPalmeraMayoristasVitrina, applyPalmeraFranjas, applyPalmeraPieDePagina, applyPalmeraMayoristasEnlaces, applyPalmeraMontaje, applyPalmeraSurtidoUnico, applyPalmeraHeroSoloImagen, applyPalmeraPortadaSinFilas, applyPalmeraTodasImagen, applyPalmeraPopupFoto } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
+import { applyPalmeraAjustes, applyPalmeraOrden, applyPalmeraInventarioYTextos, applyPalmeraNombresDePack, applyPalmeraDescripciones, applyPalmeraSinCuadroQueIncluye, applyPalmeraPrecioTachadoKits, applyPalmeraTitulosConPostal, applyPalmeraFotoCompleta, applyPalmeraWhatsapp, applyPalmeraPortada, applyPalmeraCodigoPrimeraCompra, applyPalmeraAjustesPortada, applyPalmeraNombreEnEncabezado, applyPalmeraOcultarWhatsapp, applyPalmeraBanners, applyPalmeraValores, applyPalmeraFraseDeMarca, applyPalmeraSerieYSurtido, applyPalmeraSinTextoEnColecciones, applyPalmeraSlugsYPaginas, applyPalmeraImagenesVocabulario, applyPalmeraSurtidosPorNumero, applyPalmeraFotosApoyoVirgenes, applyPalmeraSinParedEnOtrosEstilos, applyPalmeraQuitarColeccion, applyPalmeraTodasSoloSueltas, applyPalmeraBarraMovil, applyPalmeraPortadasFaltantes, applyPalmeraValorOpciones, applyPalmeraTextosGoogle, applyPalmeraPortadaV2, applyPalmeraSeriesVariadas, applyPalmeraPortadaV3, applyPalmeraHeroTextos, applyPalmeraExploraTodas, applyPalmeraEncuentraTuPostal, applyPalmeraColeccionesBanner, applyPalmeraVerPostales, applyPalmeraSinCarrusel, applyPalmeraQueBuscasPrimero, applyPalmeraColeccionesTextosB, applyPalmeraColeccionesMas, applyPalmeraBuscador, applyPalmeraNombresCortos, applyPalmeraMayoristasVitrina, applyPalmeraFranjas, applyPalmeraPieDePagina, applyPalmeraMayoristasEnlaces, applyPalmeraMontaje, applyPalmeraSurtidoUnico, applyPalmeraHeroSoloImagen, applyPalmeraPortadaSinFilas, applyPalmeraTodasImagen, applyPalmeraPopupFoto, applyPalmeraZonaDestinosEspeciales } from "@/server/services/store-presets/lapalmeraviajera-ajustes";
 import { publishCollectionSpec, setPackPhotos, stylesOf } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import type { CollectionSpec } from "@/server/services/store-presets/lapalmeraviajera-catalog";
 import { applyPalmeraListings, applyPalmeraPackFotos, SMC_COLLECTION } from "@/server/services/store-presets/lapalmeraviajera-listings";
@@ -1215,6 +1215,18 @@ export const DATA_STEPS: DataStep[] = [
       await applyPalmeraPopupFoto(brandId);
       const result = await rehostImages(brandId, { limit: 8 });
       return result.storageDown ? "later" : "done";
+    },
+  },
+  {
+    // Zona de envío «Destinos especiales» ($30.000, sin envío gratis) para San Andrés, Amazonas, Guainía, Vaupés,
+    // Vichada y Putumayo. Monto provisional hasta cotizar en Envia.
+    id: "lapalmeraviajera:094-zona-destinos-especiales",
+    independent: true,
+    async run() {
+      const brandId = await palmeraBrandId();
+      if (!brandId) return "skip";
+      await applyPalmeraZonaDestinosEspeciales(brandId);
+      return "done";
     },
   },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se

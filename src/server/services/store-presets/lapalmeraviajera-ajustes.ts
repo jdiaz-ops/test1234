@@ -1,6 +1,7 @@
 import { isRetiredProduct } from "@/server/services/store-presets/lapalmeraviajera-retirar";
 import { COLECCION_NOMBRES_CORTOS } from "@/lib/palmera-colecciones";
 import { prisma } from "@/lib/prisma";
+import { createShippingZone } from "@/server/services/shipping-zone-service";
 import { serieYSurtido, slugSerieYSurtido } from "@/lib/palmera-vocabulario";
 import { saveRedirects } from "@/server/services/storefront-redirect-service";
 import { parseThemeConfig } from "@/lib/brand-theme";
@@ -1425,4 +1426,19 @@ export async function applyPalmeraPopupFoto(brandId: string): Promise<number> {
     fixed++;
   }
   return fixed;
+}
+
+/// 2026-12-29: zona de envío para destinos especiales (San Andrés, Amazonas, Guainía, Vaupés, Vichada y Putumayo):
+/// $30.000 fijos y sin envío gratis, para no perder plata en pedidos a esos lugares. El monto es provisional: se
+/// corrige en Tienda → Envíos cuando se cotice en Envia. Si ya existe una zona con ese nombre no se toca.
+export const PALMERA_ZONA_ESPECIAL = "Destinos especiales";
+export async function applyPalmeraZonaDestinosEspeciales(brandId: string): Promise<boolean> {
+  const exists = await prisma.shippingZone.findFirst({ where: { brandId, name: PALMERA_ZONA_ESPECIAL }, select: { id: true } });
+  if (exists) return false;
+  await createShippingZone(brandId, {
+    name: PALMERA_ZONA_ESPECIAL,
+    regions: ["San Andrés y Providencia", "Amazonas", "Guainía", "Vaupés", "Vichada", "Putumayo"],
+    rates: [{ name: "Envío a destinos especiales", price: 30000, condition: "NONE" }],
+  });
+  return true;
 }
