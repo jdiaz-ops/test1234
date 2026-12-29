@@ -15,13 +15,13 @@ export async function marketingFrameFor(brand: { id: string; storefrontSlug: str
   const sec = sections.map((x) => x.config as { name?: string; title?: string; text?: string; items?: Item[] } | null).find((x) => x?.name === "¿Qué postal buscas hoy?");
   const montageCfg = sections.map((x) => x.config as { name?: string; title?: string; pool?: Item[]; items?: Item[] } | null).find((x) => x?.name === "Montaje de postales");
   const pool = (montageCfg?.pool?.length ? montageCfg.pool : montageCfg?.items ?? []).map((i) => i.imageUrl ?? "").filter((u) => /^https:\/\//i.test(u));
-  const picked = shuffled(pool).slice(0, 8);
+  const picked = shuffled(pool).slice(0, 6);
   const cards = (sec?.items ?? []).flatMap((i) =>
     i.imageUrl && /^https:\/\//i.test(i.imageUrl) && i.title && i.link ? [{ imageUrl: i.imageUrl, title: i.title, text: i.text ?? "", url: abs(i.link), cta: i.buttonText || "Ver postales →" }] : [],
   );
   return {
     announcement: "Envíos a todo el país",
-    montage: picked.length >= 4 ? { title: montageCfg?.title || "Más de mil postales de Colombia", images: picked.length % 2 ? picked.slice(0, -1) : picked } : null,
+    montage: picked.length >= 4 ? { title: montageCfg?.title || "Más de mil postales de Colombia", images: picked } : null,
     siteUrl: storeUrl,
     footerTitle: sec?.title || "¿Qué postal buscas hoy?",
     footerText: sec?.text || "Para ti, para enmarcar o para regalar",

@@ -34,8 +34,8 @@ export function copyFor(flow: FlowKey, i: CopyInput): MarketingCopy {
         preheader: i.code ? `Tu código: ${i.code}` : "Gracias por unirte",
         title: p ? "Qué bueno que llegaste" : "Gracias por unirte",
         intro: p
-          ? `${hola} Viajo, miro, encuentro, y lo que me emociona te lo traigo en postales para decorar, guardar y regalar.${i.code ? ` Para tu primera compra, usa el código ${i.code}.` : ""}${envio}`
-          : `${hola} Gracias por unirte a ${i.brandName}.${i.code ? ` Para tu primera compra, usa el código ${i.code}.` : ""}${envio}`,
+          ? `${hola}\n\nViajo, miro, encuentro, y lo que me emociona te lo traigo en postales para decorar, guardar y regalar.${i.code ? ` Para tu primera compra, usa el código ${i.code}.` : ""}${envio}`
+          : `${hola}\n\nGracias por unirte a ${i.brandName}.${i.code ? ` Para tu primera compra, usa el código ${i.code}.` : ""}${envio}`,
         cta: "Ver la tienda",
       };
     case "carrito-abandonado":
@@ -180,16 +180,12 @@ ${f.montage && f.montage.images.length >= 4 ? montageRows(f.montage, c) : `<tr><
 }
 
 function montageRows(m: NonNullable<EmailFrame["montage"]>, c: EmailPalette): string {
-  const half = Math.ceil(m.images.length / 2);
-  const rowOf = (urls: string[], offset: boolean) =>
-    `<tr><td align="center" style="padding:${offset ? "0 0 0 8%" : "0 8% 0 0"}"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>${urls
-      .map((u) => `<td width="25%" style="padding:4px;width:25%"><img src="${escapeHtml(u)}" alt="" width="104" style="display:block;width:100%;max-width:104px;height:auto;margin:0 auto;border-radius:6px;border:0;box-shadow:0 3px 8px rgba(0,0,0,0.18)"></td>`)
-      .join("")}</tr></table></td></tr>`;
-  return `<tr><td align="center" style="background:#EFE5C8;padding:16px 6px 18px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-${rowOf(m.images.slice(0, half), false)}
-<tr><td align="center" style="padding:6px 0"><span style="display:inline-block;background:${c.card};border-radius:999px;padding:10px 22px;font-family:${c.heading};font-size:18px;font-weight:600;color:${c.ink}">${escapeHtml(m.title)}</span></td></tr>
-${rowOf(m.images.slice(half), true)}
-</table></td></tr>`;
+  const cell = (u: string) =>
+    `<td width="16%" style="padding:3px;width:16%"><img src="${escapeHtml(u)}" alt="" width="58" style="display:block;width:100%;max-width:58px;height:auto;margin:0 auto;border-radius:4px;border:0;box-shadow:0 2px 5px rgba(0,0,0,0.16)"></td>`;
+  return `<tr><td align="center" style="background:#EFE5C8;padding:16px 10px 16px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>${m.images.map(cell).join("")}</tr></table>
+<div style="margin-top:12px;font-family:${c.heading};font-size:24px;line-height:1.25;font-weight:700;color:${c.ink}">${escapeHtml(m.title)}</div>
+</td></tr>`;
 }
 
 function frameFooter(f: EmailFrame, c: EmailPalette): string {
