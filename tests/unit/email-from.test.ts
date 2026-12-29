@@ -64,11 +64,23 @@ describe("remitente de los correos", () => {
     ]);
   });
 
+  it("La Palmera manda desde su dominio solo si tiene su propia clave; sin ella sale por la plataforma", async () => {
+    env.sent.length = 0;
+    const order = { ...ORDER, brandName: "La Palmera Viajera" };
+    const shipped = { carrier: "Envia", trackingNumber: "1", trackingUrl: null };
+    await sendOrderShippedEmail(order, shipped, null);
+    process.env.RESEND_API_KEY_LAPALMERAVIAJERA = "re_palmera";
+    await sendOrderShippedEmail(order, shipped, null);
+    expect(env.sent.map((m) => m.from)).toEqual(['"La Palmera Viajera" <no-reply@marcolini.lat>', '"La Palmera Viajera" <hola@lapalmeraviajera.com>']);
+  });
+
   it("si Resend rechaza el remitente propio de La Palmera, el correo sale por el de la plataforma", async () => {
     env.sent.length = 0;
+    process.env.RESEND_API_KEY_LAPALMERAVIAJERA = "re_palmera";
     env.rejectBrandDomain = true;
     await sendOrderShippedEmail({ ...ORDER, brandName: "La Palmera Viajera" }, { carrier: "Envia", trackingNumber: "1", trackingUrl: null }, null);
     env.rejectBrandDomain = false;
+    delete process.env.RESEND_API_KEY_LAPALMERAVIAJERA;
     expect(env.sent.map((m) => m.from)).toEqual(['"La Palmera Viajera" <hola@lapalmeraviajera.com>', '"La Palmera Viajera" <no-reply@marcolini.lat>']);
   });
 });

@@ -38,14 +38,22 @@ export function fromWithName(name: string, from: string = FROM): string {
   return clean ? `"${clean}" <${address}>` : from;
 }
 
-/// Las marcas con dominio propio verificado en Resend mandan desde su dirección; las demás, desde la de la
-/// plataforma. La Palmera Viajera verificó lapalmeraviajera.com el 2026-12-29.
-const BRAND_SENDERS: Record<string, string> = {
-  "la palmera viajera": "La Palmera Viajera <hola@lapalmeraviajera.com>",
+/// Las marcas con dominio propio verificado en Resend mandan desde su dirección con SU clave de Resend (cada
+/// cuenta de Resend solo conoce sus dominios); las demás, desde la de la plataforma. La Palmera Viajera verificó
+/// lapalmeraviajera.com el 2026-12-29 en su propia cuenta: su clave va en RESEND_API_KEY_LAPALMERAVIAJERA (Vercel).
+/// Sin esa variable, o si Resend rechaza el remitente, el correo sale por la plataforma.
+const BRAND_SENDERS: Record<string, { from: string; keyEnv: string }> = {
+  "la palmera viajera": { from: "La Palmera Viajera <hola@lapalmeraviajera.com>", keyEnv: "RESEND_API_KEY_LAPALMERAVIAJERA" },
 };
 
-function senderFor(brandName: string): string {
-  return BRAND_SENDERS[brandName.trim().toLowerCase()] ?? FROM;
+const brandClients = new Map<string, Resend>();
+function brandSender(brandName: string): { from: string; client: Resend } | null {
+  const entry = BRAND_SENDERS[brandName.trim().toLowerCase()];
+  const key = entry ? process.env[entry.keyEnv] : undefined;
+  if (!entry || !key) return null;
+  let client = brandClients.get(key);
+  if (!client) brandClients.set(key, (client = new Resend(key)));
+  return { from: entry.from, client };
 }
 
 async function send(
@@ -70,15 +78,16 @@ async function send(
     // Resend NO lanza error cuando rechaza un correo (dominio sin
     // verificar, remitente de prueba, límite…): lo devuelve en `error`.
     // Antes no se leía y esos rechazos pasaban en silencio (2026-10-01).
-    const from = options.fromName ? fromWithName(options.fromName, senderFor(options.fromName)) : FROM;
     const headers = options.headers ? { headers: options.headers } : {};
-    let { data, error } = await resend.emails.send({ from, to, subject, html, ...headers });
-    // Si Resend rechaza el remitente propio de la marca (dominio sin verificar o clave limitada a otro dominio),
-    // el correo sale por el remitente de la plataforma en vez de perderse.
-    if (error && from !== FROM) {
-      console.error(`[email] Resend rechazó el remitente "${from}" (${error.name} — ${error.message}); se reintenta con el de la plataforma.`);
-      ({ data, error } = await resend.emails.send({ from: options.fromName ? fromWithName(options.fromName, FROM) : FROM, to, subject, html, ...headers }));
+    const platformFrom = options.fromName ? fromWithName(options.fromName, FROM) : FROM;
+    const own = options.fromName ? brandSender(options.fromName) : null;
+    let data: { id: string } | null = null;
+    let error: { name: string; message: string } | null = null;
+    if (own) {
+      ({ data, error } = await own.client.emails.send({ from: fromWithName(options.fromName!, own.from), to, subject, html, ...headers }));
+      if (error) console.error(`[email] Resend rechazó el remitente propio "${own.from}" (${error.name} — ${error.message}); se reintenta con el de la plataforma.`);
     }
+    if (!own || error) ({ data, error } = await resend.emails.send({ from: platformFrom, to, subject, html, ...headers }));
     if (error) {
       console.error(`[email] Resend rechazó el correo a ${to} ("${subject}"): ${error.name} — ${error.message}`);
       return { ok: false, error: `${error.message} (${error.name})` };
