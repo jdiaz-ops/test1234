@@ -106,6 +106,32 @@ export const PALMERA_PALETTE: EmailPalette = {
   fontsHref: "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap",
 };
 
+export type CopyOverride = Partial<Record<keyof MarketingCopy, string | null>>;
+export const COPY_FIELDS = ["subject", "preheader", "title", "intro", "cta"] as const;
+/// Palabras que se cambian al enviar: {nombre}, {codigo}, {tema} y {envio} (desde cuánto es gratis).
+export const COPY_TOKENS = ["{nombre}", "{codigo}", "{tema}", "{envio}"] as const;
+
+/// Pone encima del texto de fábrica lo que la tienda escribió (los campos vacíos se quedan como están) y
+/// cambia las palabras entre llaves por los datos de la persona.
+export function applyOverride(copy: MarketingCopy, o: CopyOverride | null | undefined, i: { firstName?: string | null; code?: string | null; topic?: string | null; freeShippingFrom?: number | null }): MarketingCopy {
+  if (!o) return copy;
+  const fill = (text: string) =>
+    text
+      .replace(/\{nombre\}/g, i.firstName ?? "")
+      .replace(/\{codigo\}/g, i.code ?? "")
+      .replace(/\{tema\}/g, i.topic ?? "")
+      .replace(/\{envio\}/g, i.freeShippingFrom ? cop(i.freeShippingFrom) : "")
+      .replace(/[ \t]+([,.;:!?])/g, "$1")
+      .replace(/[ \t]{2,}/g, " ")
+      .trim();
+  const out = { ...copy };
+  for (const k of COPY_FIELDS) {
+    const v = o[k]?.trim();
+    if (v) out[k] = fill(v);
+  }
+  return out;
+}
+
 function productCard(p: EmailProduct, c: EmailPalette): string {
   const img = p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" width="240" style="display:block;width:100%;max-width:240px;height:auto;border-radius:10px;border:0">` : "";
   const was = p.compareAtPrice && p.compareAtPrice > p.price ? ` <span style="color:${c.soft};text-decoration:line-through">${cop(p.compareAtPrice)}</span>` : "";

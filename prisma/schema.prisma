@@ -693,6 +693,7 @@ model BrandProfile {
   storeInterests         StoreInterest[]
   marketingSends         MarketingSend[]
   marketingBroadcasts    MarketingBroadcast[]
+  marketingTemplates     MarketingTemplate[]
   marketingSetting       StoreMarketingSetting?
 
   /// Pasos de "lo que falta para vender" que la marca marcó a mano (ver
@@ -3525,6 +3526,25 @@ model StoreMarketingSetting {
   wholesale     Boolean @default(true)
 
   updatedAt DateTime @updatedAt
+}
+
+/// Texto propio de un correo automático (2026-12-29): lo que la tienda escribe en lugar del texto de
+/// fábrica de ese flujo. Campo vacío = se usa el de fábrica. Los tiempos de envío no se editan aquí.
+model MarketingTemplate {
+  id      String       @id @default(cuid())
+  brandId String
+  brand   BrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  flowKey   String
+  subject   String?
+  preheader String?
+  title     String?
+  intro     String?
+  cta       String?
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([brandId, flowKey])
 }
 
 /// A qué destinos (lugares) pertenece una postal, además de su colección: una

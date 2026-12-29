@@ -40,6 +40,14 @@ export default async function MarketingPage() {
         <span className="text-sm text-brand-ink-soft">Abrir →</span>
       </Link>
 
+      <Link href="/marca/tienda/marketing/correos" className="mb-4 flex items-center justify-between rounded-md border border-brand-line bg-white p-4 hover:bg-brand-bg">
+        <span>
+          <span className="block text-sm font-semibold text-brand-ink">Correos automáticos: ver y editar el texto</span>
+          <span className="block text-xs text-brand-ink-soft">Mira cómo queda cada correo, cámbiale el texto y mándate una prueba.</span>
+        </span>
+        <span className="text-sm text-brand-ink-soft">Abrir →</span>
+      </Link>
+
       <MarketingSettingsForm initial={initial} flags={flags} />
 
       {stats.lastError && (

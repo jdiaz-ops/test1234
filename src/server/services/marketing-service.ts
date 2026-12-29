@@ -3,7 +3,7 @@ import { REVIEWS_ENABLED } from "@/lib/features";
 import { sendMarketingEmail } from "@/lib/email";
 import { publicStoreUrl } from "@/lib/store-url";
 import { unsubscribeToken } from "@/lib/marketing-identity";
-import { copyFor, marketingHtml, PALMERA_PALETTE, FLOW_LABEL, type EmailProduct, type FlowKey } from "@/lib/marketing-email";
+import { applyOverride, copyFor, marketingHtml, PALMERA_PALETTE, FLOW_LABEL, type EmailProduct, type FlowKey } from "@/lib/marketing-email";
 import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
 
 /// Marketing automático de la tienda (2026-12-20): qué mira cada persona que
@@ -85,8 +85,8 @@ export async function recordInterest(brandId: string, email: string, path: strin
 
 type BrandInfo = { id: string; companyName: string; logoUrl: string | null; storefrontSlug: string | null; customDomain: string | null; customDomainActiveAt: Date | null };
 
-const productSelect = { name: true, slug: true, imageUrl: true, price: true, compareAtPrice: true } as const;
-function toEmailProduct(p: { name: string; slug: string | null; imageUrl: string | null; price: unknown; compareAtPrice: unknown }, storeUrl: string): EmailProduct {
+export const productSelect = { name: true, slug: true, imageUrl: true, price: true, compareAtPrice: true } as const;
+export function toEmailProduct(p: { name: string; slug: string | null; imageUrl: string | null; price: unknown; compareAtPrice: unknown }, storeUrl: string): EmailProduct {
   return { name: p.name, url: `${storeUrl}/${p.slug ?? ""}`, imageUrl: p.imageUrl, price: Number(p.price), compareAtPrice: p.compareAtPrice == null ? null : Number(p.compareAtPrice) };
 }
 
@@ -131,7 +131,9 @@ export async function deliver(
   if (!built) return "skipped";
 
   const palmera = brand.storefrontSlug === "lapalmeraviajera";
-  const copy = copyFor(flow, { brandName: brand.companyName, palmera, firstName, code: built.code ?? options.code ?? null, freeShippingFrom, topic: built.topic ?? null });
+  const code = built.code ?? options.code ?? null;
+  const override = await prisma.marketingTemplate.findUnique({ where: { brandId_flowKey: { brandId: brand.id, flowKey: flow } } });
+  const copy = applyOverride(copyFor(flow, { brandName: brand.companyName, palmera, firstName, code, freeShippingFrom, topic: built.topic ?? null }), override, { firstName, code, topic: built.topic ?? null, freeShippingFrom });
   const unsubscribeUrl = `${storeUrl}/api/tienda/${brand.storefrontSlug}/baja?e=${encodeURIComponent(email)}&t=${unsubscribeToken(brand.id, email)}`;
   const html = marketingHtml({ brandName: brand.companyName, logoUrl: brand.logoUrl, copy, products: built.products, ctaUrl: built.ctaUrl, unsubscribeUrl, palette: palmera ? PALMERA_PALETTE : undefined });
   const result = await sendMarketingEmail(email, copy.subject, html, brand.companyName, unsubscribeUrl);
