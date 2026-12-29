@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { ThemeConfig } from "@/lib/brand-theme";
 
 /// Pop-up promocional. Con `emailCapture` es la ventana de bienvenida
@@ -9,6 +10,21 @@ import type { ThemeConfig } from "@/lib/brand-theme";
 /// muestra el código de descuento. Sale en celular y en computador, una vez
 /// por sesión (y no vuelve si ya dejó su correo). Sin `emailCapture` es el
 /// pop-up de siempre: solo computadoras, imagen y enlace.
+///
+/// Reglas (2026-12-29): no sale apenas carga la página, sino a los 10 segundos o cuando la persona baja
+/// un poco; si la cierra no vuelve en 7 días; si ya salió no vuelve en 24 horas; nunca sale en el pago, en
+/// la página del pedido ni en la zona de mayoristas.
+const SHOW_AFTER_MS = 10_000;
+const SCROLL_FRACTION = 0.4;
+const REOPEN_AFTER_CLOSE_MS = 7 * 24 * 3600 * 1000;
+const REOPEN_AFTER_SHOWN_MS = 24 * 3600 * 1000;
+const BLOCKED_PATH = /(^|\/)(checkout|pedido|mayoristas)(\/|$)/;
+
+function recent(key: string, withinMs: number): boolean {
+  const at = Number(localStorage.getItem(key));
+  return Number.isFinite(at) && at > 0 && Date.now() - at < withinMs;
+}
+
 export function PromoPopup({
   config,
   brandSlug,
@@ -23,6 +39,22 @@ export function PromoPopup({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
+  const pathname = usePathname();
+  const blocked = BLOCKED_PATH.test(pathname ?? "");
+  const [eligible, setEligible] = useState(false);
+  const closedKey = `marcolini_popup_closed_${brandSlug}`;
+  const shownKey = `marcolini_popup_shown_${brandSlug}`;
+
+  function dismiss() {
+    setOpen(false);
+    try {
+      localStorage.setItem(closedKey, String(Date.now()));
+    } catch {
+      // sin almacenamiento: puede volver a salir en otra visita
+    }
+  }
+
+  // ¿Le toca verlo? Se decide una vez, al montar, según lo que recuerde el navegador.
   useEffect(() => {
     if (!config.enabled || !config.imageUrl) return;
     const key = `marcolini_popup_seen_${brandSlug}`;
@@ -30,9 +62,9 @@ export function PromoPopup({
     try {
       if (sessionStorage.getItem(key)) return;
       if (config.emailCapture && localStorage.getItem(doneKey)) return;
+      if (recent(closedKey, REOPEN_AFTER_CLOSE_MS) || recent(shownKey, REOPEN_AFTER_SHOWN_MS)) return;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- decide si mostrar el pop-up según el almacenamiento del navegador, solo se puede leer tras montar
-      setOpen(true);
-      sessionStorage.setItem(key, "1");
+      setEligible(true);
     } catch {
       // Almacenamiento no disponible (modo privado) — simplemente no se
       // muestra el pop-up, no rompe nada.
@@ -40,11 +72,44 @@ export function PromoPopup({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar, a propósito
   }, []);
 
+  // Se abre a los 10 segundos o cuando baja un poco, lo primero que pase, y no en páginas de compra.
+  useEffect(() => {
+    if (!eligible || open || blocked) return;
+    const show = () => {
+      setOpen(true);
+      setEligible(false);
+      try {
+        sessionStorage.setItem(`marcolini_popup_seen_${brandSlug}`, "1");
+        localStorage.setItem(shownKey, String(Date.now()));
+      } catch {
+        // sin almacenamiento
+      }
+    };
+    const timer = window.setTimeout(show, SHOW_AFTER_MS);
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max > 0 && window.scrollY / max >= SCROLL_FRACTION) show();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- depende solo de cuándo le toca y de la página
+  }, [eligible, open, blocked]);
+
+  // Si estaba abierto y la persona entra al pago o a mayoristas, se esconde sin contarlo como «cerrado».
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reacciona al cambio de página
+    if (blocked && open) setOpen(false);
+  }, [blocked, open]);
+
   useEffect(() => {
     if (!open || !config.emailCapture) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && dismiss();
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dismiss solo usa estado estable
   }, [open, config.emailCapture]);
 
   if (!open || !config.imageUrl) return null;
@@ -84,7 +149,7 @@ export function PromoPopup({
         <div className="relative my-auto w-full max-w-md overflow-hidden rounded-2xl bg-brand-ink text-brand-bg shadow-xl">
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={dismiss}
             aria-label="Cerrar"
             className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-bg/95 text-xl text-brand-ink hover:bg-brand-bg"
           >
@@ -113,7 +178,7 @@ export function PromoPopup({
                 ) : (
                   <p className="mt-3 text-sm opacity-90">Pronto te escribimos con novedades.</p>
                 )}
-                <button type="button" onClick={() => setOpen(false)} className="mt-5 rounded-full bg-brand-bg px-6 py-2.5 text-sm font-bold text-brand-ink">
+                <button type="button" onClick={dismiss} className="mt-5 rounded-full bg-brand-bg px-6 py-2.5 text-sm font-bold text-brand-ink">
                   Seguir comprando
                 </button>
               </>
@@ -161,7 +226,7 @@ export function PromoPopup({
       <div className="relative max-w-md w-full bg-brand-surface rounded-2xl overflow-hidden shadow-xl">
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={dismiss}
           aria-label="Cerrar"
           className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/40 text-white flex items-center justify-center hover:bg-black/60"
         >
