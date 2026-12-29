@@ -1240,6 +1240,18 @@ export const DATA_STEPS: DataStep[] = [
       return "done";
     },
   },
+  {
+    // Sets del catálogo de Meta iguales al menú (pedido del 2026-12-29): quita «Pueblos y puertas» como tema y suma Boyacá, Pueblos de Colombia y Puertas y ventanas de Colombia. Espera las variables de Meta.
+    id: "lapalmeraviajera:096-sets-de-meta-como-el-menu",
+    independent: true,
+    async run() {
+      const catalogId = process.env.META_CATALOG_ID;
+      const token = process.env.META_CATALOG_TOKEN;
+      if (!catalogId || !token) return "skip";
+      const { empty } = await syncMetaSets({ catalogId, token });
+      return empty > 0 ? "later" : "done";
+    },
+  },
   // Cada colección nueva (lapalmeraviajera-colecciones.ts): se publica, se
   // suben sus fotos desde Drive y sale a la venta.
   ...NEW_COLLECTIONS.filter((spec) => !RETIRED_COLLECTION_PREFIXES.includes(spec.prefix)).flatMap((spec): DataStep[] => [

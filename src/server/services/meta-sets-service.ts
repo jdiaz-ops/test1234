@@ -14,13 +14,21 @@ const eq = (label: number, value: string): Filter => ({ [`custom_label_${label}`
 /// cada set lleva una sola condición.
 const publico = (name: string, filter: Filter): SetPlan => ({ name, filter });
 
-export const TEMAS_PARA_SETS = ["Religiosas", "Aves y animales", "Naturaleza", "Pueblos y puertas"];
+/// Los mismos que el menú de la tienda: Temas (Religiosas, Aves y animales, Naturaleza) y Destinos
+/// (los curados de menu-destinos.ts). «Pueblos y puertas» ya no es un tema: son dos colecciones dentro de «Destinos».
+export const TEMAS_PARA_SETS = ["Religiosas", "Aves y animales", "Naturaleza"];
 export const DESTINOS_PARA_SETS = ["Santa Marta", "Cartagena", "Bogotá", "Medellín", "Eje Cafetero"];
+const any = (filters: Filter[]): Filter => ({ or: filters });
 
 export function metaSetPlans(): SetPlan[] {
   return [
     ...TEMAS_PARA_SETS.map((tema) => publico(`Tema · ${tema}`, eq(0, tema))),
     ...DESTINOS_PARA_SETS.map((destino) => publico(`Destino · ${destino}`, eq(1, destino))),
+    // Boyacá: la etiqueta de destino guarda la ciudad principal de cada postal (Tunja), no el departamento.
+    publico("Destino · Boyacá", any([eq(1, "Boyacá"), eq(1, "Tunja")])),
+    // Colecciones que cuelgan de «Destinos» en el menú (el nombre de la etiqueta es el de la colección original).
+    publico("Colección · Pueblos de Colombia", any(["Pueblos de Colombia", "Pueblos I: Boyacá y Santander", "Pueblos II: Antioquia y Eje Cafetero"].map((n) => eq(4, n)))),
+    publico("Colección · Puertas y ventanas de Colombia", any(["Puertas y ventanas de Colombia", "Puertas y ventanas I: Caribe", "Puertas y ventanas II: Andes"].map((n) => eq(4, n)))),
     publico("Postales sueltas", eq(3, "Postal")),
     publico("Series de 6 postales", eq(3, "Serie de 6")),
     // Solo para el remarketing de mayoristas.
