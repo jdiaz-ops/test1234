@@ -107,6 +107,8 @@ export type MarketingEmail = {
   ctaUrl: string;
   unsubscribeUrl: string;
   accent?: string;
+  /// Foto grande opcional arriba del título (difusiones).
+  imageUrl?: string | null;
 };
 
 export function marketingHtml(e: MarketingEmail): string {
@@ -118,8 +120,9 @@ export function marketingHtml(e: MarketingEmail): string {
 <span style="display:none;max-height:0;overflow:hidden">${escapeHtml(e.copy.preheader)}</span>
 <div style="text-align:center;padding:24px 0;border-bottom:1px solid #eee">${header}</div>
 <div style="padding:24px 8px;font-size:15px;line-height:1.55">
+${e.imageUrl ? `<p style="margin:0 0 16px"><img src="${escapeHtml(e.imageUrl)}" alt="" width="544" style="width:100%;max-width:544px;height:auto;border-radius:8px;display:block"></p>` : ""}
 <h1 style="font-size:22px;margin:0 0 12px;color:${accent}">${escapeHtml(e.copy.title)}</h1>
-<p style="margin:0 0 16px">${escapeHtml(e.copy.intro)}</p>
+${e.copy.intro.split(/\n{2,}/).map((para) => `<p style="margin:0 0 16px">${escapeHtml(para.trim()).replace(/\n/g, "<br>")}</p>`).join("\n")}
 ${rows.length ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rows.join("")}</table>` : ""}
 <p style="text-align:center;margin:28px 0"><a href="${escapeHtml(e.ctaUrl)}" style="background:${accent};color:#fff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:bold;display:inline-block">${escapeHtml(e.copy.cta)}</a></p>
 </div>

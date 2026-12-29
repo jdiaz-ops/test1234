@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireBrandProfile } from "@/lib/current-brand";
 import { getMarketingSetting, marketingStats, SETTING_KEYS, FLOW_SETTING } from "@/server/services/marketing-service";
@@ -30,6 +31,14 @@ export default async function MarketingPage() {
         Correos que salen solos según lo que cada persona mira y compra. Solo le llegan a quien aceptó recibir novedades, máximo uno cada 5 días, y cada correo trae su enlace para darse de baja.
         Hoy hay {stats.subscribers} suscritos.
       </p>
+
+      <Link href="/marca/tienda/marketing/difusiones" className="mb-4 flex items-center justify-between rounded-md border border-brand-line bg-white p-4 hover:bg-brand-bg">
+        <span>
+          <span className="block text-sm font-semibold text-brand-ink">Correos masivos</span>
+          <span className="block text-xs text-brand-ink-soft">Escribe un correo y mándalo a todos tus suscritos (una serie nueva, una promoción…).</span>
+        </span>
+        <span className="text-sm text-brand-ink-soft">Abrir →</span>
+      </Link>
 
       <MarketingSettingsForm initial={initial} flags={flags} />
 

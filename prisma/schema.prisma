@@ -692,6 +692,7 @@ model BrandProfile {
   paymentGatewayRequests PaymentGatewayRequest[]
   storeInterests         StoreInterest[]
   marketingSends         MarketingSend[]
+  marketingBroadcasts    MarketingBroadcast[]
   marketingSetting       StoreMarketingSetting?
 
   /// Pasos de "lo que falta para vender" que la marca marcó a mano (ver
@@ -3595,4 +3596,33 @@ model StoreSearchRequest {
 
   @@index([brandId, createdAt])
   @@index([brandId, term])
+}
+
+/// Correo masivo de la tienda (2026-12-29): una difusión que la marca escribe y manda a todos sus
+/// suscritos (StoreCustomer.emailSubscribed). Cada envío queda en MarketingSend con flowKey «difusion»
+/// y dedupeKey «difusion:{id}», así nadie recibe la misma dos veces y se puede retomar un envío largo.
+model MarketingBroadcast {
+  id      String       @id @default(cuid())
+  brandId String
+  brand   BrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  subject   String
+  preheader String?
+  title     String
+  body      String
+  imageUrl  String?
+  ctaLabel  String
+  ctaUrl    String
+
+  /// DRAFT, SENDING o SENT.
+  status          String   @default("DRAFT")
+  totalRecipients Int      @default(0)
+  startedAt       DateTime?
+  finishedAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([brandId, createdAt])
+  @@index([status])
 }

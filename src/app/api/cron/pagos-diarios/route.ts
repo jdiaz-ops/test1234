@@ -1,3 +1,4 @@
+import { continueAllBroadcasts } from "@/server/services/store-broadcast-service";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { CAMPAIGNS_ENABLED } from "@/lib/features";
@@ -120,12 +121,19 @@ async function runDailyJob() {
     return {};
   });
 
+  // Correos masivos que quedaron a medias (un envío largo se parte en tramos).
+  const broadcasts = await continueAllBroadcasts().catch((err) => {
+    console.error("[cron] Falló la continuación de correos masivos:", err);
+    return {};
+  });
+
   const chargeResults = today === config.chargeDayOfMonth ? await runBrandCharges() : [];
   const payoutResults = today === config.payoutDayOfMonth ? await runCreatorPayouts() : [];
 
   return {
     ok: true,
     marketing,
+    broadcasts,
     commissionsApproved: approvedCommissions.approvedCount,
     leaderboardsClosed: closedLeaderboards.closedCount,
     rewardsApproved: approvedRewards.approvedCount,
