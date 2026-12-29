@@ -38,6 +38,16 @@ export function fromWithName(name: string, from: string = FROM): string {
   return clean ? `"${clean}" <${address}>` : from;
 }
 
+/// Las marcas con dominio propio verificado en Resend mandan desde su dirección; las demás, desde la de la
+/// plataforma. La Palmera Viajera verificó lapalmeraviajera.com el 2026-12-29.
+const BRAND_SENDERS: Record<string, string> = {
+  "la palmera viajera": "La Palmera Viajera <hola@lapalmeraviajera.com>",
+};
+
+function senderFor(brandName: string): string {
+  return BRAND_SENDERS[brandName.trim().toLowerCase()] ?? FROM;
+}
+
 async function send(
   to: string,
   subject: string,
@@ -60,7 +70,7 @@ async function send(
     // Resend NO lanza error cuando rechaza un correo (dominio sin
     // verificar, remitente de prueba, límite…): lo devuelve en `error`.
     // Antes no se leía y esos rechazos pasaban en silencio (2026-10-01).
-    const from = options.fromName ? fromWithName(options.fromName) : FROM;
+    const from = options.fromName ? fromWithName(options.fromName, senderFor(options.fromName)) : FROM;
     const { data, error } = await resend.emails.send({ from, to, subject, html, ...(options.headers ? { headers: options.headers } : {}) });
     if (error) {
       console.error(`[email] Resend rechazó el correo a ${to} ("${subject}"): ${error.name} — ${error.message}`);
