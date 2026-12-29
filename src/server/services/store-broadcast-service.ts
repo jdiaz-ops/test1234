@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { sendMarketingEmail, isPlaceholderEmail } from "@/lib/email";
 import { publicStoreUrl } from "@/lib/store-url";
 import { unsubscribeToken } from "@/lib/marketing-identity";
-import { marketingHtml } from "@/lib/marketing-email";
+import { marketingHtml, PALMERA_PALETTE } from "@/lib/marketing-email";
 
 /// Correo masivo de la tienda (2026-12-29): la marca escribe una difusión y la manda a todos sus suscritos.
 /// Cada envío queda en MarketingSend (flowKey «difusion», dedupeKey «difusion:{id}»): nadie recibe la misma
@@ -92,6 +92,7 @@ function renderFor(brand: BrandInfo, b: { subject: string; preheader: string | n
     ctaUrl: b.ctaUrl,
     unsubscribeUrl,
     imageUrl: b.imageUrl,
+    palette: brand.storefrontSlug === "lapalmeraviajera" ? PALMERA_PALETTE : undefined,
   });
   return { html, unsubscribeUrl };
 }

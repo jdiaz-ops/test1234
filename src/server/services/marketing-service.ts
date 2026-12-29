@@ -3,7 +3,7 @@ import { REVIEWS_ENABLED } from "@/lib/features";
 import { sendMarketingEmail } from "@/lib/email";
 import { publicStoreUrl } from "@/lib/store-url";
 import { unsubscribeToken } from "@/lib/marketing-identity";
-import { copyFor, marketingHtml, FLOW_LABEL, type EmailProduct, type FlowKey } from "@/lib/marketing-email";
+import { copyFor, marketingHtml, PALMERA_PALETTE, FLOW_LABEL, type EmailProduct, type FlowKey } from "@/lib/marketing-email";
 import { getFreeShippingThreshold } from "@/server/services/shipping-zone-service";
 
 /// Marketing automático de la tienda (2026-12-20): qué mira cada persona que
@@ -133,7 +133,7 @@ export async function deliver(
   const palmera = brand.storefrontSlug === "lapalmeraviajera";
   const copy = copyFor(flow, { brandName: brand.companyName, palmera, firstName, code: built.code ?? options.code ?? null, freeShippingFrom, topic: built.topic ?? null });
   const unsubscribeUrl = `${storeUrl}/api/tienda/${brand.storefrontSlug}/baja?e=${encodeURIComponent(email)}&t=${unsubscribeToken(brand.id, email)}`;
-  const html = marketingHtml({ brandName: brand.companyName, logoUrl: brand.logoUrl, copy, products: built.products, ctaUrl: built.ctaUrl, unsubscribeUrl });
+  const html = marketingHtml({ brandName: brand.companyName, logoUrl: brand.logoUrl, copy, products: built.products, ctaUrl: built.ctaUrl, unsubscribeUrl, palette: palmera ? PALMERA_PALETTE : undefined });
   const result = await sendMarketingEmail(email, copy.subject, html, brand.companyName, unsubscribeUrl);
   const status = result.ok ? "SENT" : "FAILED";
   const error = result.ok ? null : result.error.slice(0, 300);

@@ -93,10 +93,23 @@ export function copyFor(flow: FlowKey, i: CopyInput): MarketingCopy {
   }
 }
 
-function productCard(p: EmailProduct): string {
-  const img = p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" width="120" style="display:block;width:120px;height:auto;border-radius:4px">` : "";
-  const was = p.compareAtPrice && p.compareAtPrice > p.price ? ` <span style="color:#888;text-decoration:line-through">${cop(p.compareAtPrice)}</span>` : "";
-  return `<td style="padding:8px;vertical-align:top;width:50%"><a href="${escapeHtml(p.url)}" style="text-decoration:none;color:inherit">${img}<div style="margin-top:6px;font-size:13px;font-weight:bold">${escapeHtml(p.name)}</div><div style="font-size:13px">${cop(p.price)}${was}</div></a></td>`;
+/// Colores y letras del correo. La Palmera Viajera usa los de su tienda (crema, verde palmera, rosa);
+/// las demás marcas, uno sobrio con su color de acento.
+export type EmailPalette = { page: string; card: string; bar: string; barText: string; ink: string; soft: string; line: string; accent: string; button: string; buttonText: string; heading: string; body: string; fontsHref: string };
+const NEUTRAL: EmailPalette = {
+  page: "#f2f2ef", card: "#ffffff", bar: "#ffffff", barText: "#222222", ink: "#222222", soft: "#888888", line: "#eeeeee", accent: "#4D5A1F", button: "#4D5A1F", buttonText: "#ffffff",
+  heading: "Georgia, 'Times New Roman', serif", body: "Arial, Helvetica, sans-serif", fontsHref: "",
+};
+export const PALMERA_PALETTE: EmailPalette = {
+  page: "#EADFC6", card: "#F6EEDC", bar: "#545C24", barText: "#F6EEDC", ink: "#545C24", soft: "#8a7f63", line: "#E3D6B8", accent: "#B8647C", button: "#B8647C", buttonText: "#ffffff",
+  heading: "'Playfair Display', Georgia, 'Times New Roman', serif", body: "'Nunito Sans', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+  fontsHref: "https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap",
+};
+
+function productCard(p: EmailProduct, c: EmailPalette): string {
+  const img = p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" width="240" style="display:block;width:100%;max-width:240px;height:auto;border-radius:10px;border:0">` : "";
+  const was = p.compareAtPrice && p.compareAtPrice > p.price ? ` <span style="color:${c.soft};text-decoration:line-through">${cop(p.compareAtPrice)}</span>` : "";
+  return `<td class="col" width="50%" style="padding:8px;vertical-align:top;width:50%;font-family:${c.body}"><a href="${escapeHtml(p.url)}" style="text-decoration:none;color:inherit">${img}<div style="margin-top:8px;font-size:14px;font-weight:700;color:${c.ink}">${escapeHtml(p.name)}</div><div style="font-size:14px;color:${c.ink}">${cop(p.price)}${was}</div></a></td>`;
 }
 
 export type MarketingEmail = {
@@ -107,25 +120,47 @@ export type MarketingEmail = {
   ctaUrl: string;
   unsubscribeUrl: string;
   accent?: string;
+  /// Colores de la marca (por defecto, uno sobrio).
+  palette?: EmailPalette;
   /// Foto grande opcional arriba del título (difusiones).
   imageUrl?: string | null;
 };
 
+/// El correo, armado como los de Nail Fest y MEU Pulso: tablas y estilos en línea (para que lo lea cualquier
+/// aplicación de correo), una franja de color con la marca arriba, la tarjeta con foto, título y texto, el
+/// botón, los productos y el pie con el enlace de baja. Solo modo claro.
 export function marketingHtml(e: MarketingEmail): string {
-  const accent = e.accent ?? "#4D5A1F";
+  const base = e.palette ?? NEUTRAL;
+  const c: EmailPalette = e.accent && !e.palette ? { ...base, accent: e.accent, button: e.accent } : base;
   const rows: string[] = [];
-  for (let i = 0; i < e.products.length; i += 2) rows.push(`<tr>${e.products.slice(i, i + 2).map(productCard).join("")}</tr>`);
-  const header = e.logoUrl ? `<img src="${escapeHtml(e.logoUrl)}" alt="${escapeHtml(e.brandName)}" style="max-height:56px;max-width:200px">` : `<strong style="font-size:18px">${escapeHtml(e.brandName)}</strong>`;
-  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#222;max-width:560px;margin:0 auto">
-<span style="display:none;max-height:0;overflow:hidden">${escapeHtml(e.copy.preheader)}</span>
-<div style="text-align:center;padding:24px 0;border-bottom:1px solid #eee">${header}</div>
-<div style="padding:24px 8px;font-size:15px;line-height:1.55">
-${e.imageUrl ? `<p style="margin:0 0 16px"><img src="${escapeHtml(e.imageUrl)}" alt="" width="544" style="width:100%;max-width:544px;height:auto;border-radius:8px;display:block"></p>` : ""}
-<h1 style="font-size:22px;margin:0 0 12px;color:${accent}">${escapeHtml(e.copy.title)}</h1>
-${e.copy.intro.split(/\n{2,}/).map((para) => `<p style="margin:0 0 16px">${escapeHtml(para.trim()).replace(/\n/g, "<br>")}</p>`).join("\n")}
-${rows.length ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rows.join("")}</table>` : ""}
-<p style="text-align:center;margin:28px 0"><a href="${escapeHtml(e.ctaUrl)}" style="background:${accent};color:#fff;text-decoration:none;padding:12px 26px;border-radius:999px;font-weight:bold;display:inline-block">${escapeHtml(e.copy.cta)}</a></p>
-</div>
-<div style="border-top:1px solid #eee;padding:16px 8px;font-size:11px;color:#888;text-align:center">Recibes este correo porque dejaste tu correo en ${escapeHtml(e.brandName)}. <a href="${escapeHtml(e.unsubscribeUrl)}" style="color:#888">Darme de baja</a></div>
-</div>`;
+  for (let i = 0; i < e.products.length; i += 2) rows.push(`<tr>${e.products.slice(i, i + 2).map((p) => productCard(p, c)).join("")}</tr>`);
+  const mark = e.logoUrl
+    ? `<img src="${escapeHtml(e.logoUrl)}" alt="${escapeHtml(e.brandName)}" style="display:block;margin:0 auto;max-height:56px;max-width:220px;border:0">`
+    : `<div style="font-family:${c.heading};font-size:24px;font-weight:700;color:${c.barText};letter-spacing:0.02em">${escapeHtml(e.brandName)}</div>`;
+  const paragraphs = e.copy.intro.split(/\n{2,}/).map((para) => `<p style="margin:0 0 16px">${escapeHtml(para.trim()).replace(/\n/g, "<br>")}</p>`).join("\n");
+  const fill = "&#847;&zwnj;&nbsp;".repeat(40);
+  return `<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<title>${escapeHtml(e.copy.subject)}</title>
+${c.fontsHref ? `<link href="${c.fontsHref}" rel="stylesheet">` : ""}
+<style>body{margin:0;padding:0;background:${c.page};-webkit-text-size-adjust:100%}a{color:inherit}@media (max-width:620px){.px{padding-left:20px!important;padding-right:20px!important}.col{display:block!important;width:100%!important}}</style>
+</head>
+<body style="margin:0;padding:0;background:${c.page}">
+<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${c.page}">${escapeHtml(e.copy.preheader)}${fill}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${c.page};border-collapse:separate"><tr><td align="center" style="padding:20px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:${c.card};border-radius:20px;overflow:hidden;border-collapse:separate">
+<tr><td align="center" style="background:${c.bar};padding:22px 24px">${mark}</td></tr>
+${e.imageUrl ? `<tr><td style="padding:0"><img src="${escapeHtml(e.imageUrl)}" alt="" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>` : ""}
+<tr><td class="px" style="padding:30px 36px 8px;font-family:${c.body};font-size:16px;line-height:1.6;color:${c.ink}">
+<h1 style="margin:0 0 14px;font-family:${c.heading};font-size:28px;line-height:1.2;font-weight:700;color:${c.ink}">${escapeHtml(e.copy.title)}</h1>
+${paragraphs}
+</td></tr>
+${rows.length ? `<tr><td class="px" style="padding:0 28px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${rows.join("")}</table></td></tr>` : ""}
+<tr><td align="center" class="px" style="padding:18px 36px 34px"><a href="${escapeHtml(e.ctaUrl)}" style="display:inline-block;background:${c.button};color:${c.buttonText};text-decoration:none;padding:15px 30px;border-radius:14px;font-family:${c.body};font-size:16px;font-weight:700">${escapeHtml(e.copy.cta)}</a></td></tr>
+<tr><td class="px" align="center" style="padding:18px 32px 26px;border-top:1px solid ${c.line};font-family:${c.body};font-size:12px;line-height:1.6;color:${c.soft}">Recibes este correo porque dejaste tu correo en ${escapeHtml(e.brandName)}.<br><a href="${escapeHtml(e.unsubscribeUrl)}" style="color:${c.soft}">Darme de baja</a></td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
 }
