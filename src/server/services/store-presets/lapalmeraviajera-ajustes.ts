@@ -1442,3 +1442,14 @@ export async function applyPalmeraZonaDestinosEspeciales(brandId: string): Promi
   });
   return true;
 }
+
+/// 2026-12-29: envío nacional de $15.000 a $18.000 (Envia cobra unos $16.200 por 1 kg; el resto cubre empaque y
+/// margen). Solo se cambia la tarifa estándar que todavía vale $15.000 de la zona «Resto de Colombia»: lo que la
+/// marca ya hubiera editado a mano no se pisa, y el envío gratis por monto no se toca.
+export async function applyPalmeraEnvioNacional(brandId: string): Promise<number> {
+  const result = await prisma.shippingZoneRate.updateMany({
+    where: { price: 15000, condition: "NONE", pendingPrice: false, zone: { brandId, regions: { has: "*" } } },
+    data: { price: 18000 },
+  });
+  return result.count;
+}
