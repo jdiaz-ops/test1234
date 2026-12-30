@@ -42,3 +42,16 @@ describe("catálogo para Google y Pinterest", () => {
     expect(xml).toContain("quantity_to_sell_on_facebook");
   });
 });
+
+describe("productJsonLd: envío y opiniones reales", () => {
+  const base = { name: "P", url: "https://x.co/p", images: [], brand: "B", price: 3000, available: true };
+  it("agrega shippingDetails solo con tarifa real y opiniones solo si hay", () => {
+    const sin = JSON.stringify(productJsonLd(base));
+    expect(sin).not.toContain("shippingDetails");
+    expect(sin).not.toContain("aggregateRating");
+    const con = JSON.parse(JSON.stringify(productJsonLd({ ...base, shippingPrice: 18000, reviews: { average: 4.5, count: 2, reviews: [{ authorName: "Ana", rating: 5, body: "Linda", createdAt: new Date("2026-12-01") }] } })));
+    expect(con.offers.shippingDetails.shippingRate.value).toBe(18000);
+    expect(con.aggregateRating.reviewCount).toBe(2);
+    expect(con.review[0].author.name).toBe("Ana");
+  });
+});

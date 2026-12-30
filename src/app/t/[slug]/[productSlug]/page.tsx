@@ -43,6 +43,7 @@ import { IconCheck } from "@/components/marketing/icons";
 import { JsonLd } from "@/components/storefront/json-ld";
 import { breadcrumbJsonLd, productJsonLd } from "@/lib/seo-jsonld";
 import { publicStoreUrl } from "@/lib/store-url";
+import { listShippingZones } from "@/server/services/shipping-zone-service";
 
 export async function generateMetadata({
   params,
@@ -156,6 +157,11 @@ export default async function StorefrontProductPage({
   // Datos estructurados (Google Shopping/Imágenes y Rich Pins de Pinterest): solo datos reales del producto.
   const storeUrl = publicStoreUrl(brand);
   const prices = [Number(product.price), ...product.variants.map((v) => (v.price != null ? Number(v.price) : Number(product.price)))];
+  // Tarifa de envío nacional real: la tarifa con costo más barata de la zona que cubre "el resto de Colombia" (o la más amplia).
+  const shippingZones = product.type === "PHYSICAL" ? await listShippingZones(brand.id) : [];
+  const nationalZone = shippingZones.find((z) => z.regions.includes("*")) ?? [...shippingZones].sort((a, b) => b.regions.length - a.regions.length)[0];
+  const paidRates = (nationalZone?.rates ?? []).filter((r) => !r.pendingPrice && Number(r.price) > 0).map((r) => Number(r.price));
+  const shippingPrice = paidRates.length > 0 ? Math.min(...paidRates) : null;
   const productLd =
     storeUrl && product.slug && product.type === "PHYSICAL"
       ? [
@@ -170,6 +176,8 @@ export default async function StorefrontProductPage({
             price: Math.min(...prices),
             highPrice: product.hasVariants ? Math.max(...prices) : null,
             available: !outOfStock,
+            shippingPrice,
+            reviews: reviewData,
           }),
           breadcrumbJsonLd([
             { name: brand.companyName, url: storeUrl },

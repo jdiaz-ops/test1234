@@ -53,12 +53,33 @@ export function productJsonLd(input: {
   price: number;
   highPrice?: number | null;
   available: boolean;
+  /// Tarifa de envío nacional real de la tienda (COP), si la hay.
+  shippingPrice?: number | null;
+  /// Opiniones reales aprobadas: promedio, cantidad y las últimas.
+  reviews?: { average: number; count: number; reviews: { authorName: string; rating: number; body: string | null; createdAt: Date }[] } | null;
 }): Json {
   const availability = `https://schema.org/${input.available ? "InStock" : "OutOfStock"}`;
   const range = input.highPrice != null && input.highPrice > input.price;
+  const shippingDetails =
+    input.shippingPrice != null && input.shippingPrice > 0
+      ? {
+          "@type": "OfferShippingDetails",
+          shippingRate: { "@type": "MonetaryAmount", value: input.shippingPrice, currency: "COP" },
+          shippingDestination: { "@type": "DefinedRegion", addressCountry: "CO" },
+        }
+      : undefined;
   const offers = range
-    ? { "@type": "AggregateOffer", priceCurrency: "COP", lowPrice: input.price, highPrice: input.highPrice, availability, url: input.url }
-    : { "@type": "Offer", priceCurrency: "COP", price: input.price, availability, url: input.url, itemCondition: "https://schema.org/NewCondition" };
+    ? { "@type": "AggregateOffer", priceCurrency: "COP", lowPrice: input.price, highPrice: input.highPrice, availability, url: input.url, shippingDetails }
+    : { "@type": "Offer", priceCurrency: "COP", price: input.price, availability, url: input.url, itemCondition: "https://schema.org/NewCondition", shippingDetails };
+  const rv = input.reviews && input.reviews.count > 0 ? input.reviews : null;
+  const aggregateRating = rv ? { "@type": "AggregateRating", ratingValue: Math.round(rv.average * 10) / 10, reviewCount: rv.count } : undefined;
+  const review = rv?.reviews.slice(0, 5).map((r) => ({
+    "@type": "Review",
+    author: { "@type": "Person", name: r.authorName },
+    reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
+    datePublished: r.createdAt.toISOString().slice(0, 10),
+    reviewBody: r.body ?? undefined,
+  }));
   return clean({
     "@context": "https://schema.org",
     "@type": "Product",
@@ -70,6 +91,8 @@ export function productJsonLd(input: {
     brand: { "@type": "Brand", name: input.brand },
     category: input.category,
     offers,
+    aggregateRating,
+    review,
   });
 }
 
