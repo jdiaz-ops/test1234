@@ -55,3 +55,13 @@ describe("productJsonLd: envío y opiniones reales", () => {
     expect(con.review[0].author.name).toBe("Ana");
   });
 });
+
+describe("productJsonLd: política de cambios", () => {
+  it("la informa solo si la tienda la define", () => {
+    const base = { name: "P", url: "https://x.co/p", images: [], brand: "B", price: 3000, available: true };
+    expect(JSON.stringify(productJsonLd(base))).not.toContain("MerchantReturnPolicy");
+    const ld = JSON.parse(JSON.stringify(productJsonLd({ ...base, returnDays: 7 })));
+    expect(ld.offers.hasMerchantReturnPolicy.merchantReturnDays).toBe(7);
+    expect(ld.offers.hasMerchantReturnPolicy.refundType).toContain("ExchangeRefund");
+  });
+});

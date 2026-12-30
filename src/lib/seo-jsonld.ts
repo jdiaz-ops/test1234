@@ -55,6 +55,8 @@ export function productJsonLd(input: {
   available: boolean;
   /// Tarifa de envío nacional real de la tienda (COP), si la hay.
   shippingPrice?: number | null;
+  /// Política de cambios de la tienda: días para reportar y cambio por otra postal (La Palmera, pedido del 2026-12-30).
+  returnDays?: number | null;
   /// Opiniones reales aprobadas: promedio, cantidad y las últimas.
   reviews?: { average: number; count: number; reviews: { authorName: string; rating: number; body: string | null; createdAt: Date }[] } | null;
 }): Json {
@@ -68,9 +70,19 @@ export function productJsonLd(input: {
           shippingDestination: { "@type": "DefinedRegion", addressCountry: "CO" },
         }
       : undefined;
+  const hasMerchantReturnPolicy = input.returnDays
+    ? {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "CO",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: input.returnDays,
+        returnMethod: "https://schema.org/ReturnByMail",
+        refundType: "https://schema.org/ExchangeRefund",
+      }
+    : undefined;
   const offers = range
-    ? { "@type": "AggregateOffer", priceCurrency: "COP", lowPrice: input.price, highPrice: input.highPrice, availability, url: input.url, shippingDetails }
-    : { "@type": "Offer", priceCurrency: "COP", price: input.price, availability, url: input.url, itemCondition: "https://schema.org/NewCondition", shippingDetails };
+    ? { "@type": "AggregateOffer", priceCurrency: "COP", lowPrice: input.price, highPrice: input.highPrice, availability, url: input.url, shippingDetails, hasMerchantReturnPolicy }
+    : { "@type": "Offer", priceCurrency: "COP", price: input.price, availability, url: input.url, itemCondition: "https://schema.org/NewCondition", shippingDetails, hasMerchantReturnPolicy };
   const rv = input.reviews && input.reviews.count > 0 ? input.reviews : null;
   const aggregateRating = rv ? { "@type": "AggregateRating", ratingValue: Math.round(rv.average * 10) / 10, reviewCount: rv.count } : undefined;
   const review = rv?.reviews.slice(0, 5).map((r) => ({

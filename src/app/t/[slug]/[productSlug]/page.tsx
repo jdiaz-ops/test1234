@@ -177,6 +177,7 @@ export default async function StorefrontProductPage({
             highPrice: product.hasVariants ? Math.max(...prices) : null,
             available: !outOfStock,
             shippingPrice,
+            returnDays: slug === "lapalmeraviajera" ? 7 : null,
             reviews: reviewData,
           }),
           breadcrumbJsonLd([
